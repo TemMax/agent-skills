@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, statSync, rmSync, writeFileSync } from 'node:fs'
 import { seedBuildDirs, shareBuildDirs } from './build-dirs.mjs'
+import { removeCheckout } from './checkout-removal.mjs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -98,8 +99,12 @@ export function verifyPipeline({ repo, head, base, branch, contract, links = [],
           stderr: compact(stderr, 'stderr'), ...(r.error ? { error: r.error.code || r.error.message } : {}) })
       }
     } finally {
-      try { if (created) git(repo, ['worktree', 'remove', '--force', checkout]) }
-      finally { rmSync(root, { recursive: true, force: true }) }
+      try {
+        // Moved aside and deleted outside this process group: in place, a
+        // checkout with cloned build outputs outlasts any git deadline.
+        const removed = created ? removeCheckout(repo, checkout) : { ok: true }
+        if (!removed.ok) throw new Error('verification-git: ' + removed.error)
+      } finally { rmSync(root, { recursive: true, force: true }) }
     }
     if (mustRun.every(m => m.attempts.at(-1).exit === 0)) break
   }

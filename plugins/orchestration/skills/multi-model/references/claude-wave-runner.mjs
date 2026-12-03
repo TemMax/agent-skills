@@ -10,6 +10,7 @@ import { recoveryScope, readRecovery, makeRecoveryReceipt, claimRecovery, recove
 import { effectivePlan, requireExecutable } from './worktree-env.mjs'
 import { applyLinks, detectEnvironmentBlock, effectivePlan as planWithInherits, resolveWorktreeEnv } from './worktree-env.mjs'
 import { seedBuildDirs, shareBuildDirs } from './build-dirs.mjs'
+import { removeCheckout } from './checkout-removal.mjs'
 import { createProgress, formatElapsed, verdictNote } from './wave-progress.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -174,8 +175,10 @@ async function agent(prompt, opts) {
     if (role === 'judge') {
       branchHead = git(['rev-parse', '--verify', 'refs/heads/wave/' + id])
       if (latestFacts.get(id)?.verification?.head !== branchHead) return null
+      // Named for removal only once git made it: a folder already at the path
+      // is not this call's to delete.
+      git(['worktree', 'add', '--detach', prefix + '.checkout', branchHead])
       checkout = prefix + '.checkout'
-      git(['worktree', 'add', '--detach', checkout, branchHead])
       applyLinks(options.repo, checkout, wave.worktree?.links || [])
       if (shareBuilds === 'executor') shareBuildDirs(executorWorktree(id), checkout, { repo: options.repo, skip: wave.worktree?.links || [] })
       else if (shareBuilds === 'repository') seedBuildDirs(options.repo, checkout, { skip: wave.worktree?.links || [] })
@@ -230,7 +233,10 @@ async function agent(prompt, opts) {
     if (execTask !== undefined && !accepted) executorSessions.delete(execTask)
     if (stage) progress(stageTask, stage + ' ' + (outcome ? 'finished' : 'failed') + ' in '
       + formatElapsed((Date.now() - stageStart) / 1000) + (outcome && outcome !== 'finished' ? ': ' + outcome : ''))
-    if (checkout) spawnSync('git', ['-C', options.repo, 'worktree', 'remove', '--force', checkout], { encoding: 'utf8', timeout: 30000 })
+    if (checkout) {
+      const removed = removeCheckout(options.repo, checkout)
+      if (!removed.ok) log('review checkout not removed: ' + checkout + ': ' + removed.error)
+    }
     release()
   }
 }

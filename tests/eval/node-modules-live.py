@@ -18,6 +18,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import time
 
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location('cost_live', Path(__file__).with_name('cost-control-live.py'))
@@ -104,6 +105,25 @@ def tree_digest(path):
     return h.hexdigest()
 
 
+def disposable_checkouts_removed(repo, run, wait=120):
+    """Verification and review checkouts: git forgets them, no `*.checkout` stays in
+    the run directory, and the repository's trash is emptied by the detached rm."""
+    keep = {repo.resolve(), (repo / '.worktrees/wave-one').resolve()}
+    trash = repo / '.git/wave-trash'
+    end = time.time() + wait
+    while True:
+        listed = {Path(line[len('worktree '):]).resolve()
+                  for line in bench.git(repo, 'worktree', 'list', '--porcelain').splitlines() if line.startswith('worktree ')}
+        left = list(run.rglob('*.checkout')) if run.exists() else []
+        pending = list(trash.iterdir()) if trash.exists() else []
+        if listed <= keep and not left and not pending: return True
+        if time.time() > end:
+            print(json.dumps({'listed': sorted(map(str, listed - keep)), 'left': list(map(str, left)),
+                              'trash': list(map(str, pending))}), flush=True)
+            return False
+        time.sleep(2)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--provider', required=True, choices=['claude', 'codex'])
@@ -117,7 +137,7 @@ def main():
     refs = pkg / 'plugins/orchestration/skills/multi-model/references'
     expected = {'wave_exit': 0, 'task_accepted': True, 'executor_build_cloned_by_clonefile': True,
                 'workspace_link_resolves_to_worktree': True, 'repository_build_unchanged': True,
-                'repository_core_unchanged': True}
+                'repository_core_unchanged': True, 'disposable_checkouts_removed': True}
     bench.dump(out / 'expected.json', expected)
     before = {build: tree_digest(repo / build) for build in BUILD_DIRS}
     cli = shutil.which(args.provider)
@@ -145,6 +165,7 @@ def main():
             link.resolve() == (w / 'packages/core').resolve() for w, link in core_links),
         'repository_build_unchanged': {build: tree_digest(repo / build) for build in BUILD_DIRS} == before,
         'repository_core_unchanged': (repo / 'packages/core/index.js').read_text() == 'exports.greet = (name) => `Hello, ${name}`\n',
+        'disposable_checkouts_removed': disposable_checkouts_removed(repo, out / 'wave'),
     }
     calls = [json.loads(l) for l in (out / 'calls.jsonl').read_text().splitlines()] if (out / 'calls.jsonl').exists() else []
     bench.dump(out / 'checks.json', checks)

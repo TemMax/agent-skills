@@ -36,6 +36,7 @@ run "behaviour — native Claude wave runner" node --test tests/lib/claude-wave-
 run "behaviour — codex wave runner" node --test tests/lib/codex-wave-runner.test.mjs
 run "behaviour — sandbox grants" node --test tests/lib/sandbox-grants.test.mjs
 run "behaviour — shared build outputs" node --test tests/lib/build-dirs.test.mjs
+run "behaviour — disposable checkout removal" node --test tests/lib/checkout-removal.test.mjs
 run "behaviour — worktree environment helper" node --test tests/lib/worktree-env.test.mjs
 run "behaviour — wave cleanup" node --test tests/lib/wave-cleanup.test.mjs
 run "behaviour — visuals page validator" node --test tests/lib/page-check.test.mjs
