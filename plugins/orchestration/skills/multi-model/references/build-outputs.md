@@ -67,6 +67,17 @@ denial", recorded as `tool cache` grants. Toolchains (`~/.rustup`,
 The clone runs synchronously in the runner; while a large one runs, other
 tasks' progress lines wait.
 
+**Removing a disposable checkout (`checkout-removal.mjs`).** The verifier's
+and the Claude supervisor's checkouts are moved into the repository's
+`.git/wave-trash` (a rename on the same volume), git's record of that
+worktree alone is deleted, and their files are deleted by an `rm` in a session of
+its own: it outlives the runner killing the caller's process group, and no
+deadline cuts it short. Each removal also deletes trash entries older than an
+hour. A checkout on another volume than the repository is removed in place
+with `git worktree remove --force`, with no deadline. Do not move a checkout
+aside or delete it in the background yourself: the runner kills the
+background process with its caller.
+
 ## What it saves, and what it does not
 
 Measured on `lethe` (`cargo test --workspace --all-features --no-run`, one run

@@ -438,7 +438,7 @@ Release notes live in [CHANGELOG.md](CHANGELOG.md).
 
 The orchestration 1.4.0 / code-review 1.1.0 releases collapsed the per-model
 skill variants and dropped the sonnet-only experiment (current versions:
-orchestration 4.25.3, code-review 1.23.0, visuals 0.1.2):
+orchestration 4.25.4, code-review 1.23.0, visuals 0.1.2):
 
 | Before | After |
 |---|---|

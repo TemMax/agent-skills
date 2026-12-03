@@ -4,6 +4,40 @@ Release notes for the orchestration, code-review and visuals plugins,
 newest first. Each release is one `## X.Y.Z` section named after the
 orchestration version; a code-review or visuals bump is stated inside it.
 
+## 4.25.4
+
+### Highlights
+
+**multi-model**
+- Review and verification checkouts no longer stay behind after a wave
+- Their files are deleted by a process that outlives the runner
+
+Orchestration 4.25.4 applies to Claude Code and Codex; code-review stays at
+1.23.0 and visuals at 0.1.2.
+
+**What was wrong.** A review checkout (Claude runner) and a verification
+checkout (both runners) start from a clone of the repository's build outputs,
+so in a Node repository each holds a full `node_modules`. Both were removed
+with `git worktree remove --force` under git's 30-second deadline, and the
+Claude runner ignored the result. Removing a `node_modules` takes longer: git
+was killed half way, the checkout stayed and, in verification, the deadline
+failed the check itself. A session that worked around it by moving the
+checkout aside and deleting it in the background lost the deletion too: the
+runner kills a finished child's whole process group, the background `rm`
+included. One day of waves on a large repository left 21 such checkouts in
+the temporary folder.
+
+**What changes.** `checkout-removal.mjs` moves the checkout into the
+repository's `.git/wave-trash` (a rename on the same volume, instant),
+deletes git's record of that one worktree (not `git worktree prune`, which
+would also drop the record of a worktree on an unmounted volume), and deletes
+the files with `rm` in a session of its own, read-only directories opened
+first, so killing the caller's group does not stop it. Each removal also
+deletes trash entries older than an hour, so a deletion cut short by a reboot
+is finished by the next wave. A checkout that cannot be moved (another volume)
+is removed in place with no deadline. The Claude runner logs a removal that
+fails instead of ignoring it.
+
 ## 4.25.3
 
 ### Highlights
