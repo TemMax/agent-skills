@@ -53,6 +53,7 @@ has "journal entry format" $R "date · pull request · the question or finding �
 has "journal holds no status" $R "No status, no notes, no record of finished work"
 has "cleanup covers what the run created" $R "Remove what this run created and no longer needs"
 has "cleanup never touches what the run did not create" $R "Never remove what this run did not create."
+has "ship's report lines stay in the reply" $R "The page may repeat them; it never holds them instead of the reply"
 has "the page is always built" $R "The page is always built"
 has "a demo from real captures when the work can be seen" $R "a demo page from real captures of the final build when the work can be seen"
 

@@ -122,7 +122,10 @@ The reply stands on its own, in the user's language:
 1. each pull request with its link, in merge order: ready, or what blocks it;
 2. what was run for real and what was not verified;
 3. how many journal entries and issue candidates there are;
-4. ship's `Runtime pass:`, `Left behind:` and `After the merge:` lines;
+4. ship's lines, each written out in the reply itself and starting with its
+   label: `Runtime pass:`, `Left behind:` and, when anything is left,
+   `After the merge:` with the command. The page may repeat them; it never
+   holds them instead of the reply;
 5. the page, rendered when the host can, and the link to its file.
 
 The reply ends there. It asks nothing, the merge question included: this
