@@ -340,6 +340,17 @@ Everything the script kept, and anything this run did not create, is named in
 the report with the reason it stayed — never deleted, and never turned into a
 question.
 
+## Autonomous run
+
+When the user explicitly asked for an autonomous run (the auto-ship skill is
+active), three things in this workflow change and nothing else does. The start
+approval is not asked: the request is the approval, and planning's start
+message is a statement. What Stage 0 says to ask the user is not asked: it is
+decided or set aside by auto-ship's rules and written in the journal. The
+handoff carries everything Stage 4 lists but ends without the merge question,
+in the form auto-ship's report gives. The merge stays with the user, and
+"After the merge" applies unchanged when they ask for it.
+
 ## Failure map
 
 A row the coordinator can resolve itself is resolved and reported without

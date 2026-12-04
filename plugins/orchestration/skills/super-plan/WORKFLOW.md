@@ -670,6 +670,15 @@ Interaction triggers — what starts or stops an animation, what collapses on
 scroll versus on keyboard — are product forks for Gate 1. Measured: a
 collapse-on-scroll the user did not want shipped silently.
 
+## Autonomous run
+
+When the user explicitly asked for an autonomous run (the auto-ship skill is
+active), no gate waits for an answer. Decide each product fork you would have
+asked about and record it under `## Assumptions (would ask)` in the plan
+file; give the design report and the Gate 2 message as statements, and go on
+to the handoff in the same turn. Premium models follow the same rule as in
+any run: only with the user's authorization, otherwise the standard route.
+
 ## Headless evaluation mode
 
 When there is no user to answer gates (an eval harness runs you), skip both
