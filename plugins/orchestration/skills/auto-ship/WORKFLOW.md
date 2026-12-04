@@ -150,22 +150,32 @@ Then list what is left and why, with ship's `Left behind:` and
 
 ## 8. The report: a short reply and one page
 
-The reply stands on its own, in the user's language:
+The reply stands on its own, in the user's language. It is these parts, in
+this order, each starting with its label; every label is present in every
+report, with `none` or `nothing` when it has nothing to say:
 
-1. each pull request with its link, in merge order: ready, or what blocks it;
-2. what was run for real and what was not verified;
-3. how many journal entries and issue candidates there are;
-4. ship's lines, each written out in the reply itself and starting with its
-   label: `Runtime pass:`, `Left behind:` and, when anything is left,
-   `After the merge:` with the command. The page may repeat them; it never
-   holds them instead of the reply;
-5. the page, rendered when the host can, and the link to its file.
+```
+<one line per pull request, in merge order>
+PR #<n> <link> — ready | not ready: <what blocks it>
 
-The reply ends there. It asks nothing, the merge question included: this
-reply replaces ship's closing question. The journal is gone through together
-afterwards, one entry at a time. The merge stays with the user: this run
-never merges, and a merge the autonomous request asked for is reported as left
-to the user. It happens only on a message sent after the report.
+Run for real: <what was run on the final commit, with results>
+Not verified: <what could not be run, and why>
+Reviews: <cycles run per pull request; findings fixed; findings left open>
+Open: <n> journal entries, <n> issue candidates
+Merge: left to you.
+Runtime pass: <ship's line>
+Left behind: <what stays and why>
+After the merge: <the cleanup command, written out>
+Report: <the page, rendered when the host can, and the link to its file>
+```
+
+The reply ends with the `Report:` line. It asks nothing and offers nothing:
+no merge question, no "say the word and I will merge", no "let me know".
+This reply replaces ship's closing question. The page may repeat these lines;
+it never holds them instead of the reply. The journal is gone through
+together afterwards, one entry at a time. The merge stays with the user: this
+run never merges, and a merge the autonomous request asked for is reported as
+left to the user. It happens only on a message sent after the report.
 
 The page is always built, with the visuals skills when this session has them:
 a demo page from real captures of the final build when the work can be seen,

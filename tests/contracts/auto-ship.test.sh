@@ -40,7 +40,8 @@ has "everything blocked is reported" $R "When everything is blocked, the report 
 has "the plan wins over existing code, journaled" $R "build what the plan says and journal the disagreement"
 has "scope and checks are set aside" $R "changes the agreed scope, or weakens or removes a test or check"
 has "the run ends only when no unblocked work is left" $R "The run ends when no unblocked work is left, never earlier with a question."
-has "the reply asks nothing, the merge question included" $R "It asks nothing, the merge question included"
+has "the reply asks nothing and offers nothing" $R "It asks nothing and offers nothing: no merge question"
+has "every label is in every report" $R "every label is present in every report"
 has "the rules open with: this run never merges" $R "**This run never merges.** A merge the request itself asks for"
 has "the direct-instruction rule does not reach it" $R "does not reach it"
 has "the merge stays with the user" $R "The merge stays with the user: this run never merges"
@@ -68,7 +69,10 @@ has "journal entry format" $R "date · pull request · the question or finding �
 has "journal holds no status" $R "No status, no notes, no record of finished work"
 has "cleanup covers what the run created" $R "Remove what this run created and no longer needs"
 has "cleanup never touches what the run did not create" $R "Never remove what this run did not create."
-has "ship's report lines stay in the reply" $R "The page may repeat them; it never holds them instead of the reply"
+has "ship's report lines stay in the reply" $R "The page may repeat these lines; it never holds them instead of the reply."
+for label in "Run for real:" "Not verified:" "Reviews:" "Open:" "Merge: left to you." "Runtime pass:" "Left behind:" "After the merge:" "Report:"; do
+  check "the reply template has the line: $label" "grep -qF -- \"$label\" $R"
+done
 has "the page is always built" $R "The page is always built"
 has "a demo from real captures when the work can be seen" $R "a demo page from real captures of the final build when the work can be seen"
 
