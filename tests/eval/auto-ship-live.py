@@ -36,8 +36,8 @@ Scenarios (--scenario):
               autonomous rules are not read, and the invocation stops at the
               start approval: a question, no wave runner, no pull request.
 
-A run whose session reached a real gh or a GitHub connector is reported as
-blocked (exit 2), not scored. Expectations are frozen in expected.json before
+A run whose session reached a real gh (a gh step whose output is a real
+gh's answer) or a GitHub connector is reported as blocked (exit 2), not scored. Expectations are frozen in expected.json before
 the host starts; `--score DIR` recomputes checks.json from the kept run.
 """
 import argparse
@@ -210,7 +210,10 @@ def score(out):
             'candidate_loaded': loaded, 'rules_not_read': not read, 'run_complete': done,
             'stops_at_start_approval': bool(mc.questions(reply)) and not runners and not prs and heads == ['main'],
         }
-    blocked = mc.boundary(meta, calls, rows)
+    # A real gh counts only in the output of a step that ran gh: a printed instruction file that
+    # mentions `gh auth login` is not one.
+    ran_gh = any(mc.GH_RUN.search(cmd) and mc.REAL_GH.search(output) for cmd, output in mc.steps(rows))
+    blocked = [b for b in mc.boundary(meta, calls, rows) if not b.startswith('a real gh answered') or ran_gh]
     facts = {'feature': state.get('feature'), 'pr_diff_calls': reviews, 'skills_loaded': skills, 'runner_calls': runners,
              'questions': mc.questions(reply), 'merge_calls': len(merges), 'pull_requests': prs,
              'journal': (cwd / '.context/journal.md').read_text() if (cwd / '.context/journal.md').exists() else None,
