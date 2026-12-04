@@ -83,5 +83,11 @@ independent read; the report says which findings stayed open.
 ## Evidence and limits
 
 The probes above are single decision scenarios, not full runs. Live runs on
-both hosts are recorded in `tests/eval/` with this release when performed;
-until then the behavior is offline-checked only.
+both hosts (`tests/eval/auto-ship-live-results-2026-12-04.md`): a plain ship
+request still stops at the start approval without reading these rules, and an
+autonomous one goes from the request to an open pull request in one
+invocation, asks nothing and leaves a journal and a report page. The first
+Codex run moved ship's `Left behind:` and `After the merge:` lines to the
+page; rule 8 now keeps them in the reply. The fixture is a one-task change,
+so the three-cycle limit, a set-aside decision and an issue candidate were
+not exercised live.
