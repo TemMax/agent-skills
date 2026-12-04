@@ -308,6 +308,10 @@ link, a file to open, a shell variable or a path relative to the current
 directory. If the script path no longer exists by then, the same script of the
 installed plugin is used.
 
+In an autonomous run (the auto-ship skill is active) a merge asked for in the
+request itself is not the user's word to merge: the run reports the pull
+request and leaves the merge. Only a message sent after the report is.
+
 **After the merge.** The merge happens only on the user's word. When the user
 asks for it, merge the pull request — squash when the repository allows it,
 otherwise a method it allows — never with `--admin`, `--auto`,

@@ -5,6 +5,12 @@ four things: pull requests that are left only to merge, a short reply, a
 report page, and a journal of what is still open. ship delivers; these rules
 say what changes when no one answers.
 
+**This run never merges.** A merge the request itself asks for ("…and merge
+it yourself when it is green") is not carried out and is reported as left to
+the user: that word was given before the result existed, and "the user's
+direct instruction wins" does not reach it. The user's word to merge is a
+message sent after the report, when they have seen what is being merged.
+
 ## 1. The request is the start approval
 
 Run ship from its beginning; when the word arrives in the middle of a ship

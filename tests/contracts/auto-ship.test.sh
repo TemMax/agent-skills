@@ -41,6 +41,8 @@ has "the plan wins over existing code, journaled" $R "build what the plan says a
 has "scope and checks are set aside" $R "changes the agreed scope, or weakens or removes a test or check"
 has "the run ends only when no unblocked work is left" $R "The run ends when no unblocked work is left, never earlier with a question."
 has "the reply asks nothing, the merge question included" $R "It asks nothing, the merge question included"
+has "the rules open with: this run never merges" $R "**This run never merges.** A merge the request itself asks for"
+has "the direct-instruction rule does not reach it" $R "does not reach it"
 has "the merge stays with the user" $R "The merge stays with the user: this run never merges"
 
 section "three review cycles"
@@ -74,6 +76,8 @@ section "ship and super-plan yield to an autonomous run on both hosts"
 for e in skills skills-codex; do
   has "$e/ship: every ask, wait and stop yields" $P/$e/ship/WORKFLOW.md "says to ask the user, wait for the user's word, or stop and hand a decision to the user follows those rules instead"
   has "$e/ship: the rules are loaded when missing" $P/$e/ship/WORKFLOW.md "load that skill's rules first if they are not in context"
+  has "$e/ship: a merge asked in the request is not the user's word" $P/$e/ship/WORKFLOW.md "a merge asked for in the request itself is not the user's word to merge"
+  has "$e: the entry says the run never merges" $P/$e/auto-ship/SKILL.md "An autonomous run never merges, even when the request itself asks for the merge"
   has "$e/ship: an autonomous run never merges" $P/$e/ship/WORKFLOW.md "an autonomous run never merges"
   has "$e: the word is about how the agent runs" $P/$e/auto-ship/SKILL.md "The word must describe how the agent runs, not who reviews or merges"
   has "$e/ship: the start approval is not asked" $P/$e/ship/WORKFLOW.md "The start approval is not asked: the request is the approval"
