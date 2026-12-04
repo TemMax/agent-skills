@@ -7,7 +7,9 @@ say what changes when no one answers.
 
 ## 1. The request is the start approval
 
-Run ship from its beginning. The user's request for an autonomous run is the
+Run ship from its beginning; when the word arrives in the middle of a ship
+run, continue from the current stage with the existing plan, branch and pull
+request, and never restart. The user's request for an autonomous run is the
 approval to start, so no approval is asked:
 
 - planning's design report and its start message (the plan, the routes, the
@@ -18,29 +20,43 @@ approval to start, so no approval is asked:
 - a premium model is used only with the authorization ship already requires;
   without one the standard route is used, and nothing is asked.
 
-When the word "autonomously" arrives in the middle of a ship run, these rules
-apply from that message on; a question already waiting for an answer is
-decided by rule 2.
+A question already waiting for an answer when the word arrives is decided by
+rule 2.
 
 ## 2. Nobody answers: decide, or set aside and go on
 
-When ship or one of its stages would ask the user, do not ask, do not wait
-and do not end the run.
+This rule covers every place where ship or a stage it invokes says to ask
+the user, wait for the user's word, or stop and hand a decision to the user:
+planning's gates, ship's own list of questions, the review's findings that go
+to the user and its gate before publishing in someone else's thread, a failed
+wave, a used-up recovery allowance, and the closing question of a stop. Do
+not ask, do not wait and do not end the run.
 
-- **Decide it yourself** when the choice is easy to reverse. Take what the
-  repository's own conventions or common industry practice say; when neither
-  settles it, take the option that loses the least and is cheapest to change.
-  Keep the
-  choice in one place in the code, mark it provisional in the pull request,
-  and write it in the journal. When the approved plan and the existing code
-  or design disagree, build what the plan says and journal the disagreement.
-- **Set it aside** when it changes the agreed scope, weakens or removes a test
-  or check, is irreversible on something this run did not create, publishes
-  in someone else's thread, branch or pull request, or needs an action only
-  the user can take. Do not do it. Write it in the journal, stop that piece of
-  work and what depends on it, and finish everything else.
+- **Decide it yourself** only when the choice is clearly easy to reverse and
+  stays inside the agreed scope. Take what the repository's own conventions or
+  common industry practice say; when neither settles it, take the option that
+  loses the least and is cheapest to change. Keep the choice in one place in
+  the code, mark it provisional in the pull request, and write it in the
+  journal. When the approved plan and the existing code or design disagree,
+  build what the plan says and journal the disagreement.
+- **Set it aside** in every other case, and always when it:
+  - changes the agreed scope, or weakens or removes a test or check;
+  - is irreversible on something this run did not create, or touches the
+    user's uncommitted work (no stash, no commit of it);
+  - publishes in someone else's thread, branch or pull request;
+  - needs the user's yes or an authorization: a second continuation of the
+    same task, a premium model, a task with no standard route. Never pass an
+    approval the user did not give;
+  - is a merge into the default branch, even when the autonomous request
+    itself asked for one;
+  - needs an action only the user can take.
+
+  Do not do it. Write it in the journal, stop that piece of work and what
+  depends on it, and finish everything else.
 
 The run ends when no unblocked work is left, never earlier with a question.
+When everything is blocked, the report says so and names what blocks each
+piece.
 
 ## 3. At most 3 review cycles per pull request
 
@@ -48,17 +64,21 @@ One cycle is: one independent review of the whole pull request, the fixes for
 its findings, and the checks that cover those fixes. This count is separate
 from ship's recovery allowance of fix waves; both limits hold.
 
+- After a cycle's fixes, review again, unless that was cycle 3.
 - A review with no findings to fix ends the reviews at once.
 - After the fixes of cycle 3, run the checks that cover them and stop. There
   is no fourth review of that pull request, under any name: not a
   "verification pass", not a "final look", not a review of only the last
   fixes, not after a resume, a new branch or a replacement pull request.
 - Findings still open after cycle 3 go to the journal. The pull request is
-  ready when the feature works and the checks are green; it is not ready, and
-  the report says why, only when an open finding breaks the feature.
+  ready when at least one independent review ran, the feature works and the
+  checks are green. It is not ready, and the report says why, when an open
+  finding breaks the feature, or when no independent review could run: then
+  the reply carries ship's line `independent review not performed`.
 
-Record the count as it grows: cycle number, reviewed commit, findings,
-resulting commit.
+Record the count as it grows, in the plan file under `## Review cycles`:
+cycle number, reviewed commit, findings, resulting commit. A resumed run
+reads the count there before any review.
 
 | Thought | Answer |
 |---|---|
@@ -99,16 +119,23 @@ open after cycle 3, a check that could not be run.
 
 `date · pull request · the question or finding · what is known, with evidence · what was done provisionally · what would settle it · recommendation`
 
+Before the first entry, confirm that `.context/` is ignored
+(`git check-ignore .context`); when it is not, add it to `.git/info/exclude`.
+The journal and the report page are never committed.
+
 Keep existing entries. No status, no notes, no record of finished work; an
 item settled during the run leaves the journal. A run with nothing open
 writes nothing.
 
 ## 7. Clean up before the report
 
-Remove what this run created and no longer needs: worktrees and task branches
-already merged into the feature branch, scratch and temporary directories,
-builds it installed on a device or emulator, and the emulators, servers and
-other processes it started. Copy the evidence the report shows first.
+Remove what this run created and no longer needs. Worktrees, task branches
+and run records are removed only by multi-model's cleanup command, never by
+hand, and run records stay until the merge: the review, a resume and the
+`After the merge:` command read them. By hand, remove only scratch and
+temporary directories outside the repository, builds this run installed on a
+device or emulator, and the emulators, servers and other processes it
+started. Copy the evidence the report shows first.
 
 Keep the pull request branches, the journal, the report page and anything
 uncommitted or not yet integrated. Never remove what this run did not create.
@@ -130,7 +157,9 @@ The reply stands on its own, in the user's language:
 
 The reply ends there. It asks nothing, the merge question included: this
 reply replaces ship's closing question. The journal is gone through together
-afterwards, one entry at a time. The merge stays with the user.
+afterwards, one entry at a time. The merge stays with the user: this run
+never merges, and a merge the autonomous request asked for is reported as left
+to the user. It happens only on a message sent after the report.
 
 The page is always built, with the visuals skills when this session has them:
 a demo page from real captures of the final build when the work can be seen,

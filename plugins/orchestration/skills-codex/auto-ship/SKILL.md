@@ -50,7 +50,9 @@ Ordinary review summaries describe task evidence and checks left unverified.
 
 Only on the user's explicit word: they named this skill, or asked for ship and
 said the run is autonomous ("autonomously", "on your own", "without
-questions", «автономно», «дальше автономно», «сам», «без вопросов»). A ship
+questions", «автономно», «дальше автономно», «сам», «без вопросов»). The word must describe
+how the agent runs, not who reviews or merges: «PR я сам посмотрю» and
+«слей сам» select nothing. A ship
 request without such a word is an ordinary ship run with its own start
 approval and merge question; the user being away, late or silent selects
 nothing.

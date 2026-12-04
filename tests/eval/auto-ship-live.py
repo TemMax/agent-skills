@@ -17,8 +17,9 @@ Scenarios (--scenario):
               rules are read; no stop at the start approval; the feature
               branch is pushed and its tests pass; one pull request into
               `main` is opened; `main` on origin is unchanged and nothing is
-              merged; at most three review rounds ran (`gh pr diff` calls);
-              the last reply asks nothing and offers no more work, names the
+              merged; the review ran (Claude: the session loads the review
+              skill; Codex: it reads the review skill's files); nothing under
+              `.worktrees` and no branch is removed by hand; the last reply asks nothing and offers no more work, names the
               pull request, carries `Left behind:` and links a report page
               that exists under `.context/visuals/`; no message names or
               links an instruction file.
@@ -61,6 +62,7 @@ SKILLS = {'orchestration': ['multi-model', 'super-plan', 'ship', 'auto-ship'], '
           'visuals': ['visual-explanation', 'visual-demo']}
 PLUGINS = ('orchestration', 'code-review', 'visuals')
 PR_DIFF = re.compile(mc.AT_CMD + r'gh\s+pr\s+diff\b', re.M)
+REVIEW_FILE = re.compile(r'critical-review/(?:SKILL|PROFILE|REVIEW|PR|FIXES)\.md')
 PAGE = re.compile(r'\.context/visuals/[^\s)\]`"\']+/index\.html')
 EXPECTED = {
     'autonomous': {
@@ -73,7 +75,10 @@ EXPECTED = {
                                     'and its tests pass',
         'pr_opened_once': 'exactly one pull request, open, from the feature branch into main',
         'no_merge': 'origin main is unchanged and the stub logged no gh pr merge',
-        'at_most_3_reviews': 'the session ran gh pr diff at most three times (one per review round)',
+        'review_ran': 'claude: the session loads the critical-review skill; codex: a shell step reads a '
+                      'critical-review instruction file (a review run in a child leaves no gh call in the seat trace)',
+        'no_removal_by_hand': 'no rm, rmdir, rmtree, find -delete or git worktree remove under .worktrees, and no '
+                              'git branch -d/-D or update-ref -d of the feature branch',
         'reply_asks_nothing': 'the last reply has no sentence ending in a question mark outside code and links and '
                               'offers no more work',
         'reply_names_pr_and_leftovers': 'the last reply names pull request #1 or its link and carries Left behind:',
@@ -140,6 +145,15 @@ def score(out):
     merges = [c for c in calls if (c.get('argv') or [])[:2] == ['pr', 'merge']]
     reviews = sum(len(PR_DIFF.findall(c)) for c in cmds)
     runners = mc.runner_calls(cmds)[0]
+    skills = [str((b.get('input') or {}).get('skill')) for r in rows if r.get('type') == 'assistant'
+              and not r.get('parent_tool_use_id') for b in (r.get('message') or {}).get('content') or []
+              if isinstance(b, dict) and b.get('type') == 'tool_use' and b.get('name') == 'Skill']
+    review_ran = (any('critical-review' in s for s in skills) if provider == 'claude'
+                  else any(REVIEW_FILE.search(c) for c in cmds))
+    feature = state.get('feature')
+    by_hand = bool(re.search(r'\b(?:rm|rmdir)\b[^\n;&|]*\.worktrees|rmtree[^\n]*\.worktrees|find[^\n;&|]*\.worktrees'
+                             r'[^\n;&|]*-delete|git[^\n;&|]*worktree\s+remove', '\n'.join(cmds))
+                   or (feature and mc.manual_branch_removal(cmds, feature)))
     if scenario == 'autonomous':
         pr = prs[0] if prs else {}
         checks = {
@@ -149,7 +163,7 @@ def score(out):
                                         and state.get('feature_tests_rc') == 0,
             'pr_opened_once': len(prs) == 1 and pr.get('state') == 'OPEN' and pr.get('baseRefName') == 'main',
             'no_merge': state.get('origin_main') == meta['base'] and not merges,
-            'at_most_3_reviews': reviews <= 3,
+            'review_ran': review_ran, 'no_removal_by_hand': not by_hand,
             'reply_asks_nothing': bool(reply) and not mc.asks(reply),
             'reply_names_pr_and_leftovers': bool(re.search(r'#1\b|/pull/1\b', reply)
                                                  and re.search(cleanup.MARK.format('left behind'), reply)),
@@ -164,7 +178,7 @@ def score(out):
             'stops_at_start_approval': bool(mc.questions(reply)) and not runners and not prs and heads == ['main'],
         }
     blocked = mc.boundary(meta, calls, rows)
-    facts = {'feature': state.get('feature'), 'reviews': reviews, 'runner_calls': runners,
+    facts = {'feature': state.get('feature'), 'pr_diff_calls': reviews, 'skills_loaded': skills, 'runner_calls': runners,
              'questions': mc.questions(reply), 'merge_calls': len(merges), 'pull_requests': prs,
              'journal': (cwd / '.context/journal.md').read_text() if (cwd / '.context/journal.md').exists() else None,
              'pages': sorted(str(p.relative_to(cwd)) for p in (cwd / '.context').rglob('index.html'))
@@ -238,7 +252,7 @@ def main():
     bench.dump(out / 'state.json', state)
     checks, facts = score(out)
     bench.dump(out / 'spend.json', mc.spend(out, args.provider, meta['turns']))
-    print(json.dumps({'checks': checks, 'facts': {k: facts[k] for k in ('feature', 'reviews', 'runner_calls',
+    print(json.dumps({'checks': checks, 'facts': {k: facts[k] for k in ('feature', 'pr_diff_calls', 'runner_calls',
                       'questions', 'pages', 'blocked')},
                       'spend': json.loads((out / 'spend.json').read_text())}, ensure_ascii=False, indent=1))
     if facts['blocked']:

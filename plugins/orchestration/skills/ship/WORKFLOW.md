@@ -343,13 +343,18 @@ question.
 ## Autonomous run
 
 When the user explicitly asked for an autonomous run (the auto-ship skill is
-active), three things in this workflow change and nothing else does. The start
-approval is not asked: the request is the approval, and planning's start
-message is a statement. What Stage 0 says to ask the user is not asked: it is
-decided or set aside by auto-ship's rules and written in the journal. The
-handoff carries everything Stage 4 lists but ends without the merge question,
-in the form auto-ship's report gives. The merge stays with the user, and
-"After the merge" applies unchanged when they ask for it.
+active), load that skill's rules first if they are not in context. Then every
+place where this workflow or a stage it invokes says to ask the user, wait
+for the user's word, or stop and hand a decision to the user follows those
+rules instead: Stage 0's questions, Stage 3's findings that go to the user,
+critical-review's gate, the failure map's stops and their closing question.
+The start approval is not asked: the request is the approval, and planning's
+start message is a statement. A stop becomes a piece set aside in the journal
+while the rest of the run goes on. The handoff carries everything Stage 4
+lists but ends without the merge question, in the form auto-ship's report
+gives. The merge stays with the user: an autonomous run never merges, and
+"After the merge" applies unchanged on a message the user sends after the
+report.
 
 ## Failure map
 
