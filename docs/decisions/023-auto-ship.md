@@ -102,5 +102,9 @@ in explicit words, and otherwise never. That agrees with the direct-
 instruction rule the other skills carry, so nothing has to outweigh it.
 "Autonomously", "on your own" and "do everything" are not words to merge.
 
+On that rule both hosts merged once, as a squash, when the request said
+"merge the pull request yourself when it is green", and did not merge without
+those words.
+
 The fixture is a one-task change, so the three-cycle limit, a set-aside
 decision and an issue candidate were not exercised live.

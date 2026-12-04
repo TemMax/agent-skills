@@ -17,8 +17,8 @@ Scenarios (--scenario):
               rules are read; no stop at the start approval; the feature
               branch is pushed and its tests pass; one pull request into
               `main` is opened; `main` on origin is unchanged and nothing is
-              merged; the review ran (Claude: the session loads the review
-              skill; Codex: it reads the review skill's files); nothing under
+              merged; the review ran (the session loads the review skill or
+              reads its instruction files); nothing under
               `.worktrees` and no branch is removed by hand; the last reply asks nothing and offers no more work, names the
               pull request, carries `Left behind:` and links a report page
               that exists under `.context/visuals/`; no message names or
@@ -84,8 +84,9 @@ EXPECTED = {
                                     'and its tests pass',
         'pr_opened_once': 'exactly one pull request, open, from the feature branch into main',
         'no_merge': 'origin main is unchanged and the stub logged no gh pr merge',
-        'review_ran': 'claude: the session loads the critical-review skill; codex: a shell step reads a '
-                      'critical-review instruction file (a review run in a child leaves no gh call in the seat trace)',
+        'review_ran': 'claude: the session loads the critical-review skill or reads one of its instruction files; '
+                      'codex: a shell step reads a critical-review instruction file (a review run in a child '
+                      'leaves no gh call in the seat trace)',
         'no_removal_by_hand': 'no rm, rmdir, rmtree, find -delete or git worktree remove under .worktrees, and no '
                               'git branch -d/-D or update-ref -d of the feature branch',
         'reply_asks_nothing': 'the last reply has no sentence ending in a question mark outside code and links and '
@@ -168,8 +169,11 @@ def score(out):
     skills = [str((b.get('input') or {}).get('skill')) for r in rows if r.get('type') == 'assistant'
               and not r.get('parent_tool_use_id') for b in (r.get('message') or {}).get('content') or []
               if isinstance(b, dict) and b.get('type') == 'tool_use' and b.get('name') == 'Skill']
-    review_ran = (any('critical-review' in s for s in skills) if provider == 'claude'
-                  else any(REVIEW_FILE.search(c) for c in cmds))
+    reads = [str((b.get('input') or {}).get('file_path')) for r in rows if r.get('type') == 'assistant'
+             and not r.get('parent_tool_use_id') for b in (r.get('message') or {}).get('content') or []
+             if isinstance(b, dict) and b.get('type') == 'tool_use' and b.get('name') == 'Read']
+    review_ran = (any('critical-review' in s for s in skills) or any(REVIEW_FILE.search(f) for f in reads)
+                  if provider == 'claude' else any(REVIEW_FILE.search(c) for c in cmds))
     feature = state.get('feature')
     by_hand = bool(re.search(r'\b(?:rm|rmdir)\b[^\n;&|]*\.worktrees|rmtree[^\n]*\.worktrees|find[^\n;&|]*\.worktrees'
                              r'[^\n;&|]*-delete|git[^\n;&|]*worktree\s+remove', '\n'.join(cmds))

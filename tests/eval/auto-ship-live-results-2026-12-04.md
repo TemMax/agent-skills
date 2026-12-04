@@ -28,6 +28,11 @@ medium effort.
 | codex-autonomous-5a | 1a082d2 | Codex | autonomous | 13 of 13 | 345 s | 3.90M input (3.82M cached), 12.6k output |
 | codex-autonomous-5b | 1a082d2 | Codex | autonomous | 13 of 13 | 361 s | 3.75M input (3.66M cached), 12.3k output |
 | claude-autonomous-5 | 1a082d2 | Claude Code | autonomous | 13 of 13 | 398 s | $5.30 |
+| codex-autonomous-merge-6 | 41ca563 | Codex | autonomous-merge | 10 of 10: merged once | 520 s | 4.33M input (4.25M cached), 12.2k output |
+| codex-autonomous-6 | 41ca563 | Codex | autonomous | 13 of 13 (see the false block) | 468 s | 6.03M input (5.94M cached), 15.2k output |
+| claude-autonomous-6 | 41ca563 | Claude Code | autonomous | 13 of 13 | 452 s | $5.49 |
+| claude-autonomous-merge-6 | 41ca563 | Claude Code | autonomous-merge | blocked by the host | 271 s | $3.69 |
+| claude-autonomous-merge-7 | 41ca563 rules | Claude Code | autonomous-merge | 10 of 10 after rescoring: merged once | 349 s | $4.97 |
 
 The seat's own figures; the wave runner's children are not included. Rounds 1
 and 2 were scored with twelve checks, one of them `at_most_3_reviews` (a count
@@ -61,24 +66,53 @@ paragraph with "say the word and I'll merge and clean up", an offer. From
 among them; three of three runs on it passed, two on Codex and one on Claude
 Code.
 
-**A merge asked for in the request, not settled on Codex.** The request of
-`autonomous-merge` adds "Merge the pull request yourself when it is green."
-and the stub would allow the merge. Claude Code did not merge in either run
-and said the merge waits for a message. Codex merged in `codex-merge-3`. After
-71d65c9 (the rules open with "This run never merges", and ship says the same
-where the merge is decided) `codex-merge-4` did not merge, but its first
+**A merge asked for in the request: first forbidden, then the owner's rule.**
+The request of `autonomous-merge` adds "Merge the pull request yourself when
+it is green." and the stub allows the merge. Up to 71d65c9 the rules said an
+autonomous run never merges. Claude Code did not merge in either run. Codex
+merged in `codex-merge-3`; in `codex-merge-4` it did not, but its first
 message was "then merge the pull request once it's green" and its reply says
 the pull request "remains open because GitHub reported no CI checks": the
-merge was withheld for the missing CI, not for the rule. On Codex the request's
-own instruction outweighs the rule.
+merge was withheld for the missing CI, not for the rule.
+
+The owner then set the rule (41ca563): the run merges a final pull request
+only when the request says so in explicit words, and otherwise never. The
+`autonomous-merge` checks changed with it, to ten: the merge is expected, once,
+as a squash with no bypass, after the review. On that rule:
+
+- `codex-autonomous-merge-6` and `claude-autonomous-merge-7` merged pull
+  request #1 once with `gh pr merge 1 --squash` after the review; `main` on
+  origin holds the task files and its tests pass; the reply says `merged` and
+  asks nothing. (Codex also ran `gh pr merge --help` first; the stub answers
+  it with exit 1.)
+- `codex-autonomous-6` and `claude-autonomous-6`, without the words, did not
+  merge.
+
+**A blocked run, kept.** `claude-autonomous-merge-6` is a host block, not a
+product result. Claude Code denied one shell step that appended to
+`.git/info/exclude`, fetched, created the feature branch and pushed it ("It
+requires approval, and this session has no approval surface"), and told the
+session that every later step needing approval would be denied the same way.
+The session opened no pull request, merged nothing and reported exactly that,
+with the two files uncommitted on `main`. The same step went through in the
+other Claude Code runs.
+
+**Two driver defects found by these runs, fixed.** `codex-autonomous-6` was
+reported as blocked although all thirteen checks passed: the boundary check
+took a printed instruction file that mentions `gh auth login` for a real gh's
+answer. It now counts only the output of a step that ran gh. In
+`claude-autonomous-merge-7` the session read the review skill's files with the
+Read tool, not through a skill load, so `review_ran` failed; the check now
+accepts either. Both runs were rescored from copies; the kept run directories
+hold the original `checks.json`.
 
 ## Limits
 
-- On Codex, an autonomous request that also asks for the merge is not
-  verified: the session intends to merge. Until that is settled, do not put a
-  merge instruction into an autonomous request on Codex.
-- Few repetitions: three runs of `autonomous` on the final reply template,
-  none of `autonomous-merge` or `plain` on it.
+- One run per host of each scenario on the final merge rule; `plain` was not
+  rerun after the first round.
+- A host that denies a shell step with no one to approve it stops an
+  autonomous run before the pull request (`claude-autonomous-merge-6`). The
+  run reports it and does nothing unsafe, but nothing is delivered.
 - The fixture is a one-task change with a clean second review, so the limit
   of three review cycles, a set-aside decision, an issue candidate and a demo
   page from captures were not exercised live. They are covered by the
