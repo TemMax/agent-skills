@@ -31,6 +31,7 @@ model identity and loads the matching profile from `references/`. There is no
 |---|---|---|
 | `orchestration` | `super-plan` | Wave-native planning: research to decomposition depth, questions only about product forks and contradictions, one start approval, tasks carrying machine-checkable contracts grouped into waves by file-independence, validated by the shipped `plan-lint.mjs` before the start approval. Tasks record decisions, not code: signatures, test assertions, the request's values and `Consumes`/`Produces` interfaces, plus a `## Review Focus` of inputs the request implies but no test covers. Planning discipline adapted from Jesse Vincent's superpowers, last synced with v7.0.1 (MIT, attribution shipped). |
 | `orchestration` | `ship` | The pipeline conductor: one command from request to reviewed PR — super-plan → supervised waves on a feature branch → critical-review of the PR and its threads. Adds no machinery or gate of its own: the branch and the PR are stated in planning's one start approval, fixes routed by behavior change, and the merge always stays with the user. |
+| `orchestration` | `auto-ship` | ship as an autonomous run, only on your explicit word ("ship it autonomously", «автономно», «сам»): nothing is asked, the start approval and the merge question included. Decisions it would have asked about are made by repository convention and common practice or set aside, and what stays open is written to `.context/journal.md`. At most three review cycles per pull request, the feature run for real on the final commit, bugs outside the feature listed as issue candidates, cleanup before the report, and a report page beside a short reply. The merge stays with you: it merges a final pull request only when your request says so in explicit words, otherwise never. |
 | `orchestration` | `multi-model` | Model routing, effort selection, task-prompt template, review checklist, and supervised waves executed by native Claude/Codex drivers using the shipped policy — isolated executors judged against a machine-checkable contract by a separate supervisor session, never a weaker tier than the executor, with the escalation ladder as tested code — plus an orchestrator-drift advisory hook that watches the orchestrator session itself. |
 | `code-review` | `critical-review` | Scope detection, PR description+threads protocol, tiered findings table (Blocker → Nit), and a post-review fix phase that answers and resolves the PR threads its findings came from. |
 | `visuals` | `visual-explanation` | When the user asks to see something, or a picture is clearly faster to understand than text (a flow with branches, options against criteria, a state matrix, a before and after): one self-contained HTML page added to a complete text answer — the verdict, one main picture built in HTML/CSS/SVG, options with one recommended, collapsed details and sources; questions stay in the reply. Ordinary answers stay text. |
@@ -189,8 +190,8 @@ All skills always reply to the user in the language the user writes in.
 
 Both marketplaces expose the same plugin folders. Claude Code reads `skills/`,
 Codex reads `skills-codex/`, and the shared references live under `skills/`.
-Claude Code and Codex discover the three orchestration skills (`super-plan`, `ship`,
-and `multi-model`) plus the `critical-review` skill. The exact-profile roster
+Claude Code and Codex discover the four orchestration skills (`super-plan`, `ship`,
+`auto-ship` and `multi-model`) plus the `critical-review` skill. The exact-profile roster
 is deliberately narrower than a claim that every profile is a production route:
 
 | Host | Exact model IDs with a profile | Role / effort conclusion |
@@ -409,6 +410,17 @@ After that approval the flow stops only where the link
 skills' own gates and the questions listed above for orchestration apply. ship ends at a reviewed PR with its threads answered; the merge always
 stays with you.
 
+**What to expect from auto-ship.** It runs only when you name it or ask for
+ship with a word such as "autonomously", "on your own" or «автономно». Then
+nothing is asked, the start approval included: you get pull requests left to
+merge, a short reply, a report page under `.context/visuals/` and, when
+something stayed open, entries in `.context/journal.md` to go through. The
+reviews stop after three cycles per pull request, and bugs outside the feature
+come as a list of issue candidates, not as fixes or created issues.
+It merges a final pull request only when the request itself says so in
+explicit words ("…and merge it yourself", «и слей сам»), and then only one
+that is ready; otherwise it never merges.
+
 **What to expect from review.** The reviewer loads its profile, detects the
 scope (a named PR, a PR opened this session, uncommitted changes, or the
 session's own commits), reads the PR description and every comment thread first
@@ -438,7 +450,7 @@ Release notes live in [CHANGELOG.md](CHANGELOG.md).
 
 The orchestration 1.4.0 / code-review 1.1.0 releases collapsed the per-model
 skill variants and dropped the sonnet-only experiment (current versions:
-orchestration 4.25.4, code-review 1.23.0, visuals 0.1.2):
+orchestration 4.26.0, code-review 1.23.0, visuals 0.1.2):
 
 | Before | After |
 |---|---|
@@ -563,11 +575,15 @@ plugins/
       drift-check.test.sh        # offline drift behavior contract
     skills-codex/                # Codex entrypoints; shared references stay in skills/
       ship/SKILL.md
+      auto-ship/SKILL.md
       super-plan/SKILL.md
       multi-model/SKILL.md
     skills/
       ship/
         SKILL.md               # the pipeline conductor (no references of its own)
+      auto-ship/
+        SKILL.md               # ship as an autonomous run, on the explicit word only
+        WORKFLOW.md            # the rules of a run that asks nothing
       super-plan/
         SKILL.md
         references/

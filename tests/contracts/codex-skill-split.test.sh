@@ -15,6 +15,7 @@ for pair in \
   "orchestration multi-model" \
   "orchestration super-plan" \
   "orchestration ship" \
+  "orchestration auto-ship" \
   "code-review critical-review" \
   "visuals visual-explanation" \
   "visuals visual-demo"; do

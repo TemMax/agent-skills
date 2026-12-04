@@ -4,6 +4,53 @@ Release notes for the orchestration, code-review and visuals plugins,
 newest first. Each release is one `## X.Y.Z` section named after the
 orchestration version; a code-review or visuals bump is stated inside it.
 
+## 4.26.0
+
+### Highlights
+
+**auto-ship**
+- New skill: ship as an autonomous run that asks you nothing
+- Starts only on your explicit word, such as "ship it autonomously"
+- Three review cycles at most; open items go to a journal
+
+**ship**
+- Under auto-ship, no start approval and no merge question
+- Merges only when the request says so in explicit words
+
+**super-plan**
+- Under auto-ship, product forks become recorded assumptions
+
+Orchestration 4.26.0 applies to Claude Code and Codex; code-review stays at
+1.23.0 and visuals at 0.1.2.
+
+**What was wrong.** Handing ship to an agent for a run with no one to answer
+meant typing the same rules every time: test it thoroughly, clean up, keep a
+journal of what you could not decide, stop after three review rounds, list
+bugs found elsewhere, report on a page. Without them a session asked for the
+start approval and waited, and after three review rounds it started a fourth
+because "every round found something new" and there was time left. What it
+could not decide ended up in the chat, the pull request or a journal,
+differently each time.
+
+**What changes.** `auto-ship` runs ship under eight rules. It triggers only
+when you name it or ask for ship with a word that the run is autonomous
+("autonomously", "on your own", "автономно", "сам"); a plain ship request and
+your being away select nothing. The request is the start approval, so nothing
+is asked until the final report. A decision ship would have asked about is
+made by the repository's conventions and common practice when it is easy to
+reverse, and otherwise set aside while the rest of the work goes on; either
+way it is written to `.context/journal.md`, which holds only what is still
+open. A pull request gets at most three review cycles (a review, its fixes
+and their checks), counted apart from ship's recovery allowance, and is ready
+when the feature works and the checks are green. The feature is run for real
+on the final commit. A bug outside the feature is neither fixed nor filed: it
+goes on a list of issue candidates. The run removes what it created and no
+longer needs, then gives a short reply that asks nothing and one HTML page,
+a demo from real captures when the work can be seen. The merge stays with you:
+an autonomous run merges a final pull request only when the request itself
+says so in explicit words ("…and merge it yourself"), and then only one that
+is ready. Without such words it never merges.
+
 ## 4.25.4
 
 ### Highlights

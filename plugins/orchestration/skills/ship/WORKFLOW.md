@@ -308,6 +308,10 @@ link, a file to open, a shell variable or a path relative to the current
 directory. If the script path no longer exists by then, the same script of the
 installed plugin is used.
 
+In an autonomous run (the auto-ship skill is active) the user's word to merge
+is explicit words to merge in the request, or a message sent after the
+report. "Autonomously", "on your own" and "do everything" are not that word.
+
 **After the merge.** The merge happens only on the user's word. When the user
 asks for it, merge the pull request — squash when the repository allows it,
 otherwise a method it allows — never with `--admin`, `--auto`,
@@ -339,6 +343,22 @@ Remove temporary directories this run created outside the repository.
 Everything the script kept, and anything this run did not create, is named in
 the report with the reason it stayed — never deleted, and never turned into a
 question.
+
+## Autonomous run
+
+When the user explicitly asked for an autonomous run (the auto-ship skill is
+active), load that skill's rules first if they are not in context. Then every
+place where this workflow or a stage it invokes says to ask the user, wait
+for the user's word, or stop and hand a decision to the user follows those
+rules instead: Stage 0's questions, Stage 3's findings that go to the user,
+critical-review's gate, the failure map's stops and their closing question.
+The start approval is not asked: the request is the approval, and planning's
+start message is a statement. A stop becomes a piece set aside in the journal
+while the rest of the run goes on. The handoff carries everything Stage 4
+lists but ends without the merge question, in the form auto-ship's report
+gives. The merge stays with the user: an autonomous run merges a final pull request
+only when the request said so in explicit words, and then only one that is
+ready; otherwise it never merges. "After the merge" applies unchanged.
 
 ## Failure map
 
