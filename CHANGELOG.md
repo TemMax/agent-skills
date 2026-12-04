@@ -15,6 +15,7 @@ orchestration version; a code-review or visuals bump is stated inside it.
 
 **ship**
 - Under auto-ship, no start approval and no merge question
+- Known limit: Codex may merge if the same request asks for it
 
 **super-plan**
 - Under auto-ship, product forks become recorded assumptions
@@ -45,7 +46,13 @@ when the feature works and the checks are green. The feature is run for real
 on the final commit. A bug outside the feature is neither fixed nor filed: it
 goes on a list of issue candidates. The run removes what it created and no
 longer needs, then gives a short reply that asks nothing and one HTML page,
-a demo from real captures when the work can be seen. The merge stays with you.
+a demo from real captures when the work can be seen. The merge stays with you:
+an autonomous run never merges, even when the request asks for it.
+
+**Known limit.** On Codex a request that says both "autonomously" and "merge
+it yourself" was merged in one live run, and in the next the session still
+planned to merge. Do not put a merge instruction into an autonomous request
+on Codex.
 
 ## 4.25.4
 
