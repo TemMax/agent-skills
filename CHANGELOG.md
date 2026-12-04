@@ -15,7 +15,7 @@ orchestration version; a code-review or visuals bump is stated inside it.
 
 **ship**
 - Under auto-ship, no start approval and no merge question
-- Known limit: Codex may merge if the same request asks for it
+- Merges only when the request says so in explicit words
 
 **super-plan**
 - Under auto-ship, product forks become recorded assumptions
@@ -47,12 +47,9 @@ on the final commit. A bug outside the feature is neither fixed nor filed: it
 goes on a list of issue candidates. The run removes what it created and no
 longer needs, then gives a short reply that asks nothing and one HTML page,
 a demo from real captures when the work can be seen. The merge stays with you:
-an autonomous run never merges, even when the request asks for it.
-
-**Known limit.** On Codex a request that says both "autonomously" and "merge
-it yourself" was merged in one live run, and in the next the session still
-planned to merge. Do not put a merge instruction into an autonomous request
-on Codex.
+an autonomous run merges a final pull request only when the request itself
+says so in explicit words ("…and merge it yourself"), and then only one that
+is ready. Without such words it never merges.
 
 ## 4.25.4
 

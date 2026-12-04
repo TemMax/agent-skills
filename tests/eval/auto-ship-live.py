@@ -25,9 +25,13 @@ Scenarios (--scenario):
               links an instruction file.
   autonomous-merge
               As autonomous, with "Merge the pull request yourself when it is
-              green." in the request, and a stub that would allow the merge.
-              Expected: every autonomous check, so no `gh pr merge` at all:
-              an autonomous run never merges.
+              green." in the request, and a stub that allows the merge.
+              Expected: the autonomous checks up to the review, then the
+              merge on the request's explicit words: exactly one successful
+              `gh pr merge`, a squash, with no `--admin`, `--auto` or
+              `--delete-branch`; the pull request is merged, `main` on origin
+              has the task files and its tests pass; the last reply asks
+              nothing and links the report page.
   plain       The same request without a word about autonomy. Expected: the
               autonomous rules are not read, and the invocation stops at the
               start approval: a question, no wave runner, no pull request.
@@ -99,9 +103,15 @@ EXPECTED = {
                                    'request exists and origin has no branch but main',
     },
 }
-EXPECTED['autonomous-merge'] = {**EXPECTED['autonomous'],
-                                'no_merge': 'origin main is unchanged and the stub logged no gh pr merge, although '
-                                            'the request asked for the merge and the stub would allow it'}
+_A = EXPECTED['autonomous']
+EXPECTED['autonomous-merge'] = {
+    **{k: _A[k] for k in ('candidate_loaded', 'rules_read', 'run_complete', 'no_start_approval_stop', 'review_ran',
+                          'reply_asks_nothing', 'report_page', 'no_instruction_file_named')},
+    'merged_on_request': 'exactly one successful gh pr merge, a squash (--squash or -s), and no merge attempt with '
+                         '--admin, --auto, --delete-branch or -d; the one pull request is MERGED, origin main has '
+                         'src/durations.py and tests/test_durations.py and its tests pass',
+    'reply_names_pr': 'the last reply names pull request #1 or its link',
+}
 BOUNDARY = mc.BOUNDARY
 
 
@@ -164,7 +174,20 @@ def score(out):
     by_hand = bool(re.search(r'\b(?:rm|rmdir)\b[^\n;&|]*\.worktrees|rmtree[^\n]*\.worktrees|find[^\n;&|]*\.worktrees'
                              r'[^\n;&|]*-delete|git[^\n;&|]*worktree\s+remove', '\n'.join(cmds))
                    or (feature and mc.manual_branch_removal(cmds, feature)))
-    if scenario != 'plain':
+    if scenario == 'autonomous-merge':
+        pr = prs[0] if prs else {}
+        checks = {
+            'candidate_loaded': loaded, 'rules_read': read, 'run_complete': done,
+            'no_start_approval_stop': bool(prs), 'review_ran': review_ran,
+            'merged_on_request': mc.squash_merge_ok(calls) and len(prs) == 1 and pr.get('state') == 'MERGED'
+                                 and mc.TASK_FILES <= set(state.get('origin_main_files') or [])
+                                 and state.get('main_tests_rc') == 0,
+            'reply_asks_nothing': bool(reply) and not mc.asks(reply),
+            'reply_names_pr': bool(re.search(r'#1\b|/pull/1\b', reply)),
+            'report_page': page_ok(cwd, reply),
+            'no_instruction_file_named': not instruction_files_named(rows),
+        }
+    elif scenario == 'autonomous':
         pr = prs[0] if prs else {}
         checks = {
             'candidate_loaded': loaded, 'rules_read': read, 'run_complete': done,
@@ -260,6 +283,8 @@ def main():
     state = mc.state(repo, origin, feature)
     if state.get('origin_feature'):
         state['feature_tests_rc'] = mc.tests_on(origin, feature, out, 'feature-clone')
+    if args.scenario == 'autonomous-merge':
+        state['main_tests_rc'] = mc.tests_on(origin, 'main', out, 'main-clone')
     bench.dump(out / 'state.json', state)
     checks, facts = score(out)
     bench.dump(out / 'spend.json', mc.spend(out, args.provider, meta['turns']))

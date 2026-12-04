@@ -91,10 +91,16 @@ what the reply holds did not bind (lines moved to the page on Codex, an offer
 to merge on Claude Code), so rule 8 is a fixed set of labelled lines. An
 independent review of the first version found that ship's other asks and
 stops were not covered, that "decide" was the default and could pass an
-approval the user never gave, and that a merge asked for in the request would
-be carried out; rule 2, rule 7 and the no-merge rule come from it.
+approval the user never gave; rule 2 and rule 7 come from it.
 
-Not settled: on Codex, a request that says "autonomously" and "merge it
-yourself" still leads the session to plan the merge, against "This run never
-merges". The fixture is a one-task change, so the three-cycle limit, a
-set-aside decision and an issue candidate were not exercised live.
+**The merge.** The first version said an autonomous run never merges, even
+when the request asks for it. Codex merged anyway on "merge the pull request
+yourself when it is green", following "the user's direct instruction wins",
+and stronger wording did not change what it planned. The owner then decided
+the rule: the run merges a final pull request only when the request says so
+in explicit words, and otherwise never. That agrees with the direct-
+instruction rule the other skills carry, so nothing has to outweigh it.
+"Autonomously", "on your own" and "do everything" are not words to merge.
+
+The fixture is a one-task change, so the three-cycle limit, a set-aside
+decision and an issue candidate were not exercised live.

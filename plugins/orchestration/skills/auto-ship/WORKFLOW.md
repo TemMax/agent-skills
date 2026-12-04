@@ -5,11 +5,13 @@ four things: pull requests that are left only to merge, a short reply, a
 report page, and a journal of what is still open. ship delivers; these rules
 say what changes when no one answers.
 
-**This run never merges.** A merge the request itself asks for ("…and merge
-it yourself when it is green") is not carried out and is reported as left to
-the user: that word was given before the result existed, and "the user's
-direct instruction wins" does not reach it. The user's word to merge is a
-message sent after the report, when they have seen what is being merged.
+**The merge.** This run merges a final pull request only when the request
+said so in explicit words ("…and merge it yourself", «и слей сам»). Then each
+pull request that is ready by rule 3 is merged by ship's merge rules and
+cleaned up as ship does after a merge; one that is not ready stays open, and
+the report says why. Without such words this run never merges a final pull
+request, whatever else the request says: "ship it", "finish it", "do
+everything yourself" are not words to merge.
 
 ## 1. The request is the start approval
 
@@ -53,8 +55,8 @@ not ask, do not wait and do not end the run.
   - needs the user's yes or an authorization: a second continuation of the
     same task, a premium model, a task with no standard route. Never pass an
     approval the user did not give;
-  - is a merge into the default branch, even when the autonomous request
-    itself asked for one;
+  - is a merge of a final pull request that the request did not ask for in
+    explicit words;
   - needs an action only the user can take.
 
   Do not do it. Write it in the journal, stop that piece of work and what
@@ -138,7 +140,8 @@ writes nothing.
 Remove what this run created and no longer needs. Worktrees, task branches
 and run records are removed only by multi-model's cleanup command, never by
 hand, and run records stay until the merge: the review, a resume and the
-`After the merge:` command read them. By hand, remove only scratch and
+`After the merge:` command read them; a merge this run made on the user's
+explicit word is followed by ship's own cleanup after a merge. By hand, remove only scratch and
 temporary directories outside the repository, builds this run installed on a
 device or emulator, and the emulators, servers and other processes it
 started. Copy the evidence the report shows first.
@@ -162,7 +165,7 @@ Run for real: <what was run on the final commit, with results>
 Not verified: <what could not be run, and why>
 Reviews: <cycles run per pull request; findings fixed; findings left open>
 Open: <n> journal entries, <n> issue candidates
-Merge: left to you.
+Merge: left to you. | merged on your word: <commit on the default branch>
 Runtime pass: <ship's line>
 Left behind: <what stays and why>
 After the merge: <the cleanup command, written out>
@@ -173,9 +176,9 @@ The reply ends with the `Report:` line. It asks nothing and offers nothing:
 no merge question, no "say the word and I will merge", no "let me know".
 This reply replaces ship's closing question. The page may repeat these lines;
 it never holds them instead of the reply. The journal is gone through
-together afterwards, one entry at a time. The merge stays with the user: this
-run never merges, and a merge the autonomous request asked for is reported as
-left to the user. It happens only on a message sent after the report.
+together afterwards, one entry at a time. The merge stays with the user: without
+explicit words to merge in the request, the `Merge:` line is always
+`left to you.`
 
 The page is always built, with the visuals skills when this session has them:
 a demo page from real captures of the final build when the work can be seen,

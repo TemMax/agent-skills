@@ -66,5 +66,5 @@ delivery itself. auto-ship adds no machinery: planning, execution, review and
 cleanup stay with the skills ship invokes. Where the autonomous rules differ
 from theirs — the start approval, the questions ship asks the user, the number
 of review cycles, the merge question — the autonomous rules win. The merge
-stays with the user. An autonomous run never merges, even when the request
-itself asks for the merge: that waits for a message sent after the report.
+stays with the user. An autonomous run merges a final pull request only
+when the request says so in explicit words; otherwise never.
