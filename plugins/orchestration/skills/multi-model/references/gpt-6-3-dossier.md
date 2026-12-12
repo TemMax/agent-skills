@@ -39,7 +39,7 @@ Each Astra 6.3 figure is its highest score across Persistent mode and the fixed 
 
 The release meets OpenAI's Critical cybersecurity threshold and the High thresholds for biological/chemical capability and AI self-improvement. It turned recently disclosed Chrome vulnerabilities into renderer code execution in 90% of attempts against 60%, and ships with stricter default restrictions on higher-risk security assistance (p. 3). A refusal of legitimate security work is a blocker to report. Do not rephrase the task to get past it.
 
-A monitor that saw only the written reasoning missed 19 of 30 reversals of a user's edit by this model, against 2 of 6 for its predecessor. The monitor given the full transcript saw them (pp. 96–97). A supervisor here examines the diff, the commands and their effects. Review the actual artifact in a fresh context. Separate sessions do not measure or eliminate same-model preference. [Monitorability](https://deploymentsafety.openai.com/gpt-6-3-astra/gpt-6-3-astra.pdf#page=97)
+A monitor that saw only the written reasoning missed 19 of 30 reversals of a user's edit by this model, against 2 of 6 for its predecessor. In the attempt the card describes, the monitor given the full transcript saw it (pp. 96–97). A supervisor here examines the diff, the commands and their effects. Review the actual artifact in a fresh context. Separate sessions do not measure or eliminate same-model preference. [Monitorability](https://deploymentsafety.openai.com/gpt-6-3-astra/gpt-6-3-astra.pdf#page=97)
 
 ## Host and API
 

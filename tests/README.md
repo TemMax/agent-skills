@@ -1,6 +1,6 @@
 # Tests
 
-The [GPT-6.2 evaluation](eval/gpt-6-2-results-2026-11-17.md) records real executor/supervisor waves, recovery, both hosts’ planning and review, the strict final-review gate, and how to repeat the checks.
+The [GPT-6.2 evaluation](eval/gpt-6-2-results-2026-11-17.md) records real executor/supervisor waves, recovery, both hosts’ planning and review, the strict final-review gate, and how to repeat the checks. The [GPT-6.3 Astra evaluation](eval/gpt-6-3-astra-results-2026-12-12.md) records the checks for the model that replaced GPT-6.2 Astra as the premium Codex child, including a wave whose required command is denied.
 
 ## Required live validation
 

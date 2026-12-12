@@ -153,6 +153,11 @@ test('Astra execution, escalation and final review preserve the exact authorized
     assertRoute({ review: astra, approval: [previous], error: /requires approvals.premium/ })
     assertRoute({ executor: astra, supervisor: previous, reason: true, approval: [astra, previous],
       waveError: /exact gpt-6.3-astra supervisor/, error: /supervisor/ })
+    assertRoute({ executor: previous, supervisor: astra, reason: true, approval: [astra, previous],
+      waveError: /exact gpt-6.2-astra supervisor/, error: /supervisor/ })
+    assertRoute({ executor: previous, supervisor: 'gpt-6-astra', reason: true,
+      approval: [previous, 'gpt-6-astra'],
+      waveError: /exact gpt-6.2-astra supervisor/, error: /supervisor/ })
     assertRoute({ ladder: [previous, astra], supervisor: previous, approval: [previous, astra], reason: true,
       waveError: /must be the final/, error: /must be the final/ })
     assertRoute({ executor: astra, supervisor: astra, approval: [astra],

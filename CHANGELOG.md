@@ -13,7 +13,7 @@ orchestration version; a code-review or visuals bump is stated inside it.
 - A 6.3 Astra executor stops at a blocked step and reports it
 
 **super-plan**
-- New plans name `gpt-6.3-astra`; a 6.2 approval does not cover it
+- A premium plan names `gpt-6.3-astra`; a 6.2 approval does not cover
 
 **ship**
 - Approved plans keep the Astra generation they recorded
@@ -46,8 +46,11 @@ and the executor prompt treat a step that needs permission as a stop, require
 an ownership check before stopping a process or deleting, and ask for
 assumptions to be labelled. Prices equal those of 6.2 Astra. Persistent
 reasoning, new in this model, has no fixed duration and is never used for a
-wave child. [Decision](docs/decisions/024-gpt-6-3-astra.md) ·
-[Card analysis](plugins/orchestration/skills/multi-model/references/gpt-6-3-dossier.md)
+wave child. GPT-6.3 Astra has no strict final-review measurement; the
+standard reviewer stays GPT-6.2 Sol.
+[Decision](docs/decisions/024-gpt-6-3-astra.md) ·
+[Card analysis](plugins/orchestration/skills/multi-model/references/gpt-6-3-dossier.md) ·
+[Checks and limitations](tests/eval/gpt-6-3-astra-results-2026-12-12.md)
 
 ## 4.26.0
 

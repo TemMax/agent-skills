@@ -567,7 +567,7 @@ One file in `docs/superpowers/plans/YYYY-MM-DD-<feature>.md`, three layers:
    probe-dated alias mapping lives in multi-model's "Model identifiers"
    section.
 
-   Approved plans may still use `gpt-6.1-sol` or `gpt-6-astra` at their recorded efforts. An Astra approval names the exact generation.
+   Approved plans may still use `gpt-6.1-sol`, `gpt-6.2-astra` or `gpt-6-astra` at their recorded efforts. An Astra approval names the exact generation.
    Codex also permits `gpt-6.3-astra` as supervisor and, only when separately
    approved with `astra_executor_reason: "<concrete reason>"`, as the initial
    executor or final explicit ladder rung. That metadata records a reason; it

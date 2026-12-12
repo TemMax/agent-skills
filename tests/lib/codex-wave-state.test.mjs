@@ -1249,6 +1249,21 @@ test('C21 Astra supervises each ordinary GPT-5.6 executor without replacing it',
   }
 })
 
+test('C21a0 only a GPT-6.3 Astra executor gets the blocked-step and ownership sentence', () => {
+  for (const id of ['gpt-6.3-astra', 'gpt-6.2-astra', 'gpt-6-astra']) {
+    const env = init({ planText: (text) => withInitialAstra(text).replaceAll('gpt-6-astra', id) })
+    const dispatch = next(env.statePath)
+    assert.equal(dispatch.action, 'spawn-executor')
+    assert.equal(dispatch.model, id)
+    const expected = id === 'gpt-6.3-astra'
+    assert.equal(/is not yours to route around: stop that step and report it/.test(dispatch.prompt),
+      expected, id)
+    assert.equal(/confirm that the target belongs to this task/.test(dispatch.prompt), expected, id)
+  }
+  const standard = next(init().statePath)
+  assert.doesNotMatch(standard.prompt, /is not yours to route around/)
+})
+
 test('C21a an explicitly justified initial Astra executor completes under fresh-context Astra review', () => {
   const env = init({ planText: withInitialAstra })
   const dispatch = next(env.statePath)
