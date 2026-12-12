@@ -54,7 +54,7 @@ Use it when the whole change is one task: one deliverable, one executor, `files_
    start approval (its Gate 2): show it there, and wait on nothing else.
    Never a time or cost estimate — not in the table, a progress update or the
    completion summary (super-plan: "No time or cost estimates"). Premium
-   models are never the subject of a question. A premium model (GPT-6.2 Astra,
+   models are never the subject of a question. A premium model (GPT-6.3 Astra,
    any role) is used only when the user said so: in this session, or
    through a standing authorization written in the user's or the
    repository's instruction files
@@ -446,7 +446,7 @@ Details: `../../skills/multi-model/references/execution-cost-controls.md`.
 - A wave has one supervisor: pick it by the strongest model any task in the
   wave can run, ladder rungs included. A supervisor of a weaker tier than a
   rung is rejected.
-- **Premium models.** `gpt-6.2-astra` is premium, in any role. Premium models are
+- **Premium models.** `gpt-6.3-astra` is premium, in any role. Premium models are
   never the subject of a question. It is used only when the user said so: in
   this session, or through a standing authorization written in the user's or
   the repository's

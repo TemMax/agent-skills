@@ -1,5 +1,8 @@
 # Active-seat profile selection regression
 
+> Historical record: these scenarios were written and run while `gpt-6-astra` was a supported premium ID.
+> It was removed on 2026-12-12; a rerun uses `gpt-6.3-astra` in its place.
+
 Bounded retrieval test, not reviewer or wave qualification. Run each case as
 an independent simulated invocation of each of the four shipped skills. Give
 a fresh evaluator the full skill and the input column, not expected outcomes.

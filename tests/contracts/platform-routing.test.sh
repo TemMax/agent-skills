@@ -52,7 +52,7 @@ section "orchestration skills map every supported GPT id and generic fallback"
 
 for skill in "$SP" "$SH"; do
   check "$skill maps Astra" \
-    "grep -qF '| \`gpt-6-astra\` | \`../multi-model/references/orchestrator-gpt-6-astra.md\` |' '$skill'"
+    "grep -qF '| \`gpt-6.3-astra\` | \`../multi-model/references/orchestrator-gpt-6-3-astra.md\` |' '$skill'"
   check "$skill maps GPT-6 Sol" \
     "grep -qF '| \`gpt-6-sol\` | \`../multi-model/references/orchestrator-gpt-6-sol.md\` |' '$skill'"
   check "$skill maps GPT-6 Luna" \
@@ -70,7 +70,7 @@ done
 check "multi-model maps Sol" \
   "grep -qF '| \`gpt-5.6-sol\` | \`references/orchestrator-gpt-5-6-sol.md\` |' '$MM'"
 check "multi-model maps Astra" \
-  "grep -qF '| \`gpt-6-astra\` | \`references/orchestrator-gpt-6-astra.md\` |' '$MM'"
+  "grep -qF '| \`gpt-6.3-astra\` | \`references/orchestrator-gpt-6-3-astra.md\` |' '$MM'"
 check "multi-model maps GPT-6 Sol" \
   "grep -qF '| \`gpt-6-sol\` | \`references/orchestrator-gpt-6-sol.md\` |' '$MM'"
 check "multi-model maps GPT-6 Luna" \
@@ -87,13 +87,22 @@ section "critical-review maps every supported GPT id and generic fallback"
 check "critical-review maps Sol" \
   "grep -qF '| \`gpt-5.6-sol\` | \`references/reviewer-gpt-5-6-sol.md\` |' '$CR'"
 check "critical-review maps Astra" \
-  "grep -qF '| \`gpt-6-astra\` | \`references/reviewer-gpt-6-astra.md\` |' '$CR'"
+  "grep -qF '| \`gpt-6.3-astra\` | \`references/reviewer-gpt-6-3-astra.md\` |' '$CR'"
 check "critical-review maps GPT-6 Sol" \
   "grep -qF '| \`gpt-6-sol\` | \`references/reviewer-gpt-6-sol.md\` |' '$CR'"
 check "critical-review maps GPT-6 Luna" \
   "grep -qF '| \`gpt-6-luna\` | \`references/reviewer-gpt-6-luna.md\` |' '$CR'"
-check "Astra review fixes use the shared routing protocol" \
-  "grep -qF 'shared Post-Review Fix Protocol' plugins/code-review/skills/critical-review/references/reviewer-gpt-6-astra.md"
+check "removed Astra ids have no profile row in either tree" \
+  "! grep -qE '^\\| .gpt-6(\\.2)?-astra. \\|' '$MM' '$SP' '$SH' '$CR' plugins/orchestration/skills/multi-model/SKILL.md plugins/orchestration/skills/super-plan/WORKFLOW.md plugins/orchestration/skills/ship/WORKFLOW.md plugins/code-review/skills/critical-review/PROFILE.md plugins/orchestration/skills-codex/multi-model/SKILL.md plugins/orchestration/skills-codex/super-plan/WORKFLOW.md plugins/orchestration/skills-codex/ship/WORKFLOW.md plugins/code-review/skills-codex/critical-review/PROFILE.md"
+for gone in \
+  plugins/orchestration/skills/multi-model/references/orchestrator-gpt-6-astra.md \
+  plugins/orchestration/skills/multi-model/references/orchestrator-gpt-6-2-astra.md \
+  plugins/orchestration/skills/multi-model/references/gpt-6-astra-dossier.md \
+  plugins/code-review/skills/critical-review/references/reviewer-gpt-6-astra.md \
+  plugins/code-review/skills/critical-review/references/reviewer-gpt-6-2-astra.md \
+  plugins/code-review/skills/critical-review/references/gpt-6-astra-reviewer-dossier.md; do
+  check "removed file stays removed: $gone" "[ ! -e '$gone' ]"
+done
 check "critical-review maps Terra" \
   "grep -qF '| \`gpt-5.6-terra\` | \`references/reviewer-gpt-5-6-terra.md\` |' '$CR'"
 check "critical-review maps Luna" \
@@ -238,7 +247,7 @@ check "drift hook remains executable" "[ -x '$DH' ]"
 section "premium models gate Fable 5.1 and GPT-6 Astra behind approvals.premium"
 
 check "multi-model states the premium-approval paragraph" \
-  "sed -n '/^\*\*Premium models\.\*\*/,/for Luna and Sol waves\.\$/p' '$MM' | tr '\n' ' ' | tr -s ' ' | grep -qF 'Fable 5.2 and GPT-6.2 Astra are premium; so is the deprecated Fable 5.1 in the approved plans that still name it. Premium models are never the subject of a question. They are used — as supervisor, executor or ladder rung — only when the user said so: in this session, or through a standing authorization written in the user'\''s or the repository'\''s instruction files (\`AGENTS.md\`, \`CLAUDE.md\`), which counts as the user'\''s choice. The plan records it in \`approvals.premium\`; the linter enforces it.' && sed -n '/^\*\*Premium models\.\*\*/,/for Luna and Sol waves\.\$/p' '$MM' | tr '\n' ' ' | tr -s ' ' | grep -qF 'Without an authorization use the standard route; when no standard delegated route fits, fix directly per step 8. The report notes in one line where a premium route would have applied. Standard supervisors: Opus 5.5 for Claude waves, its own executors included; Codex \`gpt-6.2-sol\` for Luna and Sol waves.'"
+  "sed -n '/^\*\*Premium models\.\*\*/,/for Luna and Sol waves\.\$/p' '$MM' | tr '\n' ' ' | tr -s ' ' | grep -qF 'Fable 5.2 and GPT-6.3 Astra are premium; so is the deprecated Fable 5.1 in the approved plans that still name it. Premium models are never the subject of a question. They are used — as supervisor, executor or ladder rung — only when the user said so: in this session, or through a standing authorization written in the user'\''s or the repository'\''s instruction files (\`AGENTS.md\`, \`CLAUDE.md\`), which counts as the user'\''s choice. The plan records it in \`approvals.premium\`; the linter enforces it.' && sed -n '/^\*\*Premium models\.\*\*/,/for Luna and Sol waves\.\$/p' '$MM' | tr '\n' ' ' | tr -s ' ' | grep -qF 'Without an authorization use the standard route; when no standard delegated route fits, fix directly per step 8. The report notes in one line where a premium route would have applied. Standard supervisors: Opus 5.5 for Claude waves, its own executors included; Codex \`gpt-6.2-sol\` for Luna and Sol waves.'"
 check "the supervisor table default-ladder sentence counts an omitted ladder" \
   "grep -qF 'The rung rule counts the default ladder' '$MM' && grep -qF 'inherits the runner'\''s default ladder' '$MM'"
 check "Haiku, Sonnet and Opus 5 supervisor rows route to Opus 5.5, with Fable 5.2 as premium" \
@@ -268,8 +277,8 @@ check "Task Prompt Template forbids opening, printing, copying or transmitting c
 
 section "Codex routing offers a standard gpt-6.2-sol supervisor for all-Luna waves"
 
-check "codex-routing names gpt-6.2-astra as the premium supervisor needing approvals.premium" \
-  "grep -qF 'Use premium \`gpt-6.2-astra\` only for the role and exact ID authorized in \`approvals.premium\`' '$CP_ROUTING'"
+check "codex-routing names gpt-6.3-astra as the premium supervisor needing approvals.premium" \
+  "grep -qF 'Use premium \`gpt-6.3-astra\` only for the role and exact ID authorized in \`approvals.premium\`' '$CP_ROUTING'"
 check "codex-routing states the standard supervisor option" \
   "grep -qF 'The **standard supervisor** is a fresh \`gpt-6.2-sol\` at \`high\`' '$CP_ROUTING' && grep -qF 'Keep the exact IDs and recorded approvals of older plans' '$CP_ROUTING'"
 check "codex-routing keeps the mandatory-stop rule for missing capabilities" \
@@ -278,7 +287,7 @@ check "codex-routing keeps the mandatory-stop rule for missing capabilities" \
 section "codex-routing and ship choose the wave supervisor at Gate 1, premium or standard"
 
 check "codex-routing no longer names an available Astra supervisor as the default authoring choice" \
-  "! grep -qF 'with an available independent \`gpt-6.2-astra\` supervisor' '$CP_ROUTING'"
+  "! grep -qF 'with an available independent \`gpt-6.3-astra\` supervisor' '$CP_ROUTING'"
 check "codex-routing's Authoring decision paragraph names the Gate 1 choice" \
   "grep -qF 'chosen at Gate 1' '$CP_ROUTING'"
 check "codex-routing lets the standard supervisor cover the Luna->Sol rung and Sol executors" \
@@ -286,7 +295,7 @@ check "codex-routing lets the standard supervisor cover the Luna->Sol rung and S
 check "ship no longer names a fresh Astra/high supervisor as the default GPT-5.6 route" \
   "! grep -qF 'Available GPT-5.6 executors with a fresh Astra/high supervisor' '$SH'"
 check "ship names the Gate 1 supervisor choice, premium or standard, for GPT-6 executors" \
-  "tr '\\n' ' ' < '$SH' | tr -s ' ' | grep -qF 'Available GPT-6 executors under the supervisor chosen at Gate 1 — premium \`gpt-6.2-astra\`/high with \`approvals.premium\`, or the standard \`gpt-6.2-sol\`/high for Luna and Sol waves — form an operational route through super-plan and multi-model without a separate calibration gate.'"
+  "tr '\\n' ' ' < '$SH' | tr -s ' ' | grep -qF 'Available GPT-6 executors under the supervisor chosen at Gate 1 — premium \`gpt-6.3-astra\`/high with \`approvals.premium\`, or the standard \`gpt-6.2-sol\`/high for Luna and Sol waves — form an operational route through super-plan and multi-model without a separate calibration gate.'"
 
 section "ship runs the plan's ci.commands after the final wave"
 
@@ -326,7 +335,7 @@ section "the Table step shows the supervisor, premium status, and cost, with pre
 check "process step 4 table adds supervisor and premium status, and forbids estimates" \
   "sed -n '/^4\. \*\*Table\.\*\*/,/^5\. \*\*Write the wave plan file\*\*/p' '$MM' | tr '\n' ' ' | tr -s ' ' | grep -qF 'The table also shows, per wave, the supervisor and whether it is premium.' && sed -n '/^4\. \*\*Table\.\*\*/,/^5\. \*\*Write the wave plan file\*\*/p' '$MM' | tr '\n' ' ' | tr -s ' ' | grep -qF 'Never a time or cost estimate — not in the table, a progress update or the completion summary (super-plan: \"No time or cost estimates\").'"
 check "process step 4 table gates premium on the user's word or a standing authorization, recorded in approvals.premium" \
-  "sed -n '/^4\. \*\*Table\.\*\*/,/^5\. \*\*Write the wave plan file\*\*/p' '$MM' | tr '\n' ' ' | tr -s ' ' | grep -qF 'Premium models are never the subject of a question. A premium model (Fable 5.2 / GPT-6.2 Astra, any role) is used only when the user said so: in this session, or through a standing authorization written in the user'\''s or the repository'\''s instruction files (\`AGENTS.md\`, \`CLAUDE.md\`), which counts as the user'\''s choice and is recorded in \`approvals.premium\` with its source — never filled in by the orchestrator for a choice the user did not make.'"
+  "sed -n '/^4\. \*\*Table\.\*\*/,/^5\. \*\*Write the wave plan file\*\*/p' '$MM' | tr '\n' ' ' | tr -s ' ' | grep -qF 'Premium models are never the subject of a question. A premium model (Fable 5.2 / GPT-6.3 Astra, any role) is used only when the user said so: in this session, or through a standing authorization written in the user'\''s or the repository'\''s instruction files (\`AGENTS.md\`, \`CLAUDE.md\`), which counts as the user'\''s choice and is recorded in \`approvals.premium\` with its source — never filled in by the orchestrator for a choice the user did not make.'"
 check "process step 3 groups for width by super-plan's Design for width rule" \
   "sed -n '/^3\. \*\*Plan\.\*\*/,/^4\. \*\*Table\.\*\*/p' '$MM' | tr '\n' ' ' | tr -s ' ' | grep -qF 'Group for width'"
 

@@ -3,7 +3,7 @@ name: auto-ship
 description: 'Use only when the user explicitly asks for an autonomous delivery run: names auto-ship, or asks for ship together with a word that the run is autonomous — "autonomously", "on your own", "without questions", "автономно", "дальше автономно", "сам", "без вопросов". Do not use for a ship request without such a word, for a single planning, implementation or review stage, or because the user seems to be away. Keep skill names and instruction/profile filenames/loading out of updates, including before loading; state the task.'
 metadata:
   author: https://github.com/TemMax
-  version: 4.26.0
+  version: 4.27.0
 ---
 
 # Shipping autonomously (auto-ship)

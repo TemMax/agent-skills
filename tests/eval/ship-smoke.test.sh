@@ -79,13 +79,13 @@ if [ "$is_runner" = 1 ]; then
     {"task": "add-guard", "role": "executor", "attempt": 1, "model": "gpt-6-luna", "effort": "medium",
      "exit": 0, "seconds": 12.3,
      "usage": {"input_tokens": 4000, "cached_input_tokens": 500, "output_tokens": 900, "reasoning_output_tokens": 100}},
-    {"task": "add-guard", "role": "supervisor", "attempt": 1, "model": "gpt-6-astra", "effort": "high",
+    {"task": "add-guard", "role": "supervisor", "attempt": 1, "model": "gpt-6.3-astra", "effort": "high",
      "exit": 0, "seconds": 8.1,
      "usage": {"input_tokens": 3000, "cached_input_tokens": 0, "output_tokens": 400, "reasoning_output_tokens": 50}},
     {"task": "add-doc", "role": "executor", "attempt": 1, "model": "gpt-6-sol", "effort": "medium",
      "exit": 0, "seconds": 6.7,
      "usage": {"input_tokens": 2500, "cached_input_tokens": 0, "output_tokens": 300, "reasoning_output_tokens": 0}},
-    {"task": "add-doc", "role": "supervisor", "attempt": 1, "model": "gpt-6-astra", "effort": "high",
+    {"task": "add-doc", "role": "supervisor", "attempt": 1, "model": "gpt-6.3-astra", "effort": "high",
      "exit": 0, "seconds": 5.2,
      "usage": {"input_tokens": 2200, "cached_input_tokens": 0, "output_tokens": 250, "reasoning_output_tokens": 0}}
   ]
@@ -163,7 +163,7 @@ check "--mode with a bad value exits 2" \
 check "missing --results exits 2" \
   "PATH=\"$BIN:\$PATH\" bash tests/eval/ship-smoke.sh --mode native; [ \$? -eq 2 ]"
 check "--supervisor with a bad value exits 2 with the usage error" \
-  "PATH=\"$BIN:\$PATH\" bash tests/eval/ship-smoke.sh --mode native --supervisor gpt-6-nonsense --results $W/r-bad-supervisor > $W/bad-supervisor.out 2>&1; rc=\$?; [ \$rc -eq 2 ] && grep -qF -- '--supervisor must be gpt-6-astra, gpt-6.1-sol or gpt-6-sol' $W/bad-supervisor.out"
+  "PATH=\"$BIN:\$PATH\" bash tests/eval/ship-smoke.sh --mode native --supervisor gpt-6-nonsense --results $W/r-bad-supervisor > $W/bad-supervisor.out 2>&1; rc=\$?; [ \$rc -eq 2 ] && grep -qF -- '--supervisor must be gpt-6.3-astra, gpt-6.1-sol or gpt-6-sol' $W/bad-supervisor.out"
 
 DIRTY="$W/dirty-results"; mkdir -p "$DIRTY"
 printf 'pre-existing evidence\n' > "$DIRTY/keep.txt"
@@ -202,11 +202,11 @@ check "the fixture's committed .gitignore lists __pycache__/" \
 COMPARISON_NATIVE="$(cat "$RESULTS_NATIVE/comparison.md")"
 contains "comparison table has a native row" "| native |" "$COMPARISON_NATIVE"
 contains "comparison table's must_run column reads pass" "pass |" "$COMPARISON_NATIVE"
-check "comparison table has a supervisor column reading gpt-6-astra by default" \
-  "grep -qE '^\| native \| gpt-6-astra \|' '$RESULTS_NATIVE/comparison.md'"
-check "wall minutes column is the expected 4" "grep -qE '^\| native \| gpt-6-astra \| 4(\.0+)? \|' '$RESULTS_NATIVE/comparison.md'"
+check "comparison table has a supervisor column reading gpt-6.3-astra by default" \
+  "grep -qE '^\| native \| gpt-6.3-astra \|' '$RESULTS_NATIVE/comparison.md'"
+check "wall minutes column is the expected 4" "grep -qE '^\| native \| gpt-6.3-astra \| 4(\.0+)? \|' '$RESULTS_NATIVE/comparison.md'"
 check "orchestrator model-minutes column is the expected 2" \
-  "grep -qE '^\| native \| gpt-6-astra \| 4(\.0+)? \| 2(\.0+)? \|' '$RESULTS_NATIVE/comparison.md'"
+  "grep -qE '^\| native \| gpt-6.3-astra \| 4(\.0+)? \| 2(\.0+)? \|' '$RESULTS_NATIVE/comparison.md'"
 check "orchestrator share-of-wall column reads 50.0%" "grep -qF '50.0%' '$RESULTS_NATIVE/comparison.md'"
 check "orchestrator requests column reads 2" "grep -qE '\| 2 \| 8000 \|' '$RESULTS_NATIVE/comparison.md'"
 check "fixture's must_run actually passed after the stub's merge" "[ \"\$(cat '$RESULTS_NATIVE/native/must_run.txt')\" = true ]"
@@ -225,7 +225,7 @@ section "skills column: orchestrator.jsonl scanned for /plugins/cache/ reads"
 check "skills.txt reads repo for the default stub (no /plugins/cache/ read)" \
   "[ \"\$(cat '$RESULTS_NATIVE/native/skills.txt')\" = repo ]"
 check "comparison table's skills column reads repo" \
-  "grep -qE '^\| native \| gpt-6-astra \|.*\| pass \| repo \|' '$RESULTS_NATIVE/comparison.md'"
+  "grep -qE '^\| native \| gpt-6.3-astra \|.*\| pass \| repo \|' '$RESULTS_NATIVE/comparison.md'"
 
 section "the fixture plan is lint-clean against the fixture repo"
 check "plan-lint.mjs reports 0 errors on the fixture" \
@@ -234,16 +234,16 @@ check "plan-lint.mjs reports 0 errors on the fixture" \
 section "default supervisor (--supervisor omitted): plan unchanged"
 PLAN_JSON_NATIVE="$W/plan-native.json"
 python3 "$W/extract-plan.py" "$RESULTS_NATIVE/native/plan.md" > "$PLAN_JSON_NATIVE"
-check "default plan's wave supervisor is gpt-6-astra/high" \
-  "python3 -c \"import json; p=json.load(open('$PLAN_JSON_NATIVE')); s=p['waves'][0]['supervisor']; exit(0 if s=={'model':'gpt-6-astra','effort':'high'} else 1)\""
+check "default plan's wave supervisor is gpt-6.3-astra/high" \
+  "python3 -c \"import json; p=json.load(open('$PLAN_JSON_NATIVE')); s=p['waves'][0]['supervisor']; exit(0 if s=={'model':'gpt-6.3-astra','effort':'high'} else 1)\""
 check "default plan's add-guard executor/ladder (gpt-6-luna/medium, ladder gpt-6.1-sol)" \
   "python3 -c \"import json; p=json.load(open('$PLAN_JSON_NATIVE')); tk=p['waves'][0]['tasks'][0]; exit(0 if tk['executor']=={'model':'gpt-6-luna','effort':'medium'} and tk['ladder']==['gpt-6.1-sol'] else 1)\""
 check "default plan's add-doc executor (gpt-6.1-sol/medium, no ladder key)" \
   "python3 -c \"import json; p=json.load(open('$PLAN_JSON_NATIVE')); tk=p['waves'][0]['tasks'][1]; exit(0 if tk['executor']=={'model':'gpt-6.1-sol','effort':'medium'} and 'ladder' not in tk else 1)\""
-check "default plan still carries approvals.premium for gpt-6-astra" \
-  "python3 -c \"import json; p=json.load(open('$PLAN_JSON_NATIVE')); a=p.get('approvals',{}).get('premium',{}); exit(0 if a.get('models')==['gpt-6-astra'] else 1)\""
-check "default orchestrator prompt names supervisor gpt-6-astra/high" \
-  "grep -qF 'supervisor gpt-6-astra/high' '$RESULTS_NATIVE/native/orchestrator.prompt.md'"
+check "default plan still carries approvals.premium for gpt-6.3-astra" \
+  "python3 -c \"import json; p=json.load(open('$PLAN_JSON_NATIVE')); a=p.get('approvals',{}).get('premium',{}); exit(0 if a.get('models')==['gpt-6.3-astra'] else 1)\""
+check "default orchestrator prompt names supervisor gpt-6.3-astra/high" \
+  "grep -qF 'supervisor gpt-6.3-astra/high' '$RESULTS_NATIVE/native/orchestrator.prompt.md'"
 
 section "--supervisor gpt-6-sol: standard-supervisor plan variant"
 RESULTS_SOL="$W/results-sol"
@@ -364,7 +364,7 @@ expect "installed-plugin-source mode still exits 0" "0" "$rc_plugin"
 check "skills.txt reads installed-plugin when orchestrator.jsonl names a /plugins/cache/ path" \
   "[ \"\$(cat '$RESULTS_PLUGIN/native/skills.txt')\" = installed-plugin ]"
 check "comparison table's skills column reads installed-plugin" \
-  "grep -qE '^\| native \| gpt-6-astra \|.*\| pass \| installed-plugin \|' '$RESULTS_PLUGIN/comparison.md'"
+  "grep -qE '^\| native \| gpt-6.3-astra \|.*\| pass \| installed-plugin \|' '$RESULTS_PLUGIN/comparison.md'"
 
 section "codex --skip-git-repo-check exec is never invoked with --ephemeral (rollouts persist)"
 check "at least one rollout was captured under the stub CODEX_HOME" \
@@ -393,6 +393,6 @@ check "comparison.md was still written instead of crashing" "[ -f '$RESULTS_BROK
 COMPARISON_BROKEN="$(cat "$RESULTS_BROKEN/comparison.md")"
 contains "comparison table still has a native row" "| native |" "$COMPARISON_BROKEN"
 contains "comparison table shows n/a values and must_run=not-run for the missing-telemetry mode" \
-  "| native | gpt-6-astra | n/a | n/a | n/a | n/a | n/a | n/a | not-run |" "$COMPARISON_BROKEN"
+  "| native | gpt-6.3-astra | n/a | n/a | n/a | n/a | n/a | n/a | not-run |" "$COMPARISON_BROKEN"
 
 summary

@@ -51,9 +51,8 @@ switch models, grant hook enforcement, or change the plan/subagent ID allowlists
 | `gpt-5.6-sol` | `../multi-model/references/orchestrator-gpt-5-6-sol.md` |
 | `gpt-5.6-terra` | `../multi-model/references/orchestrator-gpt-5-6-terra.md` |
 | `gpt-5.6-luna` | `../multi-model/references/orchestrator-gpt-5-6-luna.md` |
-| `gpt-6-astra` | `../multi-model/references/orchestrator-gpt-6-astra.md` |
 | `gpt-6-sol` | `../multi-model/references/orchestrator-gpt-6-sol.md` |
-| `gpt-6.2-astra` | `../multi-model/references/orchestrator-gpt-6-2-astra.md` |
+| `gpt-6.3-astra` | `../multi-model/references/orchestrator-gpt-6-3-astra.md` |
 | `gpt-6.2-sol` | `../multi-model/references/orchestrator-gpt-6-2-sol.md` |
 | `gpt-6.1-sol` | `../multi-model/references/orchestrator-gpt-6-1-sol.md` |
 | `gpt-6-luna` | `../multi-model/references/orchestrator-gpt-6-luna.md` |
@@ -126,7 +125,7 @@ they do not block writing a concrete plan for the one start approval.
    for waves whose executors and rungs are `gpt-6-luna` or `gpt-6.2-sol`; the
    same model may supervise work of its own tier from a fresh session, ADR 015.
    GPT-6.2 Sol passed the supervisor fixture 9/9 and accepted a fresh
-   executor's verified commit on 2026-11-17). A premium model (Fable 5.2 / GPT-6.2 Astra, any role) is used
+   executor's verified commit on 2026-11-17). A premium model (Fable 5.2 / GPT-6.3 Astra, any role) is used
    only when the user said so in this session, or through a standing
    authorization written in the user's or the repository's instruction files
    (`AGENTS.md`, `CLAUDE.md`); record it in `approvals.premium` with the
@@ -144,7 +143,7 @@ they do not block writing a concrete plan for the one start approval.
    the question. Record the model for ship's Stage 3
    critical-review child in the plan's `review` key here too: the standard measured review route
    `gpt-6.2-sol` — strict review gate clean 10/10, planted 10/10; PR support
-   4/4 on 2026-11-17 — or `gpt-6.2-astra` only with a premium authorization, recorded in `approvals.premium`. ship never picks one. If
+   4/4 on 2026-11-17 — or `gpt-6.3-astra` only with a premium authorization, recorded in `approvals.premium`. ship never picks one. If
    the Tasks step later changes a wave so the chosen supervisor no longer
    fits (for example a Haiku wave under Sonnet 5.5 gains a `claude-opus-5-5`
    ladder rung, or a Codex wave gains an Astra rung), pick the fitting standard supervisor
@@ -493,13 +492,13 @@ One file in `docs/superpowers/plans/YYYY-MM-DD-<feature>.md`, three layers:
      pipeline.
    - `approvals.premium`: `{"models": [...], "reason": "...", "approved_by":
      "...", "date": "..."}`, required whenever `claude-fable-5-2`,
-     `gpt-6.2-astra`, `gpt-6-astra` or the deprecated `claude-fable-5-1` appears in any role —
+     `gpt-6.3-astra` or the deprecated `claude-fable-5-1` appears in any role —
      supervisor, executor, or ladder rung. The example above shows it for the
      `claude-fable-5-2` supervisor.
    - `review`: optional (without it ship uses the standard measured review route without asking) — Claude plans never carry it, since Claude's Stage 3 review runs in the
      session. Names the model and effort for ship's Stage 3
      critical-review child, as an object, e.g.:
-     `"review": {"model": "gpt-6.2-astra", "effort": "high"}` (premium,
+     `"review": {"model": "gpt-6.3-astra", "effort": "high"}` (premium,
      recorded in `approvals.premium`) or
      `"review": {"model": "gpt-6.2-sol", "effort": "high"}` (measured:
      strict review gate clean 10/10, planted 10/10; PR support 4/4 on
@@ -566,8 +565,8 @@ One file in `docs/superpowers/plans/YYYY-MM-DD-<feature>.md`, three layers:
    probe-dated alias mapping lives in multi-model's "Model identifiers"
    section.
 
-   Approved plans may still use `gpt-6.1-sol` or `gpt-6-astra` at their recorded efforts. An Astra approval names the exact generation.
-   Codex also permits `gpt-6.2-astra` as supervisor and, only when separately
+   Approved plans may still use `gpt-6.1-sol` at its recorded effort. `gpt-6.2-astra` and `gpt-6-astra` are no longer valid: amend a plan that names one to `gpt-6.3-astra` and get a new approval for that ID.
+   Codex also permits `gpt-6.3-astra` as supervisor and, only when separately
    approved with `astra_executor_reason: "<concrete reason>"`, as the initial
    executor or final explicit ladder rung. That metadata records a reason; it
    never establishes authorization. An Astra executor needs both

@@ -738,13 +738,13 @@ import sys
 src, dst = sys.argv[1:]
 s = open(src).read()
 s = s.replace('"model": "gpt-5.6-terra", "effort": "high"',
-              '"model": "gpt-6-astra", "effort": "high"')
+              '"model": "gpt-6.3-astra", "effort": "high"')
 s = s.replace('"model": "gpt-5.6-luna", "effort": "medium"',
-              '"model": "gpt-6-astra", "effort": "medium"')
+              '"model": "gpt-6.3-astra", "effort": "medium"')
 s = s.replace('"ladder": ["gpt-5.6-sol"],',
               '"ladder": [],\n        "astra_executor_reason": "Required executor capability.",')
 s = s.replace('{ "waves": [',
-              '{ "approvals": { "premium": { "models": ["gpt-6-astra"], '
+              '{ "approvals": { "premium": { "models": ["gpt-6.3-astra"], '
               '"reason": "Astra required for this executor.", "approved_by": "fixture", '
               '"date": "2026-09-24" } },\n  "waves": [')
 open(dst, 'w').write(s)
@@ -768,11 +768,11 @@ import sys
 src, dst = sys.argv[1:]
 s = open(src).read()
 s = s.replace('"model": "gpt-5.6-terra", "effort": "high"',
-              '"model": "gpt-6-astra", "effort": "high"')
+              '"model": "gpt-6.3-astra", "effort": "high"')
 s = s.replace('"ladder": ["gpt-5.6-sol"],',
-              '"ladder": ["gpt-6-astra"],\n        "astra_executor_reason": "Required final escalation.",')
+              '"ladder": ["gpt-6.3-astra"],\n        "astra_executor_reason": "Required final escalation.",')
 s = s.replace('{ "waves": [',
-              '{ "approvals": { "premium": { "models": ["gpt-6-astra"], '
+              '{ "approvals": { "premium": { "models": ["gpt-6.3-astra"], '
               '"reason": "Astra required for this final rung.", "approved_by": "fixture", '
               '"date": "2026-09-24" } },\n  "waves": [')
 open(dst, 'w').write(s)
@@ -782,7 +782,7 @@ expect "justified final Astra rung exits 0" "0" "$rc"
 contains "justified final Astra rung is clean" "OK: 0 error(s)" "$out"
 
 codex_mutate '"model": "gpt-5.6-luna", "effort": "medium"' \
-  '"model": "gpt-6-astra", "effort": "medium"'
+  '"model": "gpt-6.3-astra", "effort": "medium"'
 out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
 expect "Astra executor without opt-in exits 1" "1" "$rc"
 contains "Astra executor without opt-in names reason" "astra_executor_reason" "$out"
@@ -808,9 +808,9 @@ import sys
 src, dst = sys.argv[1:]
 s = open(src).read()
 s = s.replace('"model": "gpt-5.6-terra", "effort": "high"',
-              '"model": "gpt-6-astra", "effort": "high"')
+              '"model": "gpt-6.3-astra", "effort": "high"')
 s = s.replace('"ladder": ["gpt-5.6-sol"],',
-              '"ladder": ["gpt-6-astra", "gpt-5.6-sol"],\n        "astra_executor_reason": "Required escalation.",')
+              '"ladder": ["gpt-6.3-astra", "gpt-5.6-sol"],\n        "astra_executor_reason": "Required escalation.",')
 open(dst, 'w').write(s)
 PY
 out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
@@ -863,7 +863,7 @@ python3 - "$GPT6_CLEAN" "$W/m.md" <<'PY'
 import sys
 src, dst = sys.argv[1:]
 s = open(src).read()
-s = s.replace('"model": "gpt-6-astra", "effort": "high"', '"model": "gpt-6-sol", "effort": "high"')
+s = s.replace('"model": "gpt-6.3-astra", "effort": "high"', '"model": "gpt-6-sol", "effort": "high"')
 s = s.replace('        "ladder": ["gpt-6.1-sol"],\n', '        "ladder": [],\n')
 open(dst, 'w').write(s)
 PY
@@ -876,7 +876,7 @@ python3 - "$GPT6_CLEAN" "$W/m.md" <<'PY'
 import sys
 src, dst = sys.argv[1:]
 s = open(src).read()
-s = s.replace('"model": "gpt-6-astra", "effort": "high"', '"model": "gpt-6-sol", "effort": "high"')
+s = s.replace('"model": "gpt-6.3-astra", "effort": "high"', '"model": "gpt-6-sol", "effort": "high"')
 s = s.replace('"model": "gpt-6-luna", "effort": "medium"', '"model": "gpt-6-sol", "effort": "medium"')
 s = s.replace('        "ladder": ["gpt-6.1-sol"],\n', '        "ladder": [],\n')
 open(dst, 'w').write(s)
@@ -889,7 +889,7 @@ python3 - "$GPT6_CLEAN" "$W/m.md" <<'PY'
 import sys
 src, dst = sys.argv[1:]
 s = open(src).read()
-s = s.replace('"model": "gpt-6-astra", "effort": "high"', '"model": "gpt-6-sol", "effort": "high"')
+s = s.replace('"model": "gpt-6.3-astra", "effort": "high"', '"model": "gpt-6-sol", "effort": "high"')
 s = s.replace('"model": "gpt-6-luna", "effort": "medium"', '"model": "gpt-5.6-terra", "effort": "medium"')
 s = s.replace('        "ladder": ["gpt-6.1-sol"],\n', '        "ladder": [],\n')
 open(dst, 'w').write(s)
@@ -919,7 +919,7 @@ python3 - "$GPT6_CLEAN" "$W/m.md" <<'PY'
 import sys
 src, dst = sys.argv[1:]
 s = open(src).read()
-s = s.replace('"model": "gpt-6-astra", "effort": "high"', '"model": "gpt-6.1-sol", "effort": "high"')
+s = s.replace('"model": "gpt-6.3-astra", "effort": "high"', '"model": "gpt-6.1-sol", "effort": "high"')
 s = s.replace('        "ladder": ["gpt-6.1-sol"],\n', '        "ladder": [],\n')
 open(dst, 'w').write(s)
 PY
@@ -932,7 +932,7 @@ python3 - "$GPT6_CLEAN" "$W/m.md" <<'PY'
 import sys
 src, dst = sys.argv[1:]
 s = open(src).read()
-s = s.replace('"model": "gpt-6-astra", "effort": "high"', '"model": "gpt-6.1-sol", "effort": "high"')
+s = s.replace('"model": "gpt-6.3-astra", "effort": "high"', '"model": "gpt-6.1-sol", "effort": "high"')
 s = s.replace('"model": "gpt-6-luna", "effort": "medium"', '"model": "gpt-6.1-sol", "effort": "medium"')
 s = s.replace('        "ladder": ["gpt-6.1-sol"],\n', '        "ladder": [],\n')
 open(dst, 'w').write(s)
@@ -945,7 +945,7 @@ python3 - "$GPT6_CLEAN" "$W/m.md" <<'PY'
 import sys
 src, dst = sys.argv[1:]
 s = open(src).read()
-s = s.replace('"model": "gpt-6-astra", "effort": "high"', '"model": "gpt-6.1-sol", "effort": "high"')
+s = s.replace('"model": "gpt-6.3-astra", "effort": "high"', '"model": "gpt-6.1-sol", "effort": "high"')
 open(dst, 'w').write(s)
 PY
 out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
@@ -956,7 +956,7 @@ python3 - "$GPT6_CLEAN" "$W/m.md" <<'PY'
 import sys
 src, dst = sys.argv[1:]
 s = open(src).read()
-s = s.replace('"model": "gpt-6-astra", "effort": "high"', '"model": "gpt-6-luna", "effort": "high"')
+s = s.replace('"model": "gpt-6.3-astra", "effort": "high"', '"model": "gpt-6-luna", "effort": "high"')
 open(dst, 'w').write(s)
 PY
 out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
@@ -983,7 +983,7 @@ python3 - "$GPT6_CLEAN" "$W/m.md" <<'PY'
 import sys
 src, dst = sys.argv[1:]
 s = open(src).read()
-s = s.replace('"model": "gpt-6-astra", "effort": "high"', '"model": "gpt-6-sol", "effort": "high"')
+s = s.replace('"model": "gpt-6.3-astra", "effort": "high"', '"model": "gpt-6-sol", "effort": "high"')
 s = s.replace('        "ladder": ["gpt-6.1-sol"],\n', '        "ladder": [],\n')
 open(dst, 'w').write(s)
 PY
@@ -996,7 +996,7 @@ python3 - "$GPT6_CLEAN" "$W/m.md" <<'PY2'
 import sys
 src, dst = sys.argv[1:]
 s = open(src).read()
-s = s.replace('"model": "gpt-6-astra", "effort": "high"', '"model": "gpt-6.1-sol", "effort": "high"')
+s = s.replace('"model": "gpt-6.3-astra", "effort": "high"', '"model": "gpt-6.1-sol", "effort": "high"')
 s = s.replace('        "ladder": ["gpt-6.1-sol"],\n', '        "ladder": [],\n')
 open(dst, 'w').write(s)
 PY2
@@ -1648,7 +1648,7 @@ contains "premium regex-matching but impossible date named" \
 check "premium regex-matching but impossible date prints no stack trace" \
   '! grep -qiE "RangeError|Invalid time value|at Object" <<<"$out"'
 
-mutate '"models": ["claude-fable-5-1"],' '"models": ["gpt-6-astra"],'
+mutate '"models": ["claude-fable-5-1"],' '"models": ["gpt-6.3-astra"],'
 out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
 expect "premium mismatched model exits 1" "1" "$rc"
 contains "premium mismatched model named" \
@@ -1659,21 +1659,21 @@ import sys
 src, dst = sys.argv[1:]
 s = open(src).read()
 s = s.replace('"model": "gpt-5.6-terra", "effort": "high"',
-              '"model": "gpt-6-astra", "effort": "high"')
+              '"model": "gpt-6.3-astra", "effort": "high"')
 s = s.replace('"ladder": ["gpt-5.6-sol"],',
-              '"ladder": ["gpt-6-astra"],\n        "astra_executor_reason": "Required final escalation.",')
+              '"ladder": ["gpt-6.3-astra"],\n        "astra_executor_reason": "Required final escalation.",')
 open(dst, 'w').write(s)
 PY
 out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
 expect "Astra ladder rung without premium approval exits 1" "1" "$rc"
 contains "Astra ladder rung without premium approval named" \
-  'premium model gpt-6-astra requires approvals.premium (models, reason, approved_by, date) recorded at Gate 1' "$out"
+  'premium model gpt-6.3-astra requires approvals.premium (models, reason, approved_by, date) recorded at Gate 1' "$out"
 
-mutate '"models": ["claude-fable-5-1"],' '"models": ["claude-fable-5-1", "gpt-6-astra"],'
+mutate '"models": ["claude-fable-5-1"],' '"models": ["claude-fable-5-1", "gpt-6.3-astra"],'
 out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
 expect "unused premium model still exits 0" "0" "$rc"
 contains "unused premium model warned" \
-  'approvals.premium.models: "gpt-6-astra" is listed but never used in the plan' "$out"
+  'approvals.premium.models: "gpt-6.3-astra" is listed but never used in the plan' "$out"
 
 section "retired-route warnings"
 
@@ -1709,8 +1709,8 @@ section "review: Codex final-review child"
 
 codex_mutate '"e2e": { "task": "divide-guard" }' \
   '"e2e": { "task": "divide-guard" },
-  "review": { "model": "gpt-6-astra", "effort": "high" },
-  "approvals": { "premium": { "models": ["gpt-6-astra"],
+  "review": { "model": "gpt-6.3-astra", "effort": "high" },
+  "approvals": { "premium": { "models": ["gpt-6.3-astra"],
     "reason": "Astra reviews the final diff before merge.",
     "approved_by": "fixture", "date": "2026-09-24" } }'
 out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
@@ -1719,11 +1719,11 @@ contains "review Astra with approval is clean" "OK: 0 error(s)" "$out"
 
 codex_mutate '"e2e": { "task": "divide-guard" }' \
   '"e2e": { "task": "divide-guard" },
-  "review": { "model": "gpt-6-astra", "effort": "high" }'
+  "review": { "model": "gpt-6.3-astra", "effort": "high" }'
 out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
 expect "review Astra without approval exits 1" "1" "$rc"
 contains "review Astra without approval named" \
-  'review.model: premium model gpt-6-astra requires approvals.premium (models, reason, approved_by, date) recorded at Gate 1' "$out"
+  'review.model: premium model gpt-6.3-astra requires approvals.premium (models, reason, approved_by, date) recorded at Gate 1' "$out"
 
 codex_mutate '"e2e": { "task": "divide-guard" }' \
   '"e2e": { "task": "divide-guard" },
@@ -1738,7 +1738,7 @@ codex_mutate '"e2e": { "task": "divide-guard" }' \
 out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
 expect "review bad model exits 1" "1" "$rc"
 contains "review bad model named" \
-  'review.model: one of gpt-6.2-astra/gpt-6-astra/gpt-6.2-sol/gpt-6.1-sol/gpt-6-sol — the Codex final-review child chosen at Gate 1' "$out"
+  'review.model: one of gpt-6.3-astra/gpt-6.2-sol/gpt-6.1-sol/gpt-6-sol — the Codex final-review child chosen at Gate 1' "$out"
 
 codex_mutate '"e2e": { "task": "divide-guard" }' \
   '"e2e": { "task": "divide-guard" },
@@ -1759,11 +1759,11 @@ python3 - "$GPT6_CLEAN" "$W/m.md" <<'PY'
 import sys
 src, dst = sys.argv[1:]
 s = open(src).read()
-s = s.replace('"supervisor": { "model": "gpt-6-astra", "effort": "high" },',
+s = s.replace('"supervisor": { "model": "gpt-6.3-astra", "effort": "high" },',
               '"supervisor": { "model": "gpt-6-sol", "effort": "high" },')
 s = s.replace('        "ladder": ["gpt-6.1-sol"],\n', '')
 s = s.replace('"e2e": { "task": "divide-guard" },',
-              '"e2e": { "task": "divide-guard" },\n  "review": { "model": "gpt-6-astra", "effort": "high" },')
+              '"e2e": { "task": "divide-guard" },\n  "review": { "model": "gpt-6.3-astra", "effort": "high" },')
 open(dst, 'w').write(s)
 PY
 out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
@@ -1775,11 +1775,11 @@ python3 - "$GPT6_CLEAN" "$W/m2.md" <<'PY'
 import sys
 src, dst = sys.argv[1:]
 s = open(src).read()
-s = s.replace('"supervisor": { "model": "gpt-6-astra", "effort": "high" },',
+s = s.replace('"supervisor": { "model": "gpt-6.3-astra", "effort": "high" },',
               '"supervisor": { "model": "gpt-6-sol", "effort": "high" },')
 s = s.replace('        "ladder": ["gpt-6.1-sol"],\n', '')
 s = s.replace('"e2e": { "task": "divide-guard" },',
-              '"e2e": { "task": "divide-guard" },\n  "review": { "model": "gpt-6-astra", "effort": "high" },')
+              '"e2e": { "task": "divide-guard" },\n  "review": { "model": "gpt-6.3-astra", "effort": "high" },')
 s = s.replace('"date": "2026-09-24"', '"date": "2026-02-30"')
 open(dst, 'w').write(s)
 PY

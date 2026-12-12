@@ -306,9 +306,9 @@ test('C3 next preserves approved task prose and all six mandatory prompt blocks'
   assert.match(action.prompt, /blocked-on-sibling/)
 })
 
-test('C3b GPT-6 wave dispatches gpt-6-luna executor then gpt-6-astra supervisor', () => {
+test('C3b GPT-6 wave dispatches gpt-6-luna executor then gpt-6.3-astra supervisor', () => {
   const env = init({ planText: (text) => text
-    .replace('"model": "gpt-5.6-terra", "effort": "high"', '"model": "gpt-6-astra", "effort": "high"')
+    .replace('"model": "gpt-5.6-terra", "effort": "high"', '"model": "gpt-6.3-astra", "effort": "high"')
     .replace('"model": "gpt-5.6-luna", "effort": "medium"', '"model": "gpt-6-luna", "effort": "medium"')
     .replace('"ladder": ["gpt-5.6-sol"]', '"ladder": ["gpt-6-sol"]') })
   const executorAction = next(env.statePath)
@@ -318,13 +318,13 @@ test('C3b GPT-6 wave dispatches gpt-6-luna executor then gpt-6-astra supervisor'
   prepareAttempt(env)
   const supervisorAction = next(env.statePath)
   assert.equal(supervisorAction.action, 'spawn-supervisor')
-  assert.equal(supervisorAction.model, 'gpt-6-astra')
+  assert.equal(supervisorAction.model, 'gpt-6.3-astra')
   assert.equal(supervisorAction.effort, 'high')
 })
 
-test('C3d GPT-6.1 Sol rung: gpt-6-luna executor with ladder gpt-6.1-sol under gpt-6-astra', () => {
+test('C3d GPT-6.1 Sol rung: gpt-6-luna executor with ladder gpt-6.1-sol under gpt-6.3-astra', () => {
   const env = init({ planText: (text) => text
-    .replace('"model": "gpt-5.6-terra", "effort": "high"', '"model": "gpt-6-astra", "effort": "high"')
+    .replace('"model": "gpt-5.6-terra", "effort": "high"', '"model": "gpt-6.3-astra", "effort": "high"')
     .replace('"model": "gpt-5.6-luna", "effort": "medium"', '"model": "gpt-6-luna", "effort": "medium"')
     .replace('"ladder": ["gpt-5.6-sol"]', '"ladder": ["gpt-6.1-sol"]') })
   const executorAction = next(env.statePath)
@@ -334,13 +334,13 @@ test('C3d GPT-6.1 Sol rung: gpt-6-luna executor with ladder gpt-6.1-sol under gp
   prepareAttempt(env)
   const supervisorAction = next(env.statePath)
   assert.equal(supervisorAction.action, 'spawn-supervisor')
-  assert.equal(supervisorAction.model, 'gpt-6-astra')
+  assert.equal(supervisorAction.model, 'gpt-6.3-astra')
   assert.equal(supervisorAction.effort, 'high')
 })
 
-test('C3e GPT-6.1 Sol executor dispatches under gpt-6-astra', () => {
+test('C3e GPT-6.1 Sol executor dispatches under gpt-6.3-astra', () => {
   const env = init({ planText: (text) => text
-    .replace('"model": "gpt-5.6-terra", "effort": "high"', '"model": "gpt-6-astra", "effort": "high"')
+    .replace('"model": "gpt-5.6-terra", "effort": "high"', '"model": "gpt-6.3-astra", "effort": "high"')
     .replace('"model": "gpt-5.6-luna", "effort": "medium"', '"model": "gpt-6.1-sol", "effort": "medium"')
     .replace('"ladder": ["gpt-5.6-sol"]', '"ladder": []') })
   const executorAction = next(env.statePath)
@@ -1188,7 +1188,7 @@ test('C20 multi-task next skips ready-to-merge tasks until the wave is ready', (
 })
 
 // Inserts the top-level "approvals" object the linter requires whenever
-// gpt-6-astra is used as a supervisor, executor or ladder model. A no-op
+// gpt-6.3-astra is used as a supervisor, executor or ladder model. A no-op
 // when the plan text already carries one, so composing these helpers never
 // inserts it twice. The insertion anchors on the opening brace of the
 // ```json wave-plan block (rather than, say, a specific existing key) so it
@@ -1196,7 +1196,7 @@ test('C20 multi-task next skips ready-to-merge tasks until the wave is ready', (
 // text does or doesn't already have.
 function withAstraApprovals(text) {
   if (text.includes('"approvals"')) return text
-  const approvals = '"approvals": {"premium": {"models": ["gpt-6-astra"], ' +
+  const approvals = '"approvals": {"premium": {"models": ["gpt-6.3-astra"], ' +
     '"reason": "Astra requires documented approval for this wave.", ' +
     '"approved_by": "test", "date": "2026-09-24"}},'
   const match = /```json wave-plan\n\{/.exec(text)
@@ -1210,7 +1210,7 @@ function withAstraApprovals(text) {
 
 function withAstraSupervisor(text) {
   return withAstraApprovals(text.replace('"model": "gpt-5.6-terra", "effort": "high"',
-    '"model": "gpt-6-astra", "effort": "high"'))
+    '"model": "gpt-6.3-astra", "effort": "high"'))
 }
 
 function withAstraReason(text, reason = 'Only Astra can exercise the required executor capability.') {
@@ -1220,7 +1220,7 @@ function withAstraReason(text, reason = 'Only Astra can exercise the required ex
 
 function withInitialAstra(text) {
   return withAstraApprovals(withAstraSupervisor(withAstraReason(text)
-    .replace('"model": "gpt-5.6-luna"', '"model": "gpt-6-astra"')
+    .replace('"model": "gpt-5.6-luna"', '"model": "gpt-6.3-astra"')
     .replace('"ladder": ["gpt-5.6-sol"]', '"ladder": []')))
 }
 
@@ -1230,7 +1230,7 @@ function withoutLadder(text) {
 
 function withAstraRung(text) {
   return withAstraApprovals(withAstraSupervisor(withAstraReason(text)
-    .replace('"ladder": ["gpt-5.6-sol"]', '"ladder": ["gpt-6-astra"]')))
+    .replace('"ladder": ["gpt-5.6-sol"]', '"ladder": ["gpt-6.3-astra"]')))
 }
 
 test('C21 Astra supervises each ordinary GPT-5.6 executor without replacing it', () => {
@@ -1242,10 +1242,45 @@ test('C21 Astra supervises each ordinary GPT-5.6 executor without replacing it',
     prepareAttempt(env)
     const action = next(env.statePath)
     assert.equal(action.action, 'spawn-supervisor')
-    assert.equal(action.model, 'gpt-6-astra')
+    assert.equal(action.model, 'gpt-6.3-astra')
     assert.equal(action.effort, 'high')
     recordVerdict(env.statePath, clean())
     assert.equal(next(env.statePath).action, 'merge-ready')
+  }
+})
+
+test('C21a0 only a GPT-6.3 Astra executor gets the blocked-step and ownership sentence', () => {
+  const dispatch = next(init({ planText: withInitialAstra }).statePath)
+  assert.equal(dispatch.action, 'spawn-executor')
+  assert.equal(dispatch.model, 'gpt-6.3-astra')
+  assert.match(dispatch.prompt, /is not yours to route around: stop that step and report it/)
+  assert.match(dispatch.prompt, /confirm that the target belongs to this task/)
+  const standard = next(init().statePath)
+  assert.doesNotMatch(standard.prompt, /is not yours to route around/)
+  const sol = next(init({ planText: (text) => text
+    .replace('"model": "gpt-5.6-luna"', '"model": "gpt-6.2-sol"')
+    .replace('"ladder": ["gpt-5.6-sol"]', '"ladder": []')
+    .replace('"model": "gpt-5.6-terra", "effort": "high"', '"model": "gpt-6.2-sol", "effort": "high"') }).statePath)
+  assert.equal(sol.model, 'gpt-6.2-sol')
+  assert.match(sol.prompt, /Report each unfinished requirement/)
+  assert.doesNotMatch(sol.prompt, /is not yours to route around/)
+})
+
+test('C21a00 a persisted wave on a removed Astra ID is rejected before a spawn', () => {
+  for (const id of ['gpt-6.2-astra', 'gpt-6-astra']) {
+    for (const mutate of [
+      (saved) => { saved.tasks['divide-guard'].rungs[0] = id },
+      (saved) => { saved.supervisor.model = id },
+    ]) {
+      const env = init()
+      const saved = state(env.statePath)
+      mutate(saved)
+      writeFileSync(env.statePath, JSON.stringify(saved))
+      const before = readFileSync(env.statePath, 'utf8')
+      const result = invoke(['next', '--state', env.statePath])
+      assert.equal(result.status, 1, id)
+      assert.equal(readFileSync(env.statePath, 'utf8'), before)
+    }
   }
 })
 
@@ -1253,21 +1288,21 @@ test('C21a an explicitly justified initial Astra executor completes under fresh-
   const env = init({ planText: withInitialAstra })
   const dispatch = next(env.statePath)
   assert.equal(dispatch.action, 'spawn-executor')
-  assert.equal(dispatch.model, 'gpt-6-astra')
+  assert.equal(dispatch.model, 'gpt-6.3-astra')
   assert.equal(dispatch.effort, 'medium')
   assert.equal(dispatch.astraExecutorReason,
     'Only Astra can exercise the required executor capability.')
   assert.match(dispatch.prompt, /explicit Astra executor exception/i)
-  prepareAttempt(env, 'gpt-6-astra implemented the guard')
+  prepareAttempt(env, 'gpt-6.3-astra implemented the guard')
   const review = next(env.statePath)
   assert.equal(review.action, 'spawn-supervisor')
-  assert.equal(review.model, 'gpt-6-astra')
+  assert.equal(review.model, 'gpt-6.3-astra')
   assert.equal(review.effort, 'high')
   assert.equal(review.reviewContext, 'fresh')
   assert.equal(review.sameModelReview, true)
   const prompt = ok(['supervisor-prompt', '--state', env.statePath, '--task', 'divide-guard']).prompt
   assert.match(prompt, /\[executor-model-redacted\] implemented the guard/i)
-  assert.doesNotMatch(prompt, /gpt-6-astra implemented the guard/i)
+  assert.doesNotMatch(prompt, /gpt-6.3-astra implemented the guard/i)
   recordVerdict(env.statePath, clean())
   assert.equal(next(env.statePath).action, 'merge-ready')
   const summary = ok(['summary', '--state', env.statePath])
@@ -1275,7 +1310,7 @@ test('C21a an explicitly justified initial Astra executor completes under fresh-
   assert.deepEqual(summary.tasks[0].astraExecutor, {
     reason: 'Only Astra can exercise the required executor capability.',
     dispatched: true,
-    supervisorModel: 'gpt-6-astra',
+    supervisorModel: 'gpt-6.3-astra',
     reviewContext: 'fresh',
     sameModelReview: true,
   })
@@ -1283,7 +1318,7 @@ test('C21a an explicitly justified initial Astra executor completes under fresh-
 
 test('C21ab Astra supervisor prompt does not disclose the task author', () => {
   const env = init({ planText: withInitialAstra })
-  prepareAttempt(env, 'gpt-6-astra implemented the guard')
+  prepareAttempt(env, 'gpt-6.3-astra implemented the guard')
   const template = [
     'Astra is an available supervisor model.',
     'Same-model review requires a fresh role; it is not different-model independence.',
@@ -1300,7 +1335,7 @@ test('C21ab Astra supervisor prompt does not disclose the task author', () => {
 test('C21aa an initial Astra executor may explicitly omit its empty ladder', () => {
   const env = init({ planText: (text) => withoutLadder(withInitialAstra(text)) })
   const dispatch = next(env.statePath)
-  assert.equal(dispatch.model, 'gpt-6-astra')
+  assert.equal(dispatch.model, 'gpt-6.3-astra')
   assert.equal(dispatch.astraExecutorReason,
     'Only Astra can exercise the required executor capability.')
 })
@@ -1315,7 +1350,7 @@ test('C21b an explicitly justified Sol-to-Astra ladder dispatches Astra last at 
   }
   const dispatch = next(env.statePath)
   assert.equal(dispatch.action, 'spawn-executor')
-  assert.equal(dispatch.model, 'gpt-6-astra')
+  assert.equal(dispatch.model, 'gpt-6.3-astra')
   assert.equal(dispatch.effort, 'high')
   assert.equal(dispatch.astraExecutorReason,
     'Only Astra can exercise the required executor capability.')
@@ -1328,16 +1363,16 @@ test('C21b an explicitly justified Sol-to-Astra ladder dispatches Astra last at 
 test('C21c Astra executor opt-in rejects missing, malformed, unused and non-terminal reasons', () => {
   const cases = [
     ['initial Astra without opt-in', (text) => withAstraSupervisor(text)
-      .replace('"model": "gpt-5.6-luna"', '"model": "gpt-6-astra"')
+      .replace('"model": "gpt-5.6-luna"', '"model": "gpt-6.3-astra"')
       .replace('"ladder": ["gpt-5.6-sol"]', '"ladder": []'), /astra_executor_reason/],
     ['initial Astra without ladder or opt-in', (text) => withoutLadder(withAstraSupervisor(text)
-      .replace('"model": "gpt-5.6-luna"', '"model": "gpt-6-astra"')),
+      .replace('"model": "gpt-5.6-luna"', '"model": "gpt-6.3-astra"')),
     /astra_executor_reason/],
     ['Astra rung without opt-in', (text) => withAstraSupervisor(text)
-      .replace('"ladder": ["gpt-5.6-sol"]', '"ladder": ["gpt-6-astra"]'),
+      .replace('"ladder": ["gpt-5.6-sol"]', '"ladder": ["gpt-6.3-astra"]'),
     /astra_executor_reason/],
     ['whitespace opt-in', (text) => withAstraSupervisor(withAstraReason(text, '   ')
-      .replace('"ladder": ["gpt-5.6-sol"]', '"ladder": ["gpt-6-astra"]')),
+      .replace('"ladder": ["gpt-5.6-sol"]', '"ladder": ["gpt-6.3-astra"]')),
     /astra_executor_reason/],
     ['non-string opt-in', (text) => withAstraRung(text)
       .replace('"astra_executor_reason": "Only Astra can exercise the required executor capability."',
@@ -1345,7 +1380,7 @@ test('C21c Astra executor opt-in rejects missing, malformed, unused and non-term
     ['unused opt-in', withAstraReason, /astra_executor_reason.*only allowed/],
     ['Astra not final', (text) => withAstraSupervisor(withAstraReason(text)
       .replace('"ladder": ["gpt-5.6-sol"]',
-        '"ladder": ["gpt-6-astra", "gpt-5.6-sol"]')), /final.*rung/],
+        '"ladder": ["gpt-6.3-astra", "gpt-5.6-sol"]')), /final.*rung/],
   ]
   for (const [label, mutate, message] of cases) {
     const env = init({ invalid: true, planText: mutate })
@@ -1358,14 +1393,14 @@ test('C21c Astra executor opt-in rejects missing, malformed, unused and non-term
 test('C21d Astra execution requires exact Astra supervision and explicit efforts', () => {
   const cases = [
     ['other supervisor', (text) => withAstraReason(text)
-      .replace('"ladder": ["gpt-5.6-sol"]', '"ladder": ["gpt-6-astra"]'),
-    /requires exact gpt-6-astra supervisor/],
+      .replace('"ladder": ["gpt-5.6-sol"]', '"ladder": ["gpt-6.3-astra"]'),
+    /requires exact gpt-6.3-astra supervisor/],
     ['missing initial effort', (text) => withInitialAstra(text)
-      .replace('"model": "gpt-6-astra", "effort": "medium"',
-        '"model": "gpt-6-astra"'), /executor\.effort.*required/],
+      .replace('"model": "gpt-6.3-astra", "effort": "medium"',
+        '"model": "gpt-6.3-astra"'), /executor\.effort.*required/],
     ['missing supervisor effort', (text) => withInitialAstra(text)
-      .replace('"model": "gpt-6-astra", "effort": "high"',
-        '"model": "gpt-6-astra"'), /supervisor\.effort.*required/],
+      .replace('"model": "gpt-6.3-astra", "effort": "high"',
+        '"model": "gpt-6.3-astra"'), /supervisor\.effort.*required/],
   ]
   for (const [label, mutate, message] of cases) {
     const env = init({ invalid: true, planText: mutate })
@@ -1405,7 +1440,7 @@ test('C21f Astra supervision preserves the six-attempt terminal stop', () => {
 test('C21g persisted Astra executor injection is rejected before a spawn', () => {
   const env = init()
   const saved = state(env.statePath)
-  saved.tasks['divide-guard'].rungs[0] = 'gpt-6-astra'
+  saved.tasks['divide-guard'].rungs[0] = 'gpt-6.3-astra'
   writeFileSync(env.statePath, JSON.stringify(saved))
   const before = readFileSync(env.statePath, 'utf8')
   const result = invoke(['next', '--state', env.statePath])
@@ -1466,11 +1501,11 @@ test('C21j plan linter enforces the same Astra executor opt-in contract', () => 
     ['Astra executor opt-in', withInitialAstra(original), 0, /OK: 0 error/],
     ['Astra rung opt-in', withAstraRung(original), 0, /OK: 0 error/],
     ['Astra executor without reason', withAstraSupervisor(original)
-      .replace('"model": "gpt-5.6-luna"', '"model": "gpt-6-astra"')
+      .replace('"model": "gpt-5.6-luna"', '"model": "gpt-6.3-astra"')
       .replace('"ladder": ["gpt-5.6-sol"]', '"ladder": []'),
     1, /astra_executor_reason/],
     ['Astra rung without reason', withAstraSupervisor(original)
-      .replace('"ladder": ["gpt-5.6-sol"]', '"ladder": ["gpt-6-astra"]'),
+      .replace('"ladder": ["gpt-5.6-sol"]', '"ladder": ["gpt-6.3-astra"]'),
     1, /astra_executor_reason/],
     ['whitespace Astra reason', withAstraRung(original)
       .replace('Only Astra can exercise the required executor capability.', '   '),
@@ -1481,13 +1516,13 @@ test('C21j plan linter enforces the same Astra executor opt-in contract', () => 
     ['unused Astra reason', withAstraReason(original), 1, /astra_executor_reason.*only allowed/],
     ['Astra before final rung', withAstraSupervisor(withAstraReason(original)
       .replace('"ladder": ["gpt-5.6-sol"]',
-        '"ladder": ["gpt-6-astra", "gpt-5.6-sol"]')), 1, /final executor rung/],
+        '"ladder": ["gpt-6.3-astra", "gpt-5.6-sol"]')), 1, /final executor rung/],
     ['non-Astra supervisor', withAstraReason(original)
-      .replace('"ladder": ["gpt-5.6-sol"]', '"ladder": ["gpt-6-astra"]'),
-    1, /requires exact gpt-6-astra supervisor/],
+      .replace('"ladder": ["gpt-5.6-sol"]', '"ladder": ["gpt-6.3-astra"]'),
+    1, /requires exact gpt-6.3-astra supervisor/],
     ['missing supervisor effort', withAstraSupervisor(original)
-      .replace('"model": "gpt-6-astra", "effort": "high"',
-        '"model": "gpt-6-astra"'), 1, /supervisor\.effort/],
+      .replace('"model": "gpt-6.3-astra", "effort": "high"',
+        '"model": "gpt-6.3-astra"'), 1, /supervisor\.effort/],
     ['mixed providers', withAstraSupervisor(original)
       .replace('"model": "gpt-5.6-luna"', '"model": "claude-sonnet-5"'),
     1, /mixes providers/],

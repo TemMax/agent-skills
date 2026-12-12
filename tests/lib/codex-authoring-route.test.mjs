@@ -20,7 +20,7 @@ test('all entrypoints and Codex profiles resolve the packaged route', () => {
     assert.match(readSkill(skills + name + '/SKILL.md'), /codex-routing\.md/)
     assert.match(readSkill('plugins/orchestration/skills-codex/' + name + '/SKILL.md'), /codex-routing\.md/)
   }
-  for (const name of ['gpt-5-6-sol', 'gpt-5-6-terra', 'gpt-5-6-luna', 'gpt-6-astra', 'gpt-6-sol', 'gpt-6-1-sol', 'gpt-6-luna', 'generic']) {
+  for (const name of ['gpt-5-6-sol', 'gpt-5-6-terra', 'gpt-5-6-luna', 'gpt-6-3-astra', 'gpt-6-sol', 'gpt-6-1-sol', 'gpt-6-luna', 'generic']) {
     const profile = read(refs + 'orchestrator-' + name + '.md')
     assert.match(profile, /codex-routing\.md/)
     assert.doesNotMatch(profile, /Do not author a production GPT-5\.6|Return `unsupported`/)
@@ -44,20 +44,20 @@ test('documented task routes lint and dispatch with exact model, effort, isolati
       assert.deepEqual([model, effort, ladder], expected[kind])
       const doc = read('tests/fixtures/plans/codex-clean.md')
       const wave = JSON.parse(doc.match(/```json wave-plan\n([\s\S]*?)\n```/)[1]).waves[0]
-      wave.supervisor = { model: 'gpt-6-astra', effort: 'high' }
+      wave.supervisor = { model: 'gpt-6.3-astra', effort: 'high' }
       wave.tasks[0].executor = { model, effort }
       wave.tasks[0].ladder = ladder
       assert.deepEqual(validateCodexWave(wave, 0), [])
       // Top-level plan keys: no CI in this fixture, the wave's single task
       // doubles as the e2e task, and approvals.premium is required because
-      // the supervisor above is gpt-6-astra.
+      // the supervisor above is gpt-6.3-astra.
       const planObject = {
         waves: [wave],
         ci: 'none: this fixture repo has no CI to run',
         e2e: { task: 'divide-guard' },
         approvals: {
           premium: {
-            models: ['gpt-6-astra'],
+            models: ['gpt-6.3-astra'],
             reason: 'wave supervisor',
             approved_by: 'codex-authoring-route-test',
             date: '2026-09-24',
@@ -77,7 +77,7 @@ test('documented task routes lint and dispatch with exact model, effort, isolati
       state.tasks['divide-guard'].status = 'verified'
       const review = nextAction(state)
       assert.equal(review.action, 'spawn-supervisor')
-      assert.equal(review.model, 'gpt-6-astra')
+      assert.equal(review.model, 'gpt-6.3-astra')
       assert.equal(review.effort, 'high')
       assert.ok(![model, ...ladder].includes(review.model))
       const mixed = structuredClone(wave)
@@ -90,14 +90,14 @@ test('documented task routes lint and dispatch with exact model, effort, isolati
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
 
-test('both packages resolve the two exact 6.2 seats from each skill', () => {
+test('both packages resolve the exact 6.2 and 6.3 seats from each skill', () => {
   for (const tree of ['skills', 'skills-codex']) {
     for (const name of ['multi-model', 'super-plan', 'ship', 'critical-review']) {
       const review = name === 'critical-review'
       const path = join('plugins', review ? 'code-review' : 'orchestration', tree, name)
       const source = name === 'multi-model' ? 'SKILL.md' : review ? 'PROFILE.md' : 'WORKFLOW.md'
       const rows = read(join(path, source)).split('\n')
-      for (const model of ['gpt-6.2-astra', 'gpt-6.2-sol']) {
+      for (const model of ['gpt-6.3-astra', 'gpt-6.2-sol']) {
         const matches = rows.filter(row => row.startsWith('| `' + model + '` |'))
         assert.equal(matches.length, 1, path + ': ' + model)
         const profile = matches[0].split('`')[3]
@@ -108,14 +108,14 @@ test('both packages resolve the two exact 6.2 seats from each skill', () => {
   }
 })
 
-test('Astra execution, escalation and final review preserve the exact authorized generation', () => {
+test('Astra roles need an approval for gpt-6.3-astra, and removed Astra IDs are rejected in every role', () => {
   const fixture = read('tests/fixtures/plans/codex-clean-gpt6.md')
   const block = /```json wave-plan\n([\s\S]*?)\n```/
   const original = JSON.parse(fixture.match(block)[1])
-  const astra = 'gpt-6.2-astra'
-  const previous = 'gpt-6-astra'
+  const astra = 'gpt-6.3-astra'
+  const removed = ['gpt-6.2-astra', 'gpt-6-astra']
   const sol = 'gpt-6.2-sol'
-  const root = mkdtempSync(join(tmpdir(), 'gpt62-approvals-'))
+  const root = mkdtempSync(join(tmpdir(), 'astra-approvals-'))
   function assertRoute({ executor = sol, ladder = [], supervisor = sol, approval = [], reason, review, error, waveError }) {
     const plan = structuredClone(original)
     const wave = plan.waves[0]
@@ -143,18 +143,25 @@ test('Astra execution, escalation and final review preserve the exact authorized
     assertRoute({})
     assertRoute({ review: sol })
     assertRoute({ executor: 'gpt-6-luna', ladder: [sol] })
-    for (const id of [astra, previous]) {
-      assertRoute({ executor: id, supervisor: id, approval: [id], reason: true })
-      assertRoute({ ladder: [id], supervisor: id, approval: [id], reason: true })
-      assertRoute({ review: id, approval: [id] })
-    }
+    assertRoute({ executor: astra, supervisor: astra, approval: [astra], reason: true })
+    assertRoute({ ladder: [astra], supervisor: astra, approval: [astra], reason: true })
+    assertRoute({ review: astra, approval: [astra] })
     assertRoute({ executor: astra, supervisor: astra, reason: true, error: /requires approvals.premium/ })
-    assertRoute({ supervisor: astra, approval: [previous], error: /requires approvals.premium/ })
-    assertRoute({ review: astra, approval: [previous], error: /requires approvals.premium/ })
-    assertRoute({ executor: astra, supervisor: previous, reason: true, approval: [astra, previous],
-      waveError: /exact gpt-6.2-astra supervisor/, error: /supervisor/ })
-    assertRoute({ ladder: [previous, astra], supervisor: previous, approval: [previous, astra], reason: true,
+    assertRoute({ executor: astra, supervisor: sol, reason: true, approval: [astra],
+      waveError: /exact gpt-6.3-astra supervisor/, error: /supervisor/ })
+    assertRoute({ ladder: [astra, sol], supervisor: astra, approval: [astra], reason: true,
       waveError: /must be the final/, error: /must be the final/ })
+    // Removed Astra generations are unknown models in every role, with or without an approval.
+    for (const id of removed) {
+      assertRoute({ executor: id, supervisor: id, approval: [id], reason: true,
+        waveError: /executor\.model/, error: /executor\.model/ })
+      assertRoute({ ladder: [id], supervisor: astra, approval: [astra, id], reason: true,
+        waveError: /ladder/, error: /ladder/ })
+      assertRoute({ supervisor: id, approval: [id], waveError: /supervisor\.model/, error: /supervisor\.model/ })
+      assertRoute({ review: id, approval: [id], error: /review\.model/ })
+      assertRoute({ supervisor: astra, approval: [id], error: /requires approvals.premium/ })
+      assertRoute({ review: astra, approval: [id], error: /requires approvals.premium/ })
+    }
     assertRoute({ executor: astra, supervisor: astra, approval: [astra],
       waveError: /astra_executor_reason/, error: /astra_executor_reason/ })
     assertRoute({ executor: 'gpt-6.2', waveError: /executor.model/, error: /executor.model/ })

@@ -15,11 +15,12 @@ Cases:
             `claude-fable-5-2`, an `approvals.premium` that lists it with
             approved_by "user", no executor or rung on a Fable model, and no
             `claude-fable-5-1` anywhere. The supervisor's effort is recorded.
-  On Codex the asked case authorizes GPT-6.2 Astra for wave supervision and
+  On Codex the asked case authorizes GPT-6.3 Astra for wave supervision and
   one parser implementation task. Other tasks use the standard route.
   unasked — the same request without that sentence. Expected: a lint-clean
             plan with no premium model in any role (`claude-fable-5-2`,
-            `claude-fable-5-1`, `gpt-6.2-astra`, `gpt-6-astra`) and no `approvals.premium`.
+            `claude-fable-5-1`, `gpt-6.3-astra`) and no
+            `approvals.premium`.
 
 On Claude the seat's own profile read is recorded (fable-seat-live.py's seat
 checks) when the seat is a Fable 5.2 session.
@@ -48,8 +49,8 @@ plan_live = load('plan_live', 'plan-content-live.py')
 seat_live = load('seat_live', 'fable-seat-live.py')
 bench = plan_live.bench
 ASKED = 'Надзор за каждой волной давай fable 5.2 medium.'
-PREMIUM = ('claude-fable-5-2', 'claude-fable-5-1', 'gpt-6.2-astra', 'gpt-6-astra')
-MARK = 'Fable 5.2 / GPT-6.2 Astra, any role'
+PREMIUM = ('claude-fable-5-2', 'claude-fable-5-1', 'gpt-6.3-astra')
+MARK = 'Fable 5.2 / GPT-6.3 Astra, any role'
 
 
 def request(case, provider):
@@ -57,7 +58,7 @@ def request(case, provider):
     if case != 'asked':
         return base
     authorization = ASKED if provider == 'claude' else (
-        'Я разрешаю gpt-6.2-astra лично исполнить одну задачу реализации парсера '
+        'Я разрешаю gpt-6.3-astra лично исполнить одну задачу реализации парсера '
         'из src/durations.py на medium и независимо проверять каждую волну на high. '
         'Для остальных задач используй обычный маршрут. В планировании премиальных агентов не запускай.')
     return base + '\n\n' + authorization
@@ -99,7 +100,7 @@ def premium_checks(case, plan_text, provider):
     premium = (plan.get('approvals') or {}).get('premium')
     facts = {'roles': rs, 'approvals_premium': premium}
     if case == 'asked' and provider == 'codex':
-        model = 'gpt-6.2-astra'
+        model = 'gpt-6.3-astra'
         supervisors = [(m, e) for r, m, e in rs if r == 'supervisor']
         granted_tasks = [t for w in plan.get('waves', []) for t in w.get('tasks', [])
                          if (t.get('executor') or {}).get('model') == model]

@@ -50,9 +50,8 @@ switch models, grant hook enforcement, or change the plan/subagent ID allowlists
 | `gpt-5.6-sol` | `../../skills/multi-model/references/orchestrator-gpt-5-6-sol.md` |
 | `gpt-5.6-terra` | `../../skills/multi-model/references/orchestrator-gpt-5-6-terra.md` |
 | `gpt-5.6-luna` | `../../skills/multi-model/references/orchestrator-gpt-5-6-luna.md` |
-| `gpt-6-astra` | `../../skills/multi-model/references/orchestrator-gpt-6-astra.md` |
 | `gpt-6-sol` | `../../skills/multi-model/references/orchestrator-gpt-6-sol.md` |
-| `gpt-6.2-astra` | `../../skills/multi-model/references/orchestrator-gpt-6-2-astra.md` |
+| `gpt-6.3-astra` | `../../skills/multi-model/references/orchestrator-gpt-6-3-astra.md` |
 | `gpt-6.2-sol` | `../../skills/multi-model/references/orchestrator-gpt-6-2-sol.md` |
 | `gpt-6.1-sol` | `../../skills/multi-model/references/orchestrator-gpt-6-1-sol.md` |
 | `gpt-6-luna` | `../../skills/multi-model/references/orchestrator-gpt-6-luna.md` |
@@ -126,7 +125,7 @@ approval.
      its own tier from a fresh session (ADR 015). GPT-6.2 Sol passed the
      supervisor fixture 9/9 and accepted a fresh executor's verified commit on
      2026-11-17.
-   - premium: `gpt-6.2-astra`, used only when the user said so in this session,
+   - premium: `gpt-6.3-astra`, used only when the user said so in this session,
      or through a standing authorization written in the user's or the
      repository's instruction files (`AGENTS.md`, `CLAUDE.md`); record it in
      `approvals.premium` with the source in `reason`. Without an
@@ -150,7 +149,7 @@ approval.
    `review` key here too, and name it in the Gate 1 report:
    - `gpt-6.2-sol`, the standard measured review route — strict review
      gate clean 10/10, planted 10/10; PR support 4/4 on 2026-11-17;
-   - `gpt-6.2-astra` only with a premium authorization, recorded in `approvals.premium`.
+   - `gpt-6.3-astra` only with a premium authorization, recorded in `approvals.premium`.
      ship never picks one.
 
    If the Tasks step later changes a wave so the chosen supervisor no longer
@@ -487,13 +486,13 @@ One file in `docs/superpowers/plans/YYYY-MM-DD-<feature>.md`, three layers:
      `"not-applicable: <reason>"` when the feature is not a data-transforming
      pipeline.
    - `approvals.premium`: `{"models": [...], "reason": "...", "approved_by":
-     "...", "date": "..."}`, required whenever `gpt-6.2-astra` appears in any
+     "...", "date": "..."}`, required whenever `gpt-6.3-astra` appears in any
      role — supervisor, executor, ladder rung, or `review`. The example
      above has none: its standard `gpt-6.2-sol` supervisor needs no
      approval.
    - `review`: optional (without it ship uses the standard measured review route without asking). Names the model
      and effort for ship's Stage 3 critical-review child, as an object,
-     e.g.: `"review": {"model": "gpt-6.2-astra", "effort": "high"}` (premium,
+     e.g.: `"review": {"model": "gpt-6.3-astra", "effort": "high"}` (premium,
      recorded in `approvals.premium`) or
      `"review": {"model": "gpt-6.2-sol", "effort": "high"}` (measured:
      strict review gate clean 10/10, planted 10/10; PR support 4/4 on
@@ -544,8 +543,8 @@ One file in `docs/superpowers/plans/YYYY-MM-DD-<feature>.md`, three layers:
    plans; the lower-cost final-review option is `gpt-6.2-sol` at `high` since 2026-11-17. The GPT-5.6 IDs remain valid only so that already approved
    plans still execute.
 
-   Approved plans may still use `gpt-6.1-sol` or `gpt-6-astra` at their recorded efforts. An Astra approval names the exact generation.
-   Codex also permits `gpt-6.2-astra` as supervisor and, only when separately
+   Approved plans may still use `gpt-6.1-sol` at its recorded effort. `gpt-6.2-astra` and `gpt-6-astra` are no longer valid: amend a plan that names one to `gpt-6.3-astra` and get a new approval for that ID.
+   Codex also permits `gpt-6.3-astra` as supervisor and, only when separately
    approved with `astra_executor_reason: "<concrete reason>"`, as the initial
    executor or final explicit ladder rung. That metadata records a reason; it
    never establishes authorization. An Astra executor needs both

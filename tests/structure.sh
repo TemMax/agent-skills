@@ -85,21 +85,21 @@ for f in \
   plugins/orchestration/.claude-plugin/plugin.json \
   plugins/orchestration/.codex-plugin/plugin.json; do
   v="$(python3 -c "import json;print(json.load(open('$f'))['version'])" 2>/dev/null)"
-  expect "orchestration release version: $f" "4.26.0" "$v"
+  expect "orchestration release version: $f" "4.27.0" "$v"
 done
 for f in plugins/orchestration/skills/*/SKILL.md plugins/orchestration/skills-codex/*/SKILL.md; do
   v="$(sed -n 's/^  version: \(.*\)/\1/p' "$f" | head -1)"
-  expect "orchestration skill release version: $f" "4.26.0" "$v"
+  expect "orchestration skill release version: $f" "4.27.0" "$v"
 done
 for f in \
   plugins/code-review/.claude-plugin/plugin.json \
   plugins/code-review/.codex-plugin/plugin.json; do
   v="$(python3 -c "import json;print(json.load(open('$f'))['version'])" 2>/dev/null)"
-  expect "code-review release version: $f" "1.23.0" "$v"
+  expect "code-review release version: $f" "1.24.0" "$v"
 done
 for f in plugins/code-review/skills/*/SKILL.md plugins/code-review/skills-codex/*/SKILL.md; do
   v="$(sed -n 's/^  version: \(.*\)/\1/p' "$f" | head -1)"
-  expect "code-review skill release version: $f" "1.23.0" "$v"
+  expect "code-review skill release version: $f" "1.24.0" "$v"
 done
 for f in \
   plugins/visuals/.claude-plugin/plugin.json \
@@ -121,7 +121,7 @@ for marker in \
   "gpt-5.6-sol" \
   "gpt-5.6-terra" \
   "gpt-5.6-luna" \
-  "gpt-6-astra" \
+  "gpt-6.3-astra" \
   "gpt-6-sol" \
   "gpt-6-luna" \
   "ChatGPT surfaces do not run Codex lifecycle hooks" \
@@ -139,8 +139,8 @@ for marker in \
   "orchestrator-gpt-5-6-{sol,terra,luna}.md" \
   "orchestrator-generic.md" \
   "gpt-5-6-dossier.md" \
-  "orchestrator-gpt-6-astra.md" \
-  "gpt-6-astra-dossier.md" \
+  "orchestrator-gpt-6-3-astra.md" \
+  "gpt-6-3-dossier.md" \
   "orchestrator-gpt-6-sol.md" \
   "orchestrator-gpt-6-luna.md" \
   "gpt-6-sol-dossier.md" \
@@ -148,8 +148,8 @@ for marker in \
   "reviewer-gpt-5-6-{sol,terra,luna}.md" \
   "reviewer-generic.md" \
   "gpt-5-6-reviewer-dossier.md" \
-  "reviewer-gpt-6-astra.md" \
-  "gpt-6-astra-reviewer-dossier.md" \
+  "reviewer-gpt-6-3-astra.md" \
+  "gpt-6-3-reviewer-dossier.md" \
   "reviewer-gpt-6-sol.md" \
   "reviewer-gpt-6-luna.md" \
   "gpt-6-sol-reviewer-dossier.md" \

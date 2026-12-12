@@ -121,7 +121,7 @@ English does not mean English replies.
    Never a time or cost estimate — not in the table, a progress update or the
    completion summary (super-plan: "No time or cost estimates"). Premium
    models are never the subject of a question. A premium model (Fable 5.2 /
-   GPT-6.2 Astra, any role) is used only when the user said so: in this
+   GPT-6.3 Astra, any role) is used only when the user said so: in this
    session, or through a standing authorization written in the user's or the
    repository's
    instruction files (`AGENTS.md`, `CLAUDE.md`), which counts as the user's
@@ -677,7 +677,7 @@ The rung rule counts the default ladder: an omitted `ladder` field is not an
 empty one — it inherits the runner's default ladder, which reaches
 `claude-opus-5-5`, so only an explicit `"ladder": []` opts a task out of it.
 
-**Premium models.** Fable 5.2 and GPT-6.2 Astra are premium; so is the
+**Premium models.** Fable 5.2 and GPT-6.3 Astra are premium; so is the
 deprecated Fable 5.1 in the approved plans that still name it. Premium models are
 never the subject of a question. They are used — as supervisor, executor or
 ladder rung — only when the user said so: in this session, or through a
