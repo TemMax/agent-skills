@@ -26,7 +26,7 @@ usage() {
 }
 
 SET=tuning
-SEAT=gpt-6-astra
+SEAT=gpt-6.3-astra
 JUDGE=""
 REPEAT=1
 CHECK=0

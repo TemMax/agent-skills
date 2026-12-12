@@ -146,10 +146,8 @@ switch models, grant hook enforcement, or change the plan/subagent ID allowlists
 | `gpt-5.6-sol` | `references/orchestrator-gpt-5-6-sol.md` |
 | `gpt-5.6-terra` | `references/orchestrator-gpt-5-6-terra.md` |
 | `gpt-5.6-luna` | `references/orchestrator-gpt-5-6-luna.md` |
-| `gpt-6-astra` | `references/orchestrator-gpt-6-astra.md` |
 | `gpt-6-sol` | `references/orchestrator-gpt-6-sol.md` |
 | `gpt-6.3-astra` | `references/orchestrator-gpt-6-3-astra.md` |
-| `gpt-6.2-astra` | `references/orchestrator-gpt-6-2-astra.md` |
 | `gpt-6.2-sol` | `references/orchestrator-gpt-6-2-sol.md` |
 | `gpt-6.1-sol` | `references/orchestrator-gpt-6-1-sol.md` |
 | `gpt-6-luna` | `references/orchestrator-gpt-6-luna.md` |

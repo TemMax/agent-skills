@@ -193,12 +193,10 @@ that thread.
 ## References
 
 - `../../skills/critical-review/references/reviewer-gpt-6-3-astra.md`,
-  `../../skills/critical-review/references/reviewer-gpt-6-2-astra.md`,
   `../../skills/critical-review/references/reviewer-gpt-6-2-sol.md`,
   `../../skills/critical-review/references/reviewer-gpt-6-1-sol.md`,
   `../../skills/critical-review/references/reviewer-gpt-6-sol.md`,
   `../../skills/critical-review/references/reviewer-gpt-6-luna.md`,
-  `../../skills/critical-review/references/reviewer-gpt-6-astra.md`,
   `../../skills/critical-review/references/reviewer-gpt-5-6-sol.md`,
   `../../skills/critical-review/references/reviewer-gpt-5-6-terra.md`,
   `../../skills/critical-review/references/reviewer-gpt-5-6-luna.md`,
@@ -209,7 +207,6 @@ that thread.
   `../../skills/critical-review/references/gpt-6-1-sol-reviewer-dossier.md`,
   `../../skills/critical-review/references/gpt-6-sol-reviewer-dossier.md`,
   `../../skills/critical-review/references/gpt-6-luna-reviewer-dossier.md`,
-  `../../skills/critical-review/references/gpt-6-astra-reviewer-dossier.md`,
   `../../skills/critical-review/references/gpt-5-6-reviewer-dossier.md` — the review-relevant
   evidence for each GPT model: card measurements, documentation facts and what remains
   uncalibrated. Load the selected model's dossier to justify a contested

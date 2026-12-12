@@ -231,7 +231,7 @@ check "plan format documents the ci key"            "grep -qF '\`ci\`:' $SP"
 check "plan format documents the e2e key"            "grep -qF '\`e2e\`:' $SP"
 check "plan format documents approvals.premium"      "grep -qF '\`approvals.premium\`:' $SP"
 check "approvals.premium is tied to the premium models" \
-  "tr '\\n' ' ' < $SP | tr -s ' ' | grep -qF 'whenever \`claude-fable-5-2\`, \`gpt-6.3-astra\`, \`gpt-6.2-astra\`, \`gpt-6-astra\` or the deprecated \`claude-fable-5-1\` appears in any role'"
+  "tr '\\n' ' ' < $SP | tr -s ' ' | grep -qF 'whenever \`claude-fable-5-2\`, \`gpt-6.3-astra\` or the deprecated \`claude-fable-5-1\` appears in any role'"
 check "the linter is said to enforce ci, e2e and approvals.premium" \
   "grep -qF 'The linter enforces all three' $SP"
 check "the example wave-plan shows approvals.premium for its fable-5.2 supervisor" \

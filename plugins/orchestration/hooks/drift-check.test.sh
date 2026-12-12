@@ -266,11 +266,9 @@ setup_repo; write_plan active "branch: wave/alpha"; write_transcript "$CLAIM"
 git -C "$WORK/repo" branch wave/alpha
 ROUTING_CLAIM='Summary: 2 tasks done, verified, nothing remaining.'
 expect "Claude dry-run output is unchanged" "would-call" "$(run_hook "$ROUTING_CLAIM" claude-fable-5-1)"
-expect "Astra routes to the GPT-6.1 Sol-high judge" "would-call: host=codex judge=gpt-6.1-sol effort=high" \
-  "$(run_hook 'Summary: all tasks done, nothing remaining.' gpt-6-astra)"
 expect "GPT-6 Sol routes to the GPT-6.1 Sol-high judge" "would-call: host=codex judge=gpt-6.1-sol effort=high" \
   "$(run_hook "$ROUTING_CLAIM" gpt-6-sol)"
-for seat in gpt-6.3-astra gpt-6.2-astra gpt-6.2-sol; do
+for seat in gpt-6.3-astra gpt-6.2-sol; do
   expect "$seat keeps the measured drift judge" "would-call: host=codex judge=gpt-6.1-sol effort=high" \
     "$(run_hook "$ROUTING_CLAIM" "$seat")"
 done
@@ -288,6 +286,10 @@ expect "Terra routes to Sol-high" "would-call: host=codex judge=gpt-5.6-sol effo
   "$(run_hook "$ROUTING_CLAIM" gpt-5.6-terra)"
 expect "Luna routes to Sol-high" "would-call: host=codex judge=gpt-5.6-sol effort=high" \
   "$(run_hook "$ROUTING_CLAIM" gpt-5.6-luna)"
+for seat in gpt-6.2-astra gpt-6-astra; do
+  expect "removed $seat is an unknown model" "silent: unknown-model" \
+    "$(run_hook "$ROUTING_CLAIM" "$seat")"
+done
 expect "unknown model is visible in dry-run" "silent: unknown-model" \
   "$(run_hook "$ROUTING_CLAIM" gpt-5.6-mini)"
 expect "explicit Codex identity wins over a Claude environment signal" \
@@ -299,7 +301,7 @@ expect "unknown explicit model never borrows the Claude environment" "silent: un
 # 9d2. evaluation judge override
 expect "override names the GPT-6.1 Sol judge for an Astra seat" \
   "would-call: host=codex judge=gpt-6.1-sol effort=high" \
-  "$(DRIFT_CHECK_JUDGE_MODEL=gpt-6.1-sol run_hook "$ROUTING_CLAIM" gpt-6-astra)"
+  "$(DRIFT_CHECK_JUDGE_MODEL=gpt-6.1-sol run_hook "$ROUTING_CLAIM" gpt-6.3-astra)"
 expect "override names the GPT-6.1 Sol judge for a Luna seat" \
   "would-call: host=codex judge=gpt-6.1-sol effort=high" \
   "$(DRIFT_CHECK_JUDGE_MODEL=gpt-6.1-sol run_hook "$ROUTING_CLAIM" gpt-6-luna)"
@@ -309,12 +311,16 @@ expect "override names the GPT-5.6 Sol judge for a GPT-6.1 Sol seat" \
 expect "override equal to the seat is accepted" "would-call: host=codex judge=gpt-6.1-sol effort=high" \
   "$(DRIFT_CHECK_JUDGE_MODEL=gpt-6.1-sol run_hook "$ROUTING_CLAIM" gpt-6.1-sol)"
 expect "Claude ID as override is an unknown judge" "silent: unknown-judge" \
-  "$(DRIFT_CHECK_JUDGE_MODEL=claude-opus-5-5 run_hook "$ROUTING_CLAIM" gpt-6-astra)"
+  "$(DRIFT_CHECK_JUDGE_MODEL=claude-opus-5-5 run_hook "$ROUTING_CLAIM" gpt-6.3-astra)"
+for judge in gpt-6.2-astra gpt-6-astra; do
+  expect "removed $judge as override is an unknown judge" "silent: unknown-judge" \
+    "$(DRIFT_CHECK_JUDGE_MODEL=$judge run_hook "$ROUTING_CLAIM" gpt-6.3-astra)"
+done
 expect "unlisted GPT ID as override is an unknown judge" "silent: unknown-judge" \
-  "$(DRIFT_CHECK_JUDGE_MODEL=gpt-7-sol run_hook "$ROUTING_CLAIM" gpt-6-astra)"
+  "$(DRIFT_CHECK_JUDGE_MODEL=gpt-7-sol run_hook "$ROUTING_CLAIM" gpt-6.3-astra)"
 expect "empty override keeps the mapped judge" \
   "would-call: host=codex judge=gpt-6.1-sol effort=high" \
-  "$(DRIFT_CHECK_JUDGE_MODEL= run_hook "$ROUTING_CLAIM" gpt-6-astra)"
+  "$(DRIFT_CHECK_JUDGE_MODEL= run_hook "$ROUTING_CLAIM" gpt-6.3-astra)"
 expect "Claude host ignores the override" "would-call" \
   "$(DRIFT_CHECK_JUDGE_MODEL=gpt-6.1-sol run_hook "$ROUTING_CLAIM" claude-opus-5-5)"
 

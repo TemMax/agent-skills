@@ -52,7 +52,7 @@ section "orchestration skills map every supported GPT id and generic fallback"
 
 for skill in "$SP" "$SH"; do
   check "$skill maps Astra" \
-    "grep -qF '| \`gpt-6-astra\` | \`../multi-model/references/orchestrator-gpt-6-astra.md\` |' '$skill'"
+    "grep -qF '| \`gpt-6.3-astra\` | \`../multi-model/references/orchestrator-gpt-6-3-astra.md\` |' '$skill'"
   check "$skill maps GPT-6 Sol" \
     "grep -qF '| \`gpt-6-sol\` | \`../multi-model/references/orchestrator-gpt-6-sol.md\` |' '$skill'"
   check "$skill maps GPT-6 Luna" \
@@ -70,7 +70,7 @@ done
 check "multi-model maps Sol" \
   "grep -qF '| \`gpt-5.6-sol\` | \`references/orchestrator-gpt-5-6-sol.md\` |' '$MM'"
 check "multi-model maps Astra" \
-  "grep -qF '| \`gpt-6-astra\` | \`references/orchestrator-gpt-6-astra.md\` |' '$MM'"
+  "grep -qF '| \`gpt-6.3-astra\` | \`references/orchestrator-gpt-6-3-astra.md\` |' '$MM'"
 check "multi-model maps GPT-6 Sol" \
   "grep -qF '| \`gpt-6-sol\` | \`references/orchestrator-gpt-6-sol.md\` |' '$MM'"
 check "multi-model maps GPT-6 Luna" \
@@ -87,13 +87,22 @@ section "critical-review maps every supported GPT id and generic fallback"
 check "critical-review maps Sol" \
   "grep -qF '| \`gpt-5.6-sol\` | \`references/reviewer-gpt-5-6-sol.md\` |' '$CR'"
 check "critical-review maps Astra" \
-  "grep -qF '| \`gpt-6-astra\` | \`references/reviewer-gpt-6-astra.md\` |' '$CR'"
+  "grep -qF '| \`gpt-6.3-astra\` | \`references/reviewer-gpt-6-3-astra.md\` |' '$CR'"
 check "critical-review maps GPT-6 Sol" \
   "grep -qF '| \`gpt-6-sol\` | \`references/reviewer-gpt-6-sol.md\` |' '$CR'"
 check "critical-review maps GPT-6 Luna" \
   "grep -qF '| \`gpt-6-luna\` | \`references/reviewer-gpt-6-luna.md\` |' '$CR'"
-check "Astra review fixes use the shared routing protocol" \
-  "grep -qF 'shared Post-Review Fix Protocol' plugins/code-review/skills/critical-review/references/reviewer-gpt-6-astra.md"
+check "removed Astra ids have no profile row in either tree" \
+  "! grep -qE '^\\| .gpt-6(\\.2)?-astra. \\|' '$MM' '$SP' '$SH' '$CR' plugins/orchestration/skills/multi-model/SKILL.md plugins/orchestration/skills/super-plan/WORKFLOW.md plugins/orchestration/skills/ship/WORKFLOW.md plugins/code-review/skills/critical-review/PROFILE.md plugins/orchestration/skills-codex/multi-model/SKILL.md plugins/orchestration/skills-codex/super-plan/WORKFLOW.md plugins/orchestration/skills-codex/ship/WORKFLOW.md plugins/code-review/skills-codex/critical-review/PROFILE.md"
+for gone in \
+  plugins/orchestration/skills/multi-model/references/orchestrator-gpt-6-astra.md \
+  plugins/orchestration/skills/multi-model/references/orchestrator-gpt-6-2-astra.md \
+  plugins/orchestration/skills/multi-model/references/gpt-6-astra-dossier.md \
+  plugins/code-review/skills/critical-review/references/reviewer-gpt-6-astra.md \
+  plugins/code-review/skills/critical-review/references/reviewer-gpt-6-2-astra.md \
+  plugins/code-review/skills/critical-review/references/gpt-6-astra-reviewer-dossier.md; do
+  check "removed file stays removed: $gone" "[ ! -e '$gone' ]"
+done
 check "critical-review maps Terra" \
   "grep -qF '| \`gpt-5.6-terra\` | \`references/reviewer-gpt-5-6-terra.md\` |' '$CR'"
 check "critical-review maps Luna" \

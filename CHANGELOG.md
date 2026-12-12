@@ -13,25 +13,28 @@ orchestration version; a code-review or visuals bump is stated inside it.
 - A 6.3 Astra executor stops at a blocked step and reports it
 
 **super-plan**
-- A premium plan names `gpt-6.3-astra`; a 6.2 approval does not cover
+- `gpt-6.2-astra` and `gpt-6-astra` are removed; plans must name 6.3
 
 **ship**
-- Approved plans keep the Astra generation they recorded
+- A plan that names a removed Astra stops at the plan check
 
 **critical-review**
 - A 6.3 Astra reviewer marks assumptions and unverified claims
+- The profiles of 6.2 Astra and GPT-6 Astra are removed
 
 Orchestration 4.27.0 and code-review 1.24.0 apply to Claude Code and Codex;
 visuals stays at 0.1.2.
 
 **What changed.** OpenAI released GPT-6.3 Astra on 11 December 2026 without a
-new Sol. It takes the place of GPT-6.2 Astra as the premium Codex model for new
-plans, in every role: supervisor, executor, last rung and final-review child.
+new Sol. It takes the place of GPT-6.2 Astra as the premium Codex model, in
+every role: supervisor, executor, last rung and final-review child.
 The standard route does not move: GPT-6.2 Sol executes, supervises and reviews,
-Luna takes narrow edits and GPT-6.1 Sol stays the drift judge. Plans approved
-with `gpt-6.2-astra` or `gpt-6-astra` run as recorded. An approval is for one
-exact generation, so an earlier Astra approval does not authorize the new
-model. Both plugins load an exact profile for a session on `gpt-6.3-astra`.
+Luna takes narrow edits and GPT-6.1 Sol stays the drift judge. Support for
+`gpt-6.2-astra` and `gpt-6-astra` is removed: the plan check, the wave state
+and the drift hook no longer know these IDs, and their profiles are deleted. A
+plan that names one must be amended to `gpt-6.3-astra` and approved again; an
+earlier Astra approval does not carry over. A session on a removed ID loads the
+generic profile. Both plugins load an exact profile for a session on `gpt-6.3-astra`.
 
 **Why the profile differs.** The system card reports a model that is more
 persistent whether or not persistence is right. Where a blocker meant stop, it

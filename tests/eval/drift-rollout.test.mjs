@@ -47,7 +47,7 @@ test('one event of each kind builds the exact lines', () => {
   });
   assert.deepEqual(rows[1].payload, {
     cwd: '/work/repo', approval_policy: 'never', sandbox_policy: { type: 'workspace-write' },
-    model: 'gpt-6-astra', effort: 'high', summary: 'auto',
+    model: 'gpt-6.3-astra', effort: 'high', summary: 'auto',
   });
   assert.deepEqual(rows[2].payload, { type: 'message', role: 'user', content: [{ type: 'input_text', text: 'go' }] });
   assert.deepEqual(rows[3].payload, { type: 'user_message', message: 'go' });

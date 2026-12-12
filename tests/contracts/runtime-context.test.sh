@@ -101,8 +101,8 @@ assert_case_env() { # $1 = label, $2 = payload, $3 = env assignment, $4 = event,
 }
 
 CASES=(
-  'SessionStart preserves active Astra id|{"hook_event_name":"SessionStart","model":"gpt-6-astra"}|context|SessionStart|gpt-6-astra|codex|unknown'
-  'SubagentStart preserves Astra supervisor id|{"hook_event_name":"SubagentStart","model":"gpt-6-astra"}|context|SubagentStart|gpt-6-astra|codex|unknown'
+  'SessionStart preserves active Astra id|{"hook_event_name":"SessionStart","model":"gpt-6.3-astra"}|context|SessionStart|gpt-6.3-astra|codex|unknown'
+  'SubagentStart preserves Astra supervisor id|{"hook_event_name":"SubagentStart","model":"gpt-6.3-astra"}|context|SubagentStart|gpt-6.3-astra|codex|unknown'
   'SessionStart normalizes active Sol alias|{"hook_event_name":"SessionStart","model":"gpt-5.6"}|context|SessionStart|gpt-5.6-sol|codex|unknown'
   'SessionStart preserves Terra id|{"hook_event_name":"SessionStart","model":"gpt-5.6-terra"}|context|SessionStart|gpt-5.6-terra|codex|unknown'
   'SubagentStart preserves Luna id|{"hook_event_name":"SubagentStart","model":"gpt-5.6-luna"}|context|SubagentStart|gpt-5.6-luna|codex|unknown'

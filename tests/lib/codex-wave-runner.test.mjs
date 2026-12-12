@@ -49,14 +49,14 @@ function makeRepo() {
 }
 
 // One task per id, models fixed per the task brief: gpt-6-luna executor,
-// gpt-6-sol ladder rung, gpt-6-astra/high supervisor. Distinct files_allowed
+// gpt-6-sol ladder rung, gpt-6.3-astra/high supervisor. Distinct files_allowed
 // globs per task so the *original* plan itself stays lint-clean (same-wave
 // tasks must not share files) before the runner ever splits it.
 //
 // Top-level plan keys: ci is "none" (no CI in this fixture repo), e2e names
 // the first task (an existing id) so a derived-plan test can exercise both
 // the kept-object and the rewritten-to-not-applicable cases, and approvals
-// carries the premium sign-off required whenever gpt-6-astra is used (the
+// carries the premium sign-off required whenever gpt-6.3-astra is used (the
 // fixture's supervisor, always).
 //
 // cmd is every task's must_run: one command, a list of commands, or a
@@ -85,14 +85,14 @@ function planText(taskIds, cmd = 'true') {
     '```json wave-plan',
     '{ "waves": [',
     '  { "wave": 1,',
-    '    "supervisor": { "model": "gpt-6-astra", "effort": "high" },',
+    '    "supervisor": { "model": "gpt-6.3-astra", "effort": "high" },',
     '    "tasks": [',
     tasks,
     '    ] }',
     '  ],',
     '  "ci": "none: this fixture repo has no CI to run",',
     '  "e2e": { "task": "' + taskIds[0] + '" },',
-    '  "approvals": { "premium": { "models": ["gpt-6-astra"],',
+    '  "approvals": { "premium": { "models": ["gpt-6.3-astra"],',
     '    "reason": "wave supervisor", "approved_by": "codex-wave-runner-test",',
     '    "date": "2026-09-24" } }',
     '}',
@@ -729,7 +729,7 @@ function tasksJson(taskIds) {
 function planTextMultiWave(waveTaskIds, e2eValue) {
   const waves = waveTaskIds.map((ids, i) => [
     '  { "wave": ' + (i + 1) + ',',
-    '    "supervisor": { "model": "gpt-6-astra", "effort": "high" },',
+    '    "supervisor": { "model": "gpt-6.3-astra", "effort": "high" },',
     '    "tasks": [',
     tasksJson(ids),
     '    ] }',
@@ -747,7 +747,7 @@ function planTextMultiWave(waveTaskIds, e2eValue) {
     '  ],',
     '  "ci": "none: this fixture repo has no CI to run",',
     '  "e2e": ' + JSON.stringify(e2eValue) + ',',
-    '  "approvals": { "premium": { "models": ["gpt-6-astra"],',
+    '  "approvals": { "premium": { "models": ["gpt-6.3-astra"],',
     '    "reason": "wave supervisor", "approved_by": "codex-wave-runner-test",',
     '    "date": "2026-09-24" } }',
     '}',
@@ -1897,7 +1897,7 @@ test('(s5) a rework at a raised effort on the same model starts a fresh thread',
   // unchanged, the effort is not, so the stored session must not be resumed.
   const { result, executors, starts } = runResumeWave([REJECTED, REJECTED, REJECTED, CLEAN], {},
     (text) => text.replaceAll('gpt-6-luna', 'gpt-5.6-luna').replaceAll('gpt-6-sol', 'gpt-5.6-sol')
-      .replace('"supervisor": { "model": "gpt-6-astra", "effort": "high" }',
+      .replace('"supervisor": { "model": "gpt-6.3-astra", "effort": "high" }',
         '"supervisor": { "model": "gpt-5.6-terra", "effort": "high" }')
       .replace(/,\s*"approvals": \{[\s\S]*?\} \}\n\}/, '\n}'))
   assert.equal(result.status, 0, result.stdout + result.stderr)

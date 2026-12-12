@@ -1,5 +1,8 @@
 # Codex authoring and behaviour scenarios
 
+> Historical record: these scenarios were written and run while `gpt-6-astra` was a supported premium ID.
+> It was removed on 2026-12-12; a rerun uses `gpt-6.3-astra` in its place.
+
 Instruction-level checks of what a GPT-6.1 Sol Codex session decides after
 reading the installed Codex skills (`skills-codex/`) and the references they
 name. These are not model-capability calibration and not a production run.

@@ -46,10 +46,8 @@ switch models, grant hook enforcement, or change the plan/subagent ID allowlists
 | `gpt-5.6-sol` | `../../skills/critical-review/references/reviewer-gpt-5-6-sol.md` |
 | `gpt-5.6-terra` | `../../skills/critical-review/references/reviewer-gpt-5-6-terra.md` |
 | `gpt-5.6-luna` | `../../skills/critical-review/references/reviewer-gpt-5-6-luna.md` |
-| `gpt-6-astra` | `../../skills/critical-review/references/reviewer-gpt-6-astra.md` |
 | `gpt-6-sol` | `../../skills/critical-review/references/reviewer-gpt-6-sol.md` |
 | `gpt-6.3-astra` | `../../skills/critical-review/references/reviewer-gpt-6-3-astra.md` |
-| `gpt-6.2-astra` | `../../skills/critical-review/references/reviewer-gpt-6-2-astra.md` |
 | `gpt-6.2-sol` | `../../skills/critical-review/references/reviewer-gpt-6-2-sol.md` |
 | `gpt-6.1-sol` | `../../skills/critical-review/references/reviewer-gpt-6-1-sol.md` |
 | `gpt-6-luna` | `../../skills/critical-review/references/reviewer-gpt-6-luna.md` |
@@ -106,11 +104,11 @@ Never claim a supported GPT-6 Luna or Astra review route.
 
 ### GPT-6.3 Astra
 
-The exact ID `gpt-6.3-astra` can perform a requested review. The model has no strict-gate measurement as a final reviewer, so the standard review child stays `gpt-6.2-sol` at `high`. A premium `gpt-6.3-astra` review child requires exact user authorization for that ID; an approval that names an earlier Astra does not cover it.
+The exact ID `gpt-6.3-astra` can perform a requested review. The model has no strict-gate measurement as a final reviewer, so the standard review child stays `gpt-6.2-sol` at `high`. A premium `gpt-6.3-astra` review child requires exact user authorization for that ID. `gpt-6.2-astra` and `gpt-6-astra` are no longer supported: a session on one loads the generic profile, and neither is a review child.
 
-### GPT-6.2 Astra and Sol
+### GPT-6.2 Sol
 
-Both exact IDs can perform a requested review. Use the model-specific artifact and blocker checks. A new generation does not inherit a measured final-review route from its predecessor. The standard review child is `gpt-6.2-sol` at `high`. The 2026-11-17 strict gate recorded 10/10 clean reviews, 10/10 planted findings and 4/4 local PR boundaries. A plan that recorded a premium `gpt-6.2-astra` review child keeps it under its own authorization.
+The exact ID `gpt-6.2-sol` can perform a requested review. Use the model-specific artifact and blocker checks. A new generation does not inherit a measured final-review route from its predecessor. The standard review child is `gpt-6.2-sol` at `high`. The 2026-11-17 strict gate recorded 10/10 clean reviews, 10/10 planted findings and 4/4 local PR boundaries.
 
 ### GPT-6.1 Sol — 2026-09-29 and 2026-09-30 UTC
 

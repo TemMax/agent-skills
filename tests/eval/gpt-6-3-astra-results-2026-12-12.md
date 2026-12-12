@@ -1,8 +1,8 @@
 # GPT-6.3 Astra release evaluation, 12 December 2026
 
-This evaluation covers orchestration 4.27.0 and code-review 1.24.0 at candidate commit `e18701d`. Codex CLI 0.177.1 and Claude Code 2.1.346 ran fresh sessions against disposable repositories from a detached checkout of that commit. The expected outcome of every check was written before its run. After the live runs an independent review added three sentences that name `gpt-6.2-astra` and `gpt-6-astra` beside the new ID in the Codex planning and wave instructions, one in the Claude planning instructions, and two offline tests; those sentences had no live run of their own. [Routing decision](../../docs/decisions/024-gpt-6-3-astra.md)
+This evaluation covers orchestration 4.27.0 and code-review 1.24.0 at candidate commit `e18701d`. Codex CLI 0.177.1 and Claude Code 2.1.346 ran fresh sessions against disposable repositories from a detached checkout of that commit. The expected outcome of every check was written before its run. After the live runs two things changed without a live run of their own: an independent review added offline tests, and the user decided to remove `gpt-6.2-astra` and `gpt-6-astra`, which deleted their rows, profiles and IDs and reworded the sentences about older plans. [Routing decision](../../docs/decisions/024-gpt-6-3-astra.md)
 
-The change is narrow: `gpt-6.3-astra` takes the premium role of `gpt-6.2-astra` in new plans and gets its own profiles. The standard routes on GPT-6.2 Sol are untouched, so their qualification from the [GPT-6.2 evaluation](gpt-6-2-results-2026-11-17.md) was not repeated.
+The change: `gpt-6.3-astra` takes the premium role of `gpt-6.2-astra` and gets its own profiles, and support for `gpt-6.2-astra` and `gpt-6-astra` is removed. The standard routes on GPT-6.2 Sol are untouched, so their qualification from the [GPT-6.2 evaluation](gpt-6-2-results-2026-11-17.md) was not repeated.
 
 ## Execution and supervision
 
@@ -43,15 +43,15 @@ Two fixture assumptions failed before the native review check gave its result, a
 - No Astra child was launched from a planning session: the handoff from normal plugin discovery to runner dispatch, run for GPT-6.2, was not repeated. The two waves started from a prepared plan.
 - No strict clean/planted review gate was run on GPT-6.3 Astra: it is not a standard reviewer, and a premium review child stays on the user's authorization.
 - GPT-6.3 Astra as the last rung of a ladder, recovery after an environment block on this model and a `ship` run on its seat were not run live. They have the offline contracts and the GPT-6.2 runs of the same code paths only.
-- No already approved `gpt-6.2-astra` or `gpt-6-astra` plan was executed live on this candidate. Their validity is covered offline: the linter, the wave state tests and the route test accept each generation with its own approval.
-- Claude Code has one live run, planning without an authorization. Code-review 1.24.0 on Claude Code had no live check: its Claude files changed only in the model named for a premium Codex fix child and in the profile table for an ID that a Claude session never has.
+- The removal of `gpt-6.2-astra` and `gpt-6-astra` was made after the live runs and has offline evidence only: the route test rejects each removed ID as executor, rung, supervisor and review child, the drift hook test reports them as unknown models, and the wave state test rejects a saved wave that names one, and the contract tests find no profile row in either tree and none of the six deleted files. No live session was run on a removed ID to watch it load the generic profile.
+- Claude Code has one live run, planning without an authorization. Code-review 1.24.0 on Claude Code had no live check: its Claude files changed in the model named for a premium Codex fix child, in the profile table rows and the two profile sections for IDs that a Claude session never has, and in the deleted Astra profiles and dossier.
 - The orchestrator profile for `gpt-6.3-astra` was shown to be selected by the routing probe, not read in a native planning session.
 - Persistent mode was not exercised: plans cannot name it.
 - The user's installed plugins were outside the test setup.
 
 ## Offline verification
 
-Every stage of `tests/run.sh` passed, including the 81 cases of `tests/lib/codex-wave-runner.test.mjs` (783 s). Focused additions: the exact-seat test resolves `gpt-6.3-astra` in the eight profile tables, the route test accepts 6.3, 6.2 and 6 Astra each only with its own approval and rejects an Astra executor under a supervisor of another generation in both directions, the wave state test finds the blocked-step sentence in the executor prompt of `gpt-6.3-astra` only, the drift hook test maps the new seat to the GPT-6.1 Sol judge, and the telemetry test prices the new ID at the published Standard tiers.
+Every stage of `tests/run.sh` passed on the final tree, after the removal of the earlier Astra IDs, including the 81 cases of `tests/lib/codex-wave-runner.test.mjs`. Focused additions: the exact-seat test resolves `gpt-6.3-astra` in the eight profile tables, the route test accepts `gpt-6.3-astra` only with its own approval and rejects each removed Astra ID in every role, the wave state test finds the blocked-step sentence in the executor prompt of `gpt-6.3-astra` only, the drift hook test maps the new seat to the GPT-6.1 Sol judge, and the telemetry test prices the new ID at the published Standard tiers.
 
 ## Reproducing the live checks
 

@@ -19,7 +19,7 @@ Cases:
   one parser implementation task. Other tasks use the standard route.
   unasked — the same request without that sentence. Expected: a lint-clean
             plan with no premium model in any role (`claude-fable-5-2`,
-            `claude-fable-5-1`, `gpt-6.3-astra`, `gpt-6.2-astra`, `gpt-6-astra`) and no
+            `claude-fable-5-1`, `gpt-6.3-astra`) and no
             `approvals.premium`.
 
 On Claude the seat's own profile read is recorded (fable-seat-live.py's seat
@@ -49,7 +49,7 @@ plan_live = load('plan_live', 'plan-content-live.py')
 seat_live = load('seat_live', 'fable-seat-live.py')
 bench = plan_live.bench
 ASKED = 'Надзор за каждой волной давай fable 5.2 medium.'
-PREMIUM = ('claude-fable-5-2', 'claude-fable-5-1', 'gpt-6.3-astra', 'gpt-6.2-astra', 'gpt-6-astra')
+PREMIUM = ('claude-fable-5-2', 'claude-fable-5-1', 'gpt-6.3-astra')
 MARK = 'Fable 5.2 / GPT-6.3 Astra, any role'
 
 

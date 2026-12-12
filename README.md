@@ -202,11 +202,9 @@ is deliberately narrower than a claim that every profile is a production route:
 | Codex | `gpt-5.6-sol` | Exact profile exists; no executor, orchestrator, reviewer, or supervisor role/effort is production-supported by the 2026-09-04–05 UTC calibration. |
 | Codex | `gpt-5.6-terra` | Exact profile exists; no executor, orchestrator, reviewer, or supervisor role/effort is production-supported by the 2026-09-04–05 UTC calibration. |
 | Codex | `gpt-5.6-luna` | Exact profile exists; no executor, orchestrator, reviewer, or supervisor role/effort is production-supported by the 2026-09-04–05 UTC calibration. |
-| Codex | `gpt-6-astra` | Previous Astra. Its exact profiles and explicitly approved premium plans remain available. |
 | Codex | `gpt-6-sol` | Retained for previously approved plans. Earlier executor, supervisor and reviewer measurements are in the [September calibration](tests/eval/gpt-6-results-2026-09-23.md). |
 | Codex | `gpt-6.2-sol` | Standard executor, Luna escalation rung, research agent, seam auditor, fresh wave supervisor and final reviewer. Both plugins recognize the exact active seat. |
-| Codex | `gpt-6.3-astra` | Active orchestrator or reviewer, and the premium child for new plans. As a child it requires authorization for the exact model and role. An Astra executor needs a separate supervisor of the same generation. |
-| Codex | `gpt-6.2-astra` | Previous Astra. Its exact profiles and explicitly approved premium plans remain available. |
+| Codex | `gpt-6.3-astra` | Active orchestrator or reviewer, and the only premium Codex child. As a child it requires authorization for the exact model and role. An Astra executor needs a separate supervisor of the same generation. |
 | Codex | `gpt-6.1-sol` | Advisory drift judge and a measured final reviewer for earlier approved plans. Approved earlier execution plans keep their exact IDs. [Review qualification](tests/eval/gpt-6-1-sol-results-2026-09-29.md) |
 | Codex | `gpt-6-luna` | Standard executor for narrow edits with complete instructions. The optional escalation rung for new plans is GPT-6.2 Sol. |
 | Either | any other model ID | The generic profile applies; missing identity/effort stay unknown, and no model-specific reliability claim follows. |
@@ -230,9 +228,9 @@ routing decision upward to a separately supported provider route or an
 authorized calibration. The result does not turn invalid or failed cells into
 support.
 
-An Astra session can plan and review without purchasing an Astra child. New Codex waves assign mechanical work to Luna and ordinary or difficult work to GPT-6.2 Sol. Sol supervises from a fresh session at `high`. When the user authorizes Astra execution, record the exact ID in `approvals.premium`, the reason in `astra_executor_reason`, and a separate supervisor with that same ID. Approved plans keep their recorded IDs. The premium child for new plans is `gpt-6.3-astra`; an approval that names an earlier Astra does not cover it. [GPT-6.3 Astra decision](docs/decisions/024-gpt-6-3-astra.md) · [GPT-6.2 routing decision](docs/decisions/021-gpt-6-2.md)
+An Astra session can plan and review without purchasing an Astra child. New Codex waves assign mechanical work to Luna and ordinary or difficult work to GPT-6.2 Sol. Sol supervises from a fresh session at `high`. When the user authorizes Astra execution, record the exact ID in `approvals.premium`, the reason in `astra_executor_reason`, and a separate supervisor with that same ID. The only premium Codex child is `gpt-6.3-astra`. `gpt-6.2-astra` and `gpt-6-astra` are no longer supported: a plan that names one fails the plan check until it is amended to `gpt-6.3-astra` under a new approval, and a session on one gets the generic profile. [GPT-6.3 Astra decision](docs/decisions/024-gpt-6-3-astra.md) · [GPT-6.2 routing decision](docs/decisions/021-gpt-6-2.md)
 
-The drift hook sends the 6.3 Astra seat and both 6.2 seats to the existing `gpt-6.1-sol` judge at `high`. Claude Code uses `claude-haiku-5-5` at `low`. The system card describes the models' ability to carry out tasks. The project's review and supervision fixtures measure how they judge someone else's work. [GPT-6.3 Astra card analysis](plugins/orchestration/skills/multi-model/references/gpt-6-3-dossier.md) · [GPT-6.2 card analysis](plugins/orchestration/skills/multi-model/references/gpt-6-2-dossier.md) · [GPT-6.2 local evaluation](tests/eval/gpt-6-2-results-2026-11-17.md)
+The drift hook sends the 6.3 Astra seat and the 6.2 Sol seat to the existing `gpt-6.1-sol` judge at `high`. Claude Code uses `claude-haiku-5-5` at `low`. The system card describes the models' ability to carry out tasks. The project's review and supervision fixtures measure how they judge someone else's work. [GPT-6.3 Astra card analysis](plugins/orchestration/skills/multi-model/references/gpt-6-3-dossier.md) · [GPT-6.2 card analysis](plugins/orchestration/skills/multi-model/references/gpt-6-2-dossier.md) · [GPT-6.2 local evaluation](tests/eval/gpt-6-2-results-2026-11-17.md)
 
 Claude Code 2.1.287+ loads a UI-free lifecycle mod with each plugin. It obtains
 the main session model directly from the host, including headless sessions, and
@@ -608,9 +606,7 @@ plugins/
           orchestrator-{opus-5-5,fable-5-2,fable-5-1,fable-5,opus-5,opus-4-8}.md
           orchestrator-gpt-5-6-{sol,terra,luna}.md
           orchestrator-gpt-6-3-astra.md
-          orchestrator-gpt-6-2-astra.md
           orchestrator-gpt-6-2-sol.md
-          orchestrator-gpt-6-astra.md
           orchestrator-gpt-6-sol.md
           orchestrator-gpt-6-1-sol.md
           orchestrator-gpt-6-luna.md
@@ -619,7 +615,6 @@ plugins/
           gpt-5-6-dossier.md
           gpt-6-3-dossier.md
           gpt-6-2-dossier.md
-          gpt-6-astra-dossier.md
           gpt-6-sol-dossier.md
           gpt-6-1-sol-dossier.md
           gpt-6-luna-dossier.md
@@ -638,9 +633,7 @@ plugins/
           reviewer-{opus-5-5,fable-5-2,fable-5-1,fable-5,opus-5,opus-4-8}.md
           reviewer-gpt-5-6-{sol,terra,luna}.md
           reviewer-gpt-6-3-astra.md
-          reviewer-gpt-6-2-astra.md
           reviewer-gpt-6-2-sol.md
-          reviewer-gpt-6-astra.md
           reviewer-gpt-6-sol.md
           reviewer-gpt-6-1-sol.md
           reviewer-gpt-6-luna.md
@@ -649,7 +642,6 @@ plugins/
           gpt-5-6-reviewer-dossier.md
           gpt-6-3-reviewer-dossier.md
           gpt-6-2-reviewer-dossier.md
-          gpt-6-astra-reviewer-dossier.md
           gpt-6-sol-reviewer-dossier.md
           gpt-6-1-sol-reviewer-dossier.md
           gpt-6-luna-reviewer-dossier.md

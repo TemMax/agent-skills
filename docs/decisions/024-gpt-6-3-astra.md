@@ -4,16 +4,16 @@
 
 ## Decision
 
-OpenAI released GPT-6.3 Astra on 11 December 2026 without a new Sol. `gpt-6.3-astra` replaces `gpt-6.2-astra` as the premium Codex model that new plans may name. Nothing else in the routing of [decision 021](021-gpt-6-2.md) moves.
+OpenAI released GPT-6.3 Astra on 11 December 2026 without a new Sol. `gpt-6.3-astra` replaces `gpt-6.2-astra` as the premium Codex model. Support for `gpt-6.2-astra` and `gpt-6-astra` is removed. Nothing else in the routing of [decision 021](021-gpt-6-2.md) moves.
 
 | Role in a new Codex plan | Model and effort | Change |
 |---|---|---|
 | Narrow edit, ordinary and difficult implementation, research, dependency audit | GPT-6 Luna and GPT-6.2 Sol as before | None |
 | Standard wave supervisor and final integrated review | GPT-6.2 Sol at high in a fresh session | None |
 | Premium executor, last rung, supervisor or review child | GPT-6.3 Astra at the approved effort | Was GPT-6.2 Astra |
-| Advisory drift hook for a 6.3 Astra seat | GPT-6.1 Sol at high | Same judge as the 6.2 seats |
+| Advisory drift hook for a 6.3 Astra seat | GPT-6.1 Sol at high | Same judge as the GPT-6.2 Sol seat |
 
-The exact host ID `gpt-6.3-astra` selects its own orchestrator and reviewer profile. A user working in that session can plan and review on it. Creating a 6.3 Astra child requires authorization for that exact ID and role, recorded in `approvals.premium`. An executor or rung also needs `astra_executor_reason` and a fresh supervisor on the same exact ID. An approval that names `gpt-6.2-astra` or `gpt-6-astra` does not cover the new model. Plans approved with those IDs run as recorded, and their profiles stay.
+The exact host ID `gpt-6.3-astra` selects its own orchestrator and reviewer profile. A user working in that session can plan and review on it. Creating a 6.3 Astra child requires authorization for that exact ID and role, recorded in `approvals.premium`. An executor or rung also needs `astra_executor_reason` and a fresh supervisor on the same exact ID. `gpt-6.2-astra` and `gpt-6-astra` are removed at the user's decision of 12 December 2026, as outdated: their IDs leave the plan check, the wave state, the drift hook and the profile tables, and their profiles and the GPT-6 Astra dossiers are deleted. A plan that names one fails the plan check and the wave start; it runs after it is amended to `gpt-6.3-astra` under a new approval for that ID. An earlier approval does not carry over. A session whose host reports a removed ID loads the generic profile, and the drift hook stays silent for it. The GPT-6.2 dossiers stay, because the GPT-6.2 Sol profiles rest on them, and earlier decisions and evaluations stay as history.
 
 The model does not become the standard supervisor or final reviewer. It costs four times as much as GPT-6.2 Sol per token, the card gives no reviewer measurement, and the standard routes were qualified on GPT-6.2 Sol.
 

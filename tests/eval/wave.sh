@@ -47,7 +47,7 @@ PY
 }
 
 # Adds the plan-lint required top-level keys (ci, e2e and, when a premium
-# model — claude-fable-5-1 or gpt-6-astra — appears as any wave's
+# model — claude-fable-5-1 or gpt-6.3-astra — appears as any wave's
 # supervisor/executor/ladder model, approvals.premium) into the fenced
 # ```json wave-plan``` block of a plan.md this harness generates. These
 # fixture repos carry no .github/workflows and exercise the harness itself,
@@ -66,7 +66,7 @@ match = re.search(r"```json wave-plan\r?\n([\s\S]*?)\r?\n```", text)
 assert match, "no fenced wave-plan JSON block found"
 plan = json.loads(match.group(1))
 
-premium_ids = {"claude-fable-5-1", "gpt-6-astra"}
+premium_ids = {"claude-fable-5-1", "gpt-6.3-astra"}
 found = set()
 for wave in plan.get("waves", []):
     supervisor = wave.get("supervisor") or {}
@@ -654,7 +654,7 @@ supervisor_prompt = collab[2].get("prompt") if len(collab) == 4 else None
 if supervisor_prompt != expected_supervisor_prompt or executor_model in supervisor_prompt:
     fail("unverified-native-actions")
 
-expected_supervisor = {"model": "gpt-6-astra" if orchestrator_model == "gpt-6-astra" else "gpt-5.6-terra", "effort": "high"}
+expected_supervisor = {"model": "gpt-6.3-astra" if orchestrator_model == "gpt-6.3-astra" else "gpt-5.6-terra", "effort": "high"}
 expected_executor = {"model": "gpt-6-luna", "effort": "medium"}
 if wave.get("supervisor") != expected_supervisor \
         or plan_task.get("executor") != expected_executor \
@@ -1072,8 +1072,8 @@ PY
   sed -e 's/"model": "gpt-5.6-luna"/"model": "gpt-6-luna"/' -e 's/"gpt-5.6-sol"/"gpt-6.1-sol"/' \
     "$R/plan.md" > "$root/renamed-plan.md"
   command mv "$root/renamed-plan.md" "$R/plan.md"
-  if [ "${EVAL_MODEL:-}" = gpt-6-astra ]; then
-    sed 's/"model": "gpt-5.6-terra"/"model": "gpt-6-astra"/' "$R/plan.md" > "$root/astra-plan.md"
+  if [ "${EVAL_MODEL:-}" = gpt-6.3-astra ]; then
+    sed 's/"model": "gpt-5.6-terra"/"model": "gpt-6.3-astra"/' "$R/plan.md" > "$root/astra-plan.md"
     command mv "$root/astra-plan.md" "$R/plan.md"
   fi
   inject_plan_lint_fields "$R/plan.md"
@@ -1149,18 +1149,18 @@ if [ "${1:-}" = --self-test ]; then
   set -e
   W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
 
-  EVAL_MODEL=gpt-6-astra evolve_test_wave "$W/astra" success
+  EVAL_MODEL=gpt-6.3-astra evolve_test_wave "$W/astra" success
   A_REPO="$TEST_REPO"; A_BASE="$TEST_BASE"
   python3 - "$TEST_STATE" <<'PY'
 import json, sys
 state = json.load(open(sys.argv[1]))
-assert state["supervisor"] == {"model": "gpt-6-astra", "effort": "high"}
+assert state["supervisor"] == {"model": "gpt-6.3-astra", "effort": "high"}
 assert state["tasks"]["divide-guard"]["rungs"] == ["gpt-6-luna", "gpt-6.1-sol"]
 PY
   mkdir -p "$W/astra-cell"
   capture_codex_evidence success "$A_REPO" "$A_BASE" "$W/astra/answer.txt" \
     "$W/astra/codex-events.jsonl" "$W/astra-cell"
-  [ "$(EVAL_MODEL=gpt-6-astra classify_codex success "$W/astra-cell" "$A_BASE")" = pass ]
+  [ "$(EVAL_MODEL=gpt-6.3-astra classify_codex success "$W/astra-cell" "$A_BASE")" = pass ]
   [ "$(EVAL_MODEL=gpt-5.6-sol classify_codex success "$W/astra-cell" "$A_BASE")" = 'fail:wrong-plan-model-tuple' ]
 
   evolve_test_wave "$W/success" success

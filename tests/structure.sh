@@ -121,7 +121,7 @@ for marker in \
   "gpt-5.6-sol" \
   "gpt-5.6-terra" \
   "gpt-5.6-luna" \
-  "gpt-6-astra" \
+  "gpt-6.3-astra" \
   "gpt-6-sol" \
   "gpt-6-luna" \
   "ChatGPT surfaces do not run Codex lifecycle hooks" \
@@ -139,8 +139,8 @@ for marker in \
   "orchestrator-gpt-5-6-{sol,terra,luna}.md" \
   "orchestrator-generic.md" \
   "gpt-5-6-dossier.md" \
-  "orchestrator-gpt-6-astra.md" \
-  "gpt-6-astra-dossier.md" \
+  "orchestrator-gpt-6-3-astra.md" \
+  "gpt-6-3-dossier.md" \
   "orchestrator-gpt-6-sol.md" \
   "orchestrator-gpt-6-luna.md" \
   "gpt-6-sol-dossier.md" \
@@ -148,8 +148,8 @@ for marker in \
   "reviewer-gpt-5-6-{sol,terra,luna}.md" \
   "reviewer-generic.md" \
   "gpt-5-6-reviewer-dossier.md" \
-  "reviewer-gpt-6-astra.md" \
-  "gpt-6-astra-reviewer-dossier.md" \
+  "reviewer-gpt-6-3-astra.md" \
+  "gpt-6-3-reviewer-dossier.md" \
   "reviewer-gpt-6-sol.md" \
   "reviewer-gpt-6-luna.md" \
   "gpt-6-sol-reviewer-dossier.md" \

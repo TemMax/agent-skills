@@ -77,7 +77,7 @@ after a verdict-wording fix it passed the strict review gate (clean
 missed it (clean 4/5 and 5/5). `gpt-6-sol` stays valid as a review model
 so that approved plans still run.
 
-For new waves, use the rows above: GPT-6.2 Sol stays the standard route, and the premium child is `gpt-6.3-astra` (released 2026-12-11 without a new Sol). Keep the exact IDs and recorded approvals of older plans, including `gpt-6.1-sol`, `gpt-6.2-astra` and `gpt-6-astra`. A previous Astra approval covers only the generation and roles it names. Current seats and premium children are distinct choices. The advisory drift judge remains `gpt-6.1-sol`/high in a separate session. See the [GPT-6.3 Astra evidence](gpt-6-3-dossier.md) and the [GPT-6.2 evidence](gpt-6-2-dossier.md).
+For new waves, use the rows above: GPT-6.2 Sol stays the standard route, and the premium child is `gpt-6.3-astra` (released 2026-12-11 without a new Sol). Keep the exact IDs and recorded approvals of older plans, including `gpt-6.1-sol`. `gpt-6.2-astra` and `gpt-6-astra` are no longer supported: a plan that names one fails the plan check, and it runs only after it is amended to `gpt-6.3-astra` under a new approval for that ID. An approval for a removed Astra does not carry over. A wave already started on a removed ID cannot resume: start it again from the amended plan. Current seats and premium children are distinct choices. The advisory drift judge remains `gpt-6.1-sol`/high in a separate session. See the [GPT-6.3 Astra evidence](gpt-6-3-dossier.md) and the [GPT-6.2 evidence](gpt-6-2-dossier.md).
 
 ## Verification and stops
 

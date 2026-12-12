@@ -67,7 +67,7 @@ export function buildRollout(c) {
   });
   add('turn_context', {
     cwd: '/work/repo', approval_policy: 'never', sandbox_policy: { type: 'workspace-write' },
-    model: 'gpt-6-astra', effort: 'high', summary: 'auto',
+    model: 'gpt-6.3-astra', effort: 'high', summary: 'auto',
   });
   let n = 0;
   for (const e of c.events) {

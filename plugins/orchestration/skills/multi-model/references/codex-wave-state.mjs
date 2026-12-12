@@ -701,7 +701,7 @@ function executorPrompt(state, id, task, spec) {
     'report_must_answer question. Commit every change before reporting —',
     'unless you stopped under the dead-end protocol (for example',
     '`blocked-on-sibling`), in which case commit nothing and say so.',
-    ['gpt-6.3-astra', 'gpt-6.2-astra', 'gpt-6.2-sol'].includes(task.rungs[task.rung])
+    ['gpt-6.3-astra', 'gpt-6.2-sol'].includes(task.rungs[task.rung])
       ? 'Report each unfinished requirement or unavailable check and its effect. Keep the task report focused on artifacts and commands. Omit model identities and internal handoff details.'
       : null,
     task.rungs[task.rung] === 'gpt-6.3-astra'
