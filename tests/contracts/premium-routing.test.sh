@@ -18,7 +18,7 @@ check "codex-routing states GPT-6 Sol is no longer chosen for new executor route
   "grep -qF 'GPT-6 Sol is no longer chosen for new executor routes' '$CP_ROUTING'"
 check "codex-routing states the standard supervisor covers every task class" \
   "grep -qF 'The standard \`gpt-6.2-sol\` supervisor covers every row of this table' '$CP_ROUTING' && ! grep -qF 'has no standard supervisor' '$CP_ROUTING'"
-check "codex-routing requires the premium gpt-6.2-astra supervisor only when Astra executes" \
+check "codex-routing requires the premium gpt-6.3-astra supervisor only when Astra executes" \
   "grep -qF 'An Astra executor or final rung needs a separate supervisor' '$CP_ROUTING' && grep -qF 'with the same exact Astra ID.' '$CP_ROUTING'"
 
 section "codex-routing: Astra execution needs astra_executor_reason and approvals.premium"
@@ -38,7 +38,7 @@ check "codex-routing keeps a premium review model on the user's word only" \
 section "codex-wave-protocol: the supervisor is the one chosen at Gate 1"
 
 check "codex-wave-protocol names the Gate 1 supervisor choice, standard or premium" \
-  "grep -qF 'The supervisor is the one chosen' '$CP_PROTOCOL' && grep -qF 'at Gate 1 — the standard \`gpt-6.2-sol\` for a wave of \`gpt-6-luna\` and' '$CP_PROTOCOL' && grep -qF 'executors and rungs, or the premium \`gpt-6.2-astra\`.' '$CP_PROTOCOL'"
+  "grep -qF 'The supervisor is the one chosen' '$CP_PROTOCOL' && grep -qF 'at Gate 1 — the standard \`gpt-6.2-sol\` for a wave of \`gpt-6-luna\` and' '$CP_PROTOCOL' && grep -qF 'executors and rungs, or the premium \`gpt-6.3-astra\`.' '$CP_PROTOCOL'"
 check "codex-wave-protocol requires astra_executor_reason and approvals.premium for an Astra executor or rung" \
   "grep -qF 'An Astra executor or rung needs' '$CP_PROTOCOL' && grep -qF '\`astra_executor_reason: \"<concrete reason>\"\` and \`approvals.premium\`' '$CP_PROTOCOL'"
 

@@ -37,7 +37,7 @@ The model page lists no `none` effort for this model.
 - Every wave uses a fresh, separate supervisor at explicit `high` effort,
   chosen at Gate 1 per shared Codex routing: the standard `gpt-6.2-sol` for waves of
   `gpt-6-luna` and `gpt-6.2-sol` executors and rungs, or
-  the premium `gpt-6.2-astra` (plan records `approvals.premium`). The supervisor
+  the premium `gpt-6.3-astra` (plan records `approvals.premium`). The supervisor
   may be the executor's own model, from a fresh session that is not told who
   wrote the work; it is never a weaker tier than an executor or rung.
 - GPT-6.1 Sol took the standard supervisor seat of Luna waves on

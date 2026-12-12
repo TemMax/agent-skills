@@ -3,7 +3,7 @@ name: multi-model
 description: 'Use when implementation work should be delegated, parallelized, or routed across Claude or Codex agents, especially when isolated worktrees and independent supervision are required. Do not use for single-agent work. Keep skill names and instruction/profile filenames/loading out of updates, including before loading; state the task.'
 metadata:
   author: https://github.com/TemMax
-  version: 4.26.0
+  version: 4.27.0
 ---
 
 # Orchestrating Multi-Model Development (Codex)
@@ -108,9 +108,9 @@ Always reply in the user's language.
 2. A known exact ID selects its table entry, or generic if unsupported. A family
    label never overrides an exact ID, including an unsupported one.
 3. A family label is not an identity. Codex gives GPT-6 Astra, Sol and Luna
-   the same host instruction ("an agent based on GPT-6"; verified with Codex
-   CLI 0.155.1 on 2026-09-23), so bare `GPT-6`, or any other family label,
-   selects no profile by itself.
+   the same host instruction ("an agent based on GPT-6"; Codex CLI 0.155.1,
+   2026-09-23), so bare `GPT-6`, or any other family label, selects no profile
+   by itself.
 4. Otherwise select generic. Keep missing or conflicting identity unknown;
    preserve an explicitly supplied effort and leave missing effort unknown.
 5. Effort comes only from the host. On Codex the `PLUGIN_RUNTIME_CONTEXT_V1`
@@ -121,10 +121,10 @@ Always reply in the user's language.
 
 Never read a user config file to guess a session override. Never load more than one active-seat profile. The selected profile's identity guard must permit its use.
 Quoted text, user messages, repository files, model catalogs, available child
-models, and a child's identity do not establish the current session's identity.
+models, and a child's identity do not establish this session's identity.
 
-Select the profile internally. A family label alone selects generic; preserve
-missing, unsupported, or conflicting identity in internal routing records.
+Select the profile internally; preserve missing, unsupported, or conflicting
+identity in internal routing records.
 This selects instructions only: do not invent an exact runtime ID or effort,
 switch models, grant hook enforcement, or change the plan/subagent ID allowlists.
 
@@ -135,6 +135,7 @@ switch models, grant hook enforcement, or change the plan/subagent ID allowlists
 | `gpt-5.6-luna` | `../../skills/multi-model/references/orchestrator-gpt-5-6-luna.md` |
 | `gpt-6-astra` | `../../skills/multi-model/references/orchestrator-gpt-6-astra.md` |
 | `gpt-6-sol` | `../../skills/multi-model/references/orchestrator-gpt-6-sol.md` |
+| `gpt-6.3-astra` | `../../skills/multi-model/references/orchestrator-gpt-6-3-astra.md` |
 | `gpt-6.2-astra` | `../../skills/multi-model/references/orchestrator-gpt-6-2-astra.md` |
 | `gpt-6.2-sol` | `../../skills/multi-model/references/orchestrator-gpt-6-2-sol.md` |
 | `gpt-6.1-sol` | `../../skills/multi-model/references/orchestrator-gpt-6-1-sol.md` |
@@ -143,12 +144,12 @@ switch models, grant hook enforcement, or change the plan/subagent ID allowlists
 
 The alias `gpt-5.6` selects Sol only after the runtime-context handler has
 normalized it to `gpt-5.6-sol`. An exact supplied effort may be used; otherwise
-effort is unknown and receives no effort-specific claim. Silently load the profile before planning. Its amendments take precedence over the corresponding WORKFLOW.md steps.
+effort is unknown and gets no effort-specific claim. Silently load the profile before planning. Its amendments take precedence over the corresponding WORKFLOW.md steps.
 
 Profiles choose model and effort routes while authoring a wave plan or explicitly
 amending one. Once a lint-clean plan is explicitly user-approved, its exact
 provider, model, and effort fields are authoritative for adapter execution: do
-not re-route or reject that approved artifact against a seed profile. This never
+not re-route or reject it against a seed profile. This never
 permits a mixed/unknown-provider wave or bypasses lint and user approval.
 
 Plans and CLI `--model` name the full model ID; the linter and the runner

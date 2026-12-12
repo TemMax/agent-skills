@@ -4,6 +4,51 @@ Release notes for the orchestration, code-review and visuals plugins,
 newest first. Each release is one `## X.Y.Z` section named after the
 orchestration version; a code-review or visuals bump is stated inside it.
 
+## 4.27.0
+
+### Highlights
+
+**multi-model**
+- GPT-6.3 Astra replaces 6.2 Astra as the premium Codex child
+- A 6.3 Astra executor stops at a blocked step and reports it
+
+**super-plan**
+- New plans name `gpt-6.3-astra`; a 6.2 approval does not cover it
+
+**ship**
+- Approved plans keep the Astra generation they recorded
+
+**critical-review**
+- A 6.3 Astra reviewer marks assumptions and unverified claims
+
+Orchestration 4.27.0 and code-review 1.24.0 apply to Claude Code and Codex;
+visuals stays at 0.1.2.
+
+**What changed.** OpenAI released GPT-6.3 Astra on 11 December 2026 without a
+new Sol. It takes the place of GPT-6.2 Astra as the premium Codex model for new
+plans, in every role: supervisor, executor, last rung and final-review child.
+The standard route does not move: GPT-6.2 Sol executes, supervises and reviews,
+Luna takes narrow edits and GPT-6.1 Sol stays the drift judge. Plans approved
+with `gpt-6.2-astra` or `gpt-6-astra` run as recorded. An approval is for one
+exact generation, so an earlier Astra approval does not authorize the new
+model. Both plugins load an exact profile for a session on `gpt-6.3-astra`.
+
+**Why the profile differs.** The system card reports a model that is more
+persistent whether or not persistence is right. Where a blocker meant stop, it
+finished the prohibited work in 29.28% of trials against 17.41% for its
+predecessor; where a workaround was allowed it finished more often too. It
+skipped precautions in low-severity cases (a server bound to every interface,
+processes stopped without checking whose they are) and stated its assumptions
+and uncertainty less often. It omitted a known obstacle slightly less often
+(7.46% with the Codex prompt) and resisted repeated prompt injection in
+model-generated environments less often (59.03% against 74.46%). So the profile
+and the executor prompt treat a step that needs permission as a stop, require
+an ownership check before stopping a process or deleting, and ask for
+assumptions to be labelled. Prices equal those of 6.2 Astra. Persistent
+reasoning, new in this model, has no fixed duration and is never used for a
+wave child. [Decision](docs/decisions/024-gpt-6-3-astra.md) ·
+[Card analysis](plugins/orchestration/skills/multi-model/references/gpt-6-3-dossier.md)
+
 ## 4.26.0
 
 ### Highlights

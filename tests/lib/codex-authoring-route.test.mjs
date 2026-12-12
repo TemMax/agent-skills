@@ -90,14 +90,14 @@ test('documented task routes lint and dispatch with exact model, effort, isolati
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
 
-test('both packages resolve the two exact 6.2 seats from each skill', () => {
+test('both packages resolve the exact 6.2 and 6.3 seats from each skill', () => {
   for (const tree of ['skills', 'skills-codex']) {
     for (const name of ['multi-model', 'super-plan', 'ship', 'critical-review']) {
       const review = name === 'critical-review'
       const path = join('plugins', review ? 'code-review' : 'orchestration', tree, name)
       const source = name === 'multi-model' ? 'SKILL.md' : review ? 'PROFILE.md' : 'WORKFLOW.md'
       const rows = read(join(path, source)).split('\n')
-      for (const model of ['gpt-6.2-astra', 'gpt-6.2-sol']) {
+      for (const model of ['gpt-6.3-astra', 'gpt-6.2-astra', 'gpt-6.2-sol']) {
         const matches = rows.filter(row => row.startsWith('| `' + model + '` |'))
         assert.equal(matches.length, 1, path + ': ' + model)
         const profile = matches[0].split('`')[3]
@@ -112,8 +112,8 @@ test('Astra execution, escalation and final review preserve the exact authorized
   const fixture = read('tests/fixtures/plans/codex-clean-gpt6.md')
   const block = /```json wave-plan\n([\s\S]*?)\n```/
   const original = JSON.parse(fixture.match(block)[1])
-  const astra = 'gpt-6.2-astra'
-  const previous = 'gpt-6-astra'
+  const astra = 'gpt-6.3-astra'
+  const previous = 'gpt-6.2-astra'
   const sol = 'gpt-6.2-sol'
   const root = mkdtempSync(join(tmpdir(), 'gpt62-approvals-'))
   function assertRoute({ executor = sol, ladder = [], supervisor = sol, approval = [], reason, review, error, waveError }) {
@@ -143,7 +143,7 @@ test('Astra execution, escalation and final review preserve the exact authorized
     assertRoute({})
     assertRoute({ review: sol })
     assertRoute({ executor: 'gpt-6-luna', ladder: [sol] })
-    for (const id of [astra, previous]) {
+    for (const id of [astra, previous, 'gpt-6-astra']) {
       assertRoute({ executor: id, supervisor: id, approval: [id], reason: true })
       assertRoute({ ladder: [id], supervisor: id, approval: [id], reason: true })
       assertRoute({ review: id, approval: [id] })
@@ -152,7 +152,7 @@ test('Astra execution, escalation and final review preserve the exact authorized
     assertRoute({ supervisor: astra, approval: [previous], error: /requires approvals.premium/ })
     assertRoute({ review: astra, approval: [previous], error: /requires approvals.premium/ })
     assertRoute({ executor: astra, supervisor: previous, reason: true, approval: [astra, previous],
-      waveError: /exact gpt-6.2-astra supervisor/, error: /supervisor/ })
+      waveError: /exact gpt-6.3-astra supervisor/, error: /supervisor/ })
     assertRoute({ ladder: [previous, astra], supervisor: previous, approval: [previous, astra], reason: true,
       waveError: /must be the final/, error: /must be the final/ })
     assertRoute({ executor: astra, supervisor: astra, approval: [astra],

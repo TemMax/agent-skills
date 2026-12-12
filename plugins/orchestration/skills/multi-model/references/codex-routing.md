@@ -16,7 +16,7 @@ The wave's supervisor is chosen at Gate 1 by the coordinator, and is never
 put to the user as a premium-or-standard choice: by default the standard
 `gpt-6.2-sol` at `high`, for every wave whose executors and rungs are
 `gpt-6-luna` or `gpt-6.2-sol` (see Verification and stops); the premium
-`gpt-6.2-astra` at `high` only with authorization — the user's word in this session or a
+`gpt-6.3-astra` at `high` only with authorization — the user's word in this session or a
 standing authorization in instruction files (`AGENTS.md`, `CLAUDE.md`),
 recorded in `approvals.premium` with the source in `reason`. Then use the
 task table below. Availability is a
@@ -38,7 +38,7 @@ tier's work from a fresh session that is not told who wrote it (ADR 015,
 `docs/decisions/015-same-model-supervision.md`). Route each task by what it
 needs. Never cut work that needs reasoning into mechanical tasks to fit a
 route: Luna is for narrow edits with complete instructions, and a task routed
-below its class fails review and stops. `gpt-6.2-astra` stays premium — used
+below its class fails review and stops. `gpt-6.3-astra` stays premium — used
 for an authorized role. An Astra executor or final rung needs a separate supervisor
 with the same exact Astra ID.
 
@@ -77,12 +77,12 @@ after a verdict-wording fix it passed the strict review gate (clean
 missed it (clean 4/5 and 5/5). `gpt-6-sol` stays valid as a review model
 so that approved plans still run.
 
-For new waves, use the 6.2 rows above. Keep the exact IDs and recorded approvals of older plans, including `gpt-6.1-sol` and `gpt-6-astra`. A previous Astra approval covers only the generation and roles it names. Current seats and premium children are distinct choices. The advisory drift judge remains `gpt-6.1-sol`/high in a separate session. See the [GPT-6.2 evidence](gpt-6-2-dossier.md).
+For new waves, use the rows above: GPT-6.2 Sol stays the standard route, and the premium child is `gpt-6.3-astra` (released 2026-12-11 without a new Sol). Keep the exact IDs and recorded approvals of older plans, including `gpt-6.1-sol`, `gpt-6.2-astra` and `gpt-6-astra`. A previous Astra approval covers only the generation and roles it names. Current seats and premium children are distinct choices. The advisory drift judge remains `gpt-6.1-sol`/high in a separate session. See the [GPT-6.3 Astra evidence](gpt-6-3-dossier.md) and the [GPT-6.2 evidence](gpt-6-2-dossier.md).
 
 ## Verification and stops
 
 Every wave's fixed supervisor is a fresh separate child at explicit `high`:
-the standard `gpt-6.2-sol`, or the premium `gpt-6.2-astra` with authorization.
+the standard `gpt-6.2-sol`, or the premium `gpt-6.3-astra` with authorization.
 It is never a weaker tier than an executor or rung of its wave (Luna, then
 Sol, then Astra; the linter and the state helper reject a weaker one) and it
 may be the same model as an executor. Give it the contract and actual artifacts
@@ -94,7 +94,7 @@ verdict and integrated review. Do not skip the supervisor for a mechanical Codex
 task. Historical [calibration evidence](gpt-calibration-evidence.md) motivates
 these checks; it does not certify this pairing or disqualify a whole model family.
 
-The **standard supervisor** is a fresh `gpt-6.2-sol` at `high`. Use premium `gpt-6.2-astra` only for the role and exact ID authorized in `approvals.premium`. An Astra executor or final rung requires its own reason and a separate supervisor on that same exact Astra ID.
+The **standard supervisor** is a fresh `gpt-6.2-sol` at `high`. Use premium `gpt-6.3-astra` only for the role and exact ID authorized in `approvals.premium`. An Astra executor or final rung requires its own reason and a separate supervisor on that same exact Astra ID.
 
 If the required separate supervisor, native dispatch, isolation, or required
 check cannot be provided, stop before launching and name the missing capability.
@@ -119,7 +119,7 @@ its own), ship's feature-branch discipline,
 and critical-review's fix/publication gates. A failed integration suite stops
 publication. Ship merges the PR only when the user asks and never deploys. Ship's final critical-review
 runs in a fresh child of the model the plan's `review` key names — chosen by
-the coordinator at Gate 1, never by a question to the user: `gpt-6.2-astra`
+the coordinator at Gate 1, never by a question to the user: `gpt-6.3-astra`
 (premium, only with authorization, recorded
 in `approvals.premium`) or `gpt-6.2-sol` (measured 2026-11-17: clean 10/10,
 planted 10/10, PR support 4/4; the PR says so), the standard route and the

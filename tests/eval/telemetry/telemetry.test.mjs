@@ -34,9 +34,9 @@ const callOutput = (minutes, callId, output) => row(minutes, 'response_item', { 
 const usage = (minutes, input, cached, output, reasoning) =>
   row(minutes, 'token_usage_record', { usage: { input_tokens: input, cached_input_tokens: cached, output_tokens: output, reasoning_output_tokens: reasoning } })
 
-test('GPT-6.2 Standard prices use each whole request at its own context tier', () => {
+test('GPT-6.2 and 6.3 Standard prices use each whole request at its own context tier', () => {
   const prices = JSON.parse(readFileSync(PRICES, 'utf8'))
-  for (const [model, expected] of [['gpt-6.2-sol', 1.595019], ['gpt-6.2-astra', 6.380076]]) {
+  for (const [model, expected] of [['gpt-6.2-sol', 1.595019], ['gpt-6.2-astra', 6.380076], ['gpt-6.3-astra', 6.380076]]) {
     const rows = [row(0, 'turn_context', { model }), usage(1, 272000, 20000, 100, 10),
       usage(2, 272001, 0, 1, 0)]
     const result = buildReport({ root: { id: ROOT, rows }, children: [] }, { prices })

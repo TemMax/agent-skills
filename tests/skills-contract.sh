@@ -231,13 +231,13 @@ check "plan format documents the ci key"            "grep -qF '\`ci\`:' $SP"
 check "plan format documents the e2e key"            "grep -qF '\`e2e\`:' $SP"
 check "plan format documents approvals.premium"      "grep -qF '\`approvals.premium\`:' $SP"
 check "approvals.premium is tied to the premium models" \
-  "tr '\\n' ' ' < $SP | tr -s ' ' | grep -qF 'whenever \`claude-fable-5-2\`, \`gpt-6.2-astra\`, \`gpt-6-astra\` or the deprecated \`claude-fable-5-1\` appears in any role'"
+  "tr '\\n' ' ' < $SP | tr -s ' ' | grep -qF 'whenever \`claude-fable-5-2\`, \`gpt-6.3-astra\`, \`gpt-6.2-astra\`, \`gpt-6-astra\` or the deprecated \`claude-fable-5-1\` appears in any role'"
 check "the linter is said to enforce ci, e2e and approvals.premium" \
   "grep -qF 'The linter enforces all three' $SP"
 check "the example wave-plan shows approvals.premium for its fable-5.2 supervisor" \
   "sed -n '/^   \`\`\`json wave-plan$/,/^   \`\`\`$/p' $SP | grep -qF '\"claude-fable-5-2\"' && sed -n '/^   \`\`\`json wave-plan$/,/^   \`\`\`$/p' $SP | grep -qF '\"premium\"'"
 check "premium supervision needs the user's word or a standing authorization" \
-  "tr '\\n' ' ' < $SP | tr -s ' ' | grep -qF 'A premium model (Fable 5.2 / GPT-6.2 Astra, any role) is used only when the user said so in this session, or through a standing authorization written in the user'\''s or the repository'\''s instruction files (\`AGENTS.md\`, \`CLAUDE.md\`); record it in \`approvals.premium\` with the source in \`reason\`. Without an authorization, use the standard route.'"
+  "tr '\\n' ' ' < $SP | tr -s ' ' | grep -qF 'A premium model (Fable 5.2 / GPT-6.3 Astra, any role) is used only when the user said so in this session, or through a standing authorization written in the user'\''s or the repository'\''s instruction files (\`AGENTS.md\`, \`CLAUDE.md\`); record it in \`approvals.premium\` with the source in \`reason\`. Without an authorization, use the standard route.'"
 check "the Seam audit step exists"                     "grep -qF '**Seam audit.**' $SP"
 check "the Seam audit runs before lint"                "grep -qF 'Fix what it finds before lint' $SP"
 check "the Seam audit uses the cheap route" \
@@ -281,7 +281,7 @@ check "a changed wave shape takes the fitting standard supervisor, said in the G
 check "only a wave in which Astra executes needs the Astra supervisor" \
   "tr '\\n' ' ' < $SP | tr -s ' ' | grep -qF 'an Astra executor or rung requires a fresh supervisor on its exact Astra ID' && ! tr '\\n' ' ' < $SP | tr -s ' ' | grep -qF 'executor has no standard supervisor'"
 check "super-plan records ship's Stage 3 review child in the plan's review key, Sol measured with a strict-gate line" \
-  "tr '\\n' ' ' < $SP | tr -s ' ' | grep -qF 'critical-review child' && tr '\\n' ' ' < $SP | tr -s ' ' | grep -qF 'the standard measured review route \`gpt-6.2-sol\` — strict review gate clean 10/10, planted 10/10; PR support 4/4 on 2026-11-17 — or \`gpt-6.2-astra\` only with a premium authorization, recorded in \`approvals.premium\`. ship never picks one.'"
+  "tr '\\n' ' ' < $SP | tr -s ' ' | grep -qF 'critical-review child' && tr '\\n' ' ' < $SP | tr -s ' ' | grep -qF 'the standard measured review route \`gpt-6.2-sol\` — strict review gate clean 10/10, planted 10/10; PR support 4/4 on 2026-11-17 — or \`gpt-6.3-astra\` only with a premium authorization, recorded in \`approvals.premium\`. ship never picks one.'"
 check "super-plan documents the optional review key next to ci/e2e/approvals" \
   "tr '\\n' ' ' < $SP | tr -s ' ' | grep -qF 'optional (without it ship uses the standard measured review route without asking)' && grep -qF '\"review\"' $SP"
 check "super-plan says the linter also checks the review key" \

@@ -1738,7 +1738,7 @@ codex_mutate '"e2e": { "task": "divide-guard" }' \
 out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
 expect "review bad model exits 1" "1" "$rc"
 contains "review bad model named" \
-  'review.model: one of gpt-6.2-astra/gpt-6-astra/gpt-6.2-sol/gpt-6.1-sol/gpt-6-sol — the Codex final-review child chosen at Gate 1' "$out"
+  'review.model: one of gpt-6.3-astra/gpt-6.2-astra/gpt-6-astra/gpt-6.2-sol/gpt-6.1-sol/gpt-6-sol — the Codex final-review child chosen at Gate 1' "$out"
 
 codex_mutate '"e2e": { "task": "divide-guard" }' \
   '"e2e": { "task": "divide-guard" },
