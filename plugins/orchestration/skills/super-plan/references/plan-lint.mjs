@@ -11,6 +11,7 @@ import { spawnSync } from 'node:child_process'
 import { homedir } from 'node:os'
 import { TASK_HEADING_SOURCE, malformedTaskHeadings, effectivePlan, resolveWorktreeEnv, executionPolicyErrors } from '../../multi-model/references/worktree-env.mjs'
 import { ASTRA_MODELS, CODEX_MODELS, CODEX_TIERS, isAstra } from '../../multi-model/references/codex-models.mjs'
+import { ANTIGRAVITY_MODELS, ANTIGRAVITY_TIERS, ANTIGRAVITY_EFFORTS, isAntigravity, defaultAntigravityLadder } from '../../multi-model/references/antigravity-models.mjs'
 import { limitsErrors, supervisionErrors } from '../../multi-model/references/mechanical-verify.mjs'
 
 // Claude plans name models by full ID only; aliases re-point silently when
@@ -47,17 +48,36 @@ const MODEL_TIER = {
   'claude-sonnet-5-5': 2, 'claude-sonnet-5': 2,
   'claude-opus-5-5': 3, 'claude-opus-5': 3, 'claude-opus-4-8': 3, 'claude-fable-5-2': 3, 'claude-fable-5-1': 3,
   ...CODEX_TIERS,
+  ...ANTIGRAVITY_TIERS,
 }
-const MODELS = [...CLAUDE_MODELS, ...CODEX_MODELS]
+const MODELS = [...CLAUDE_MODELS, ...CODEX_MODELS, ...ANTIGRAVITY_MODELS]
 const EXECUTOR_MODELS = [...MODELS, ...ASTRA_MODELS]
 const SUPERVISORS = [...MODELS, ...ASTRA_MODELS]
 const providerForModel = (model) => CLAUDE_MODELS.includes(model)
   ? 'claude'
-  : CODEX_MODELS.includes(model) || isAstra(model) ? 'codex' : null
+  : CODEX_MODELS.includes(model) || isAstra(model) ? 'codex'
+    : isAntigravity(model) ? 'antigravity' : null
 const aliasError = (field, model) => field + ': "' + model
   + '" is an alias — aliases re-point silently; use a full ID ('
   + CLAUDE_MODELS.join(', ') + ')'
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max']
+const sessionIdError = (field, value) => {
+  if (typeof value !== 'string') return null
+  const m = /^(.*)-(low|medium|high|xhigh|max|none)$/.exec(value)
+  return m && isAntigravity(m[1])
+    ? field + ': "' + value + '" is an Antigravity session ID; use "' + m[1] + '" with effort "' + m[2] + '"'
+    : null
+}
+// Antigravity roles need an explicit effort that the model offers.
+const antigravityEffortError = (at, role) => {
+  if (!role || providerForModel(role.model) !== 'antigravity') return null
+  const list = ANTIGRAVITY_EFFORTS[role.model].join('/')
+  if (role.effort === undefined) return at + '.effort: explicit Antigravity effort required; one of ' + list
+  if (!ANTIGRAVITY_EFFORTS[role.model].includes(role.effort)) {
+    return at + ': effort "' + role.effort + '" is not available on ' + role.model + '; one of ' + list
+  }
+  return null
+}
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/
 const CONTRACT_KEYS = ['files_allowed', 'files_forbidden', 'must_run',
   'forbidden_moves', 'report_must_answer']
@@ -208,7 +228,14 @@ if (plan) {
           ? aliasError(at + '.supervisor.model', w.supervisor.model)
           : at + '.supervisor.model: one of ' + SUPERVISORS.join('/'))
       }
-      if (w.supervisor && providerForModel(w.supervisor.model) === 'codex'
+      const supSession = w.supervisor && sessionIdError(at + '.supervisor.model', w.supervisor.model)
+      if (supSession) err(supSession)
+      const supAgyEffort = antigravityEffortError(at + '.supervisor', w.supervisor)
+      if (supAgyEffort) {
+        err(supAgyEffort)
+      } else if (w.supervisor && providerForModel(w.supervisor.model) === 'antigravity') {
+        // effort already validated against the model's own list
+      } else if (w.supervisor && providerForModel(w.supervisor.model) === 'codex'
         && w.supervisor.effort === undefined) {
         err(at + '.supervisor.effort: explicit Codex effort required; one of ' + EFFORTS.join('/'))
       } else if (w.supervisor && w.supervisor.effort !== undefined
@@ -240,7 +267,14 @@ if (plan) {
             ? aliasError(tat + '.executor.model', t.executor.model)
             : tat + '.executor.model: one of ' + EXECUTOR_MODELS.join('/'))
         }
-        if (t.executor && providerForModel(t.executor.model) === 'codex'
+        const exSession = t.executor && sessionIdError(tat + '.executor.model', t.executor.model)
+        if (exSession) err(exSession)
+        const exAgyEffort = antigravityEffortError(tat + '.executor', t.executor)
+        if (exAgyEffort) {
+          err(exAgyEffort)
+        } else if (t.executor && providerForModel(t.executor.model) === 'antigravity') {
+          // effort already validated against the model's own list
+        } else if (t.executor && providerForModel(t.executor.model) === 'codex'
           && t.executor.effort === undefined) {
           err(tat + '.executor.effort: explicit Codex effort required; one of ' + EFFORTS.join('/'))
         } else if (t.executor && t.executor.effort !== undefined
@@ -262,6 +296,8 @@ if (plan) {
         if (Array.isArray(t.ladder)) {
           t.ladder.forEach((m, li) => {
             if (typeof m !== 'string') return
+            const ladderSession = sessionIdError(tat + '.ladder[' + li + ']', m)
+            if (ladderSession) err(ladderSession)
             checkPremium(tat + '.ladder[' + li + ']', m)
             retiredWarn(m)
             retiredExecLadderWarn(m)
@@ -293,7 +329,9 @@ if (plan) {
         const effectiveLadder = Array.isArray(t.ladder)
           ? t.ladder
           : (t.executor && providerForModel(t.executor.model) === 'claude'
-            ? defaultLadderFor(t.executor.model) : [])
+            ? defaultLadderFor(t.executor.model)
+            : t.executor && providerForModel(t.executor.model) === 'antigravity'
+              ? defaultAntigravityLadder(t.executor.model) : [])
         const supervisorTier = w.supervisor && MODEL_TIER[w.supervisor.model]
         const stronger = supervisorTier && t.executor
           ? [t.executor.model, ...effectiveLadder].find((m) => MODEL_TIER[m] > supervisorTier) : undefined
@@ -375,7 +413,7 @@ if (plan) {
       ]
       const providers = new Set(waveModels.map(providerForModel).filter(Boolean))
       if (providers.size > 1) {
-        err(at + ': mixes providers; one wave must be entirely claude or entirely codex')
+        err(at + ': mixes providers; one wave must be entirely claude, entirely codex or entirely antigravity')
       }
       // The rule the whole linter exists for: same-wave tasks must not share files.
       const list = w.tasks.filter((t) => t && t.contract && Array.isArray(t.contract.files_allowed))
@@ -496,6 +534,8 @@ if (plan) {
       const reviewPlanProviders = new Set(reviewPlanModels.map(providerForModel).filter(Boolean))
       if (reviewPlanProviders.size === 1 && reviewPlanProviders.has('claude')) {
         err('review: only Codex plans name a final-review child; Claude reviews run in the session')
+      } else if (reviewPlanProviders.size === 1 && reviewPlanProviders.has('antigravity')) {
+        err('review: only Codex plans name a final-review child; Antigravity reviews run in the session')
       }
     }
   }
