@@ -14,6 +14,7 @@ import { seedBuildDirs, shareBuildDirs } from './build-dirs.mjs'
 import { removeCheckout } from './checkout-removal.mjs'
 import { createProgress, formatElapsed, verdictNote } from './wave-progress.mjs'
 import { runChild } from './antigravity-child.mjs'
+import { guardChild } from './child-guard.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const NAME = 'antigravity-wave-runner'
@@ -138,9 +139,11 @@ async function processRun(executable, argv, stdin, stdoutPath, stderrPath, cwd =
   try {
     return await new Promise(resolveRun => {
       const child = spawn(executable, argv, { cwd, env: process.env, detached: true, stdio: ['pipe', stdout, stderr] })
+      // The worker leads its own process group: a runner that dies must not leave it running.
+      const unguard = guardChild(child.pid)
       const kill = () => { try { process.kill(-child.pid, 'SIGKILL') } catch {} }
-      child.once('error', () => resolveRun(false))
-      child.once('close', code => { kill(); resolveRun(code === 0) })
+      child.once('error', () => { unguard(); resolveRun(false) })
+      child.once('close', code => { kill(); unguard(); resolveRun(code === 0) })
       child.stdin.on('error', () => {})
       child.stdin.end(stdin)
     })

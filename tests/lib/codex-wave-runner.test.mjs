@@ -3,7 +3,7 @@
 // Never calls a real model or touches the network.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import {
   existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, lstatSync,
 } from 'node:fs'
@@ -2330,3 +2330,43 @@ test('(b2) worktree.share_builds: false keeps every checkout to its own build', 
   const supervisor = readLog(logPath).find((r) => r.event === 'start' && r.argv.includes('--output-schema'))
   assert.deepEqual(supervisor.symlinks, [])
 })
+
+// ---------------------------------------------------------------------------
+// A runner that dies must stop the children it started in their own process
+// groups. The stub's record files carry its pid: <ns>-<pid>-start.json.
+
+const pidAlive = (pid) => { try { process.kill(pid, 0); return true } catch { return false } }
+async function waitFor(check, ms = 20000) {
+  const end = Date.now() + ms
+  while (Date.now() < end) { if (check()) return true; await new Promise((r) => setTimeout(r, 50)) }
+  return check()
+}
+function stubPids(logPath) {
+  try {
+    return readdirSync(logPath + '.d').map((name) => /^\d+-(\d+)-start\.json$/.exec(name)).filter(Boolean)
+      .map((match) => Number(match[1]))
+  } catch { return [] }
+}
+
+for (const signal of ['SIGKILL', 'SIGTERM']) {
+  test('a runner killed with ' + signal + ' stops the codex child it started', async (t) => {
+    const { root, repo, base } = makeRepo()
+    const planPath = writePlan(root, ['task-a'])
+    const logPath = join(root, 'codex.log')
+    const runner = spawn(process.execPath, [RUNNER, '--plan', planPath, '--wave', '1', '--repo', repo, '--base', base,
+      '--codex', STUB, '--out', join(root, 'out'), '--preflight', 'off'],
+    { stdio: 'ignore', env: { ...process.env, CODEX_WAVE_RUNNER_SANDBOX_PROBE: 'skip',
+      CODEX_STUB_LOG: logPath, CODEX_STUB_EXECUTOR_MODE: 'good', CODEX_STUB_SLEEP: '300' } })
+    const exited = new Promise((r) => runner.once('exit', (code, sig) => r({ code, signal: sig })))
+    let pids = []
+    t.after(() => {
+      try { runner.kill('SIGKILL') } catch { /* gone */ }
+      for (const pid of pids) { try { process.kill(-pid, 'SIGKILL') } catch { /* gone */ } }
+    })
+    assert.ok(await waitFor(() => (pids = stubPids(logPath)).length > 0), 'the executor stub started')
+    assert.ok(pids.every(pidAlive))
+    runner.kill(signal)
+    assert.equal((await exited).signal, signal)
+    assert.ok(await waitFor(() => !pids.some(pidAlive)), 'the codex child outlived its runner')
+  })
+}

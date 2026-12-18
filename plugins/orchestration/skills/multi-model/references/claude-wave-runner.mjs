@@ -12,6 +12,7 @@ import { applyLinks, detectEnvironmentBlock, effectivePlan as planWithInherits, 
 import { seedBuildDirs, shareBuildDirs } from './build-dirs.mjs'
 import { removeCheckout } from './checkout-removal.mjs'
 import { createProgress, formatElapsed, verdictNote } from './wave-progress.mjs'
+import { guardChild } from './child-guard.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const USAGE = 'node claude-wave-runner.mjs --plan <file> --wave <n> --repo <abs> --base <sha> --default-branch <branch> [--claude claude] [--jobs 3] [--timeout-min 45] [--out <dir>] [--preflight on|off] [--resume-from <summary.json>] [--continue-note <file> [--user-approved]]'
@@ -116,9 +117,11 @@ async function processRun(executable, argv, stdin, stdoutPath, stderrPath, cwd =
     return await new Promise(resolveRun => {
       const child = spawn(executable, argv, { cwd, env: childEnv, detached: true, stdio: ['pipe', stdout, stderr] })
       let timer
+      // The child leads its own process group: a runner that dies must not leave it running.
+      const unguard = guardChild(child.pid)
       const kill = () => { try { process.kill(-child.pid, 'SIGKILL') } catch {} }
-      child.once('error', () => { clearTimeout(timer); resolveRun(false) })
-      child.once('close', code => { clearTimeout(timer); kill(); resolveRun(code === 0) })
+      child.once('error', () => { clearTimeout(timer); unguard(); resolveRun(false) })
+      child.once('close', code => { clearTimeout(timer); kill(); unguard(); resolveRun(code === 0) })
       child.stdin.on('error', () => {})
       child.stdin.end(stdin)
       // Verification owns per-command deadlines and cleanup. Killing its worker
