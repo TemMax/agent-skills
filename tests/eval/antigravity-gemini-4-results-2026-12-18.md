@@ -90,7 +90,34 @@ Defects the live runs found, fixed before this record:
 - The live driver looked for the stream's event kind under `type`; agy prints
   it under `event`.
 
-Regression on the other hosts, same commit, candidate loaded disposably with
+Re-runs after the review fixes, each from a detached checkout of the named
+commit, `gemini-4-hydrogen` at low:
+
+| Commit | Cases | Result |
+|---|---|---|
+| `76358bd` | `identity`, `review`, `wave` | pass |
+| `47c98f6` | `identity`; `/hooks` listing; drift by hand | pass; all four plugin hooks listed; advice returned |
+| `2224ffb` | `identity`, `review`, `wave`; drift by hand | pass; drift hook silent (defect) |
+| `2a24b19` | `identity`, `review`, `wave`; drift by hand | pass; advice returned |
+
+Defects these runs and the review found, fixed in the named commits:
+
+- `76358bd`: hook commands used `$PLUGIN_ROOT`, which older agy versions do
+  not set; they are now relative to the plugin folder. The wave runner did not
+  make the worktree links and gave the sandbox no read rule for their targets.
+- `47c98f6`: both plugins named their hook `runtime-context` and agy's
+  `/hooks` listing showed one of them; hook names now carry the plugin.
+- `2224ffb`: agy starts a hook in the plugin's folder, so for an installed
+  plugin the drift hook looked for the plan outside the user's repository; it
+  now moves to the payload's `cwd`.
+- `2a24b19`: after that move the hook, started as `./hooks/drift-check`, no
+  longer found its own folder and stayed silent. The live drift check at
+  `2224ffb` showed it; the offline test had started the hook by an absolute
+  path. The folder is now resolved before any directory change, and a test
+  starts the hook by the relative path.
+
+Regression on the other hosts, at commit `b70dca8` (later commits change only
+Antigravity files and the runner-commit branch of the executor prompt), candidate loaded disposably with
 `tests/eval/review-content-live.py --case implied`: Claude Code on
 `claude-sonnet-5-5` at medium and Codex on `gpt-6.2-sol` at medium each passed
 all seven checks.

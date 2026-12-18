@@ -66,6 +66,12 @@ pointers.
    process groups when a runner is killed (the same in all three runners).
    This was the last allowed cycle.
 
+After the last cycle, a direct fix without a further review cycle (head
+`2224ffb`, fixed in `2a24b19`): the live drift check on the final commit stayed
+silent, because the hook, started by a relative path, lost its own folder
+after moving to the payload's `cwd`. Covered by a new offline test and a live
+re-run; not reviewed by a second reader.
+
 ## Review Focus
 
 - A session model without an effort suffix or of an unknown family
