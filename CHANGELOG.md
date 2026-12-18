@@ -4,6 +4,47 @@ Release notes for the orchestration, code-review and visuals plugins,
 newest first. Each release is one `## X.Y.Z` section named after the
 orchestration version; a code-review or visuals bump is stated inside it.
 
+## 4.28.1
+
+### Highlights
+
+**multi-model**
+- Stopping a wave runner now stops its model calls and checks too
+- Works for any way the runner ends, on all three hosts
+- Not covered: a command the runner itself runs synchronously
+
+Orchestration 4.28.1 applies to Antigravity, Claude Code and Codex;
+code-review stays at 1.25.0 and visuals at 0.2.0.
+
+**What was wrong.** A wave runner starts every model CLI and every
+verification worker in a process group of its own, so that a timeout can kill
+the whole group. For the same reason a signal sent to the runner never reached
+them: after Ctrl-C, `kill` or a host stopping the background command, the
+model call kept running and spending quota, and a long check kept building,
+with nothing left to collect the result. All three runners behaved this way.
+
+**What changes.** The runners share a new `child-guard.mjs`. A runner keeps
+one small watcher process and tells it over a pipe which children are running.
+The pipe closes when the runner ends, however it ends, including `SIGKILL`,
+which no handler can catch. The watcher then kills every child still
+registered, together with the process groups its descendants lead: a
+verification worker's check and the tools a model CLI started. A child that
+finished is taken off the list first, so a normal run kills nothing. The same
+guard covers a single `antigravity-child.mjs` call. A killed run still writes
+no `summary.json`.
+
+**Limits.** A command the runner runs synchronously (git, the Codex
+preflight's `must_run` commands) stays in the runner's own process group and
+is not registered: it ends with the runner only when the signal goes to the
+whole group, as Ctrl-C does. When `ps` cannot be run, the watcher kills each
+registered child's own group and not the groups of its descendants.
+
+**How it was checked.** Offline: `tests/lib/child-guard.test.mjs`, and in each
+runner's test file a runner killed with `SIGKILL` and with `SIGTERM` while its
+model child runs; for the Claude and Antigravity runners also while a check
+runs. All of them fail on 4.28.0. Live runs are in the
+[results record](tests/eval/runner-kill-results-2026-12-18.md).
+
 ## 4.28.0
 
 ### Highlights

@@ -105,8 +105,9 @@ test('a runner that exits on its own while a child is registered stops that chil
 test('a released child is left alone, and the watcher does not keep the runner running', async t => {
   const f = fakeRunner(t, 'release')
   const { child, grandchild } = await f.read()
-  const end = await Promise.race([f.exited, sleep(10000).then(() => null)])
-  assert.ok(end, 'the runner ended on its own')
+  let end = null
+  f.exited.then(value => { end = value })
+  assert.ok(await waitFor(() => end !== null), 'the runner ended on its own')
   assert.equal(end.code, 0)
   await sleep(1500)
   assert.ok(alive(child) && alive(grandchild))

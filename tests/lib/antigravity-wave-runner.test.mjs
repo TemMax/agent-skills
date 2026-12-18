@@ -238,7 +238,7 @@ for (const signal of ['SIGKILL', 'SIGTERM']) {
 test('a killed runner stops a running check, which has a process group of its own', async t => {
   const f = fixture(t)
   const pidFile = join(f.root, 'check.pid')
-  writeFileSync(f.plan, readFileSync(f.plan, 'utf8').replace('test -f src/one.txt', () => 'echo $$ > ' + pidFile + '; sleep 300'))
+  writeFileSync(f.plan, readFileSync(f.plan, 'utf8').replace('test -f src/one.txt', () => 'echo $$ > ' + pidFile + '; exec sleep 300'))
   const r = start(f, '', ['--preflight', 'on'])
   let pid = 0
   t.after(() => { try { r.child.kill('SIGKILL') } catch {} if (pid) { try { process.kill(pid, 'SIGKILL') } catch {} } })

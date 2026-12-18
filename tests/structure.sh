@@ -106,11 +106,11 @@ for f in \
   plugins/orchestration/.codex-plugin/plugin.json \
   plugins/orchestration/.antigravity-plugin/plugin.json; do
   v="$(python3 -c "import json;print(json.load(open('$f'))['version'])" 2>/dev/null)"
-  expect "orchestration release version: $f" "4.28.0" "$v"
+  expect "orchestration release version: $f" "4.28.1" "$v"
 done
 for f in plugins/orchestration/skills/*/SKILL.md plugins/orchestration/skills-codex/*/SKILL.md; do
   v="$(sed -n 's/^  version: \(.*\)/\1/p' "$f" | head -1)"
-  expect "orchestration skill release version: $f" "4.28.0" "$v"
+  expect "orchestration skill release version: $f" "4.28.1" "$v"
 done
 for f in \
   plugins/code-review/.claude-plugin/plugin.json \
@@ -161,6 +161,7 @@ changelog_head="$(grep -m1 '^## ' CHANGELOG.md 2>/dev/null)"
 expect "CHANGELOG.md first heading matches orchestration version" "## $orch_v" "$changelog_head"
 for marker in \
   "worktree-env.mjs" \
+  "child-guard.mjs" \
   "codex-wave-protocol.md" \
   "codex-wave-state.mjs" \
   "orchestrator-gpt-5-6-{sol,terra,luna}.md" \

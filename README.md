@@ -570,7 +570,7 @@ Release notes live in [CHANGELOG.md](CHANGELOG.md).
 
 The orchestration 1.4.0 / code-review 1.1.0 releases collapsed the per-model
 skill variants and dropped the sonnet-only experiment (current versions:
-orchestration 4.28.0, code-review 1.25.0, visuals 0.2.0):
+orchestration 4.28.1, code-review 1.25.0, visuals 0.2.0):
 
 | Before | After |
 |---|---|
@@ -719,6 +719,7 @@ plugins/
         references/
           wave-cleanup.mjs           # removes merged tasks' worktrees and branches, then the run records
           worktree-env.mjs           # shared worktree links, writable caches, environment-block detection
+          child-guard.mjs            # stops a runner's children when the runner itself dies
           wave-runner.workflow.mjs   # the escalation ladder as code
           wave-launch.mjs            # generates the Claude wave launch script
           claude-wave-adapter.md     # Claude host adapter: invoke the shipped runner

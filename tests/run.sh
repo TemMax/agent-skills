@@ -34,6 +34,8 @@ run "behaviour — mechanical verification and artifact reuse" node --test tests
 run "behaviour — Claude runtime mod" node --test tests/lib/claude-runtime-mod.test.mjs tests/lib/claude-repository-context.test.mjs
 run "behaviour — native Claude wave runner" node --test tests/lib/claude-wave-runner.test.mjs
 run "behaviour — codex wave runner" node --test tests/lib/codex-wave-runner.test.mjs
+run "behaviour — child guard" node --test tests/lib/child-guard.test.mjs
+run "behaviour — killed-runner live driver (offline)" node --test tests/eval/runner-kill-live.test.mjs
 run "behaviour — sandbox grants" node --test tests/lib/sandbox-grants.test.mjs
 run "behaviour — shared build outputs" node --test tests/lib/build-dirs.test.mjs
 run "behaviour — disposable checkout removal" node --test tests/lib/checkout-removal.test.mjs
