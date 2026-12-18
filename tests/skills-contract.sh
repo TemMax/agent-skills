@@ -237,7 +237,7 @@ check "the linter is said to enforce ci, e2e and approvals.premium" \
 check "the example wave-plan shows approvals.premium for its fable-5.2 supervisor" \
   "sed -n '/^   \`\`\`json wave-plan$/,/^   \`\`\`$/p' $SP | grep -qF '\"claude-fable-5-2\"' && sed -n '/^   \`\`\`json wave-plan$/,/^   \`\`\`$/p' $SP | grep -qF '\"premium\"'"
 check "premium supervision needs the user's word or a standing authorization" \
-  "tr '\\n' ' ' < $SP | tr -s ' ' | grep -qF 'A premium model (Fable 5.2 / GPT-6.3 Astra, any role) is used only when the user said so in this session, or through a standing authorization written in the user'\''s or the repository'\''s instruction files (\`AGENTS.md\`, \`CLAUDE.md\`); record it in \`approvals.premium\` with the source in \`reason\`. Without an authorization, use the standard route.'"
+  "tr '\\n' ' ' < $SP | tr -s ' ' | grep -qF 'A premium model (Fable 5.2 / GPT-6.3 Astra / Gemini 4 Carbon, any role) is used only when the user said so in this session, or through a standing authorization written in the user'\''s or the repository'\''s instruction files (\`AGENTS.md\`, \`CLAUDE.md\`); record it in \`approvals.premium\` with the source in \`reason\`. Without an authorization, use the standard route.'"
 check "the Seam audit step exists"                     "grep -qF '**Seam audit.**' $SP"
 check "the Seam audit runs before lint"                "grep -qF 'Fix what it finds before lint' $SP"
 check "the Seam audit uses the cheap route" \

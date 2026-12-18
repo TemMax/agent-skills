@@ -83,7 +83,7 @@ check "super-plan's allowed Claude models include claude-fable-5-2" \
 check "super-plan's premium example uses claude-fable-5-2" \
   "grep -qF '\"supervisor\": { \"model\": \"claude-fable-5-2\", \"effort\": \"high\" },' '$SP' && grep -qF '\"models\": [\"claude-fable-5-2\"],' '$SP'"
 check "the linter accepts claude-fable-5-2 as a premium tier-3 model" \
-  "grep -qF \"'claude-fable-5-2',\" '$PL' && grep -qF \"'claude-fable-5-2': 3\" '$PL' && grep -qF \"const PREMIUM_MODELS = ['claude-fable-5-2', 'claude-fable-5-1', ...ASTRA_MODELS]\" '$PL'"
+  "grep -qF \"'claude-fable-5-2',\" '$PL' && grep -qF \"'claude-fable-5-2': 3\" '$PL' && grep -qF \"const PREMIUM_MODELS = ['claude-fable-5-2', 'claude-fable-5-1', ...ASTRA_MODELS, ...ANTIGRAVITY_PREMIUM]\" '$PL'"
 check "the linter warns that claude-fable-5-1 is deprecated" \
   "grep -qF 'deprecated: claude-fable-5-1 is not chosen for new plans (use claude-fable-5-2, premium); approved plans still run' '$PL'"
 check "the runner accepts claude-fable-5-2 at tier 3 and keeps it off the default ladder" \
@@ -91,7 +91,7 @@ check "the runner accepts claude-fable-5-2 at tier 3 and keeps it off the defaul
 check "the Codex wave state knows claude-fable-5-2" \
   "grep -qF \"'claude-fable-5-2'\" plugins/orchestration/skills/multi-model/references/codex-wave-state.mjs"
 check "critical-review's premium rule names Fable 5.2" \
-  "one_line plugins/code-review/skills/critical-review/FIXES.md | grep -qF 'premium model (Fable 5.2 / GPT-6.3 Astra) is used only when the user said so'"
+  "one_line plugins/code-review/skills/critical-review/FIXES.md | grep -qF 'premium model (Fable 5.2 / GPT-6.3 Astra / Gemini 4 Carbon) is used only when the user said so'"
 check "no shipped text still offers Fable 5.1 as a premium route" \
   "! grep -rqF 'Fable 5.1 / GPT-6 Astra' plugins && ! grep -rqF 'Fable 5.1 (\`claude-fable-5-1\`) is the premium alternative' plugins"
 check "headless planning uses a premium model the request itself names" \
