@@ -143,8 +143,8 @@ check "the multi-model references list the Fable 5.2 profile" \
   "one_line '$MM' | grep -qF '\`references/orchestrator-fable-5-2.md\`'"
 check "critical-review's references list the Fable 5.2 profile" \
   "one_line '$CR' | grep -qF '\`references/reviewer-fable-5-2.md\`'"
-check "README routes claude-fable-5-2 to both profiles" \
-  "grep -qF '| \`claude-fable-5-2\` | \`references/orchestrator-fable-5-2.md\` | \`references/reviewer-fable-5-2.md\` |' README.md"
+check "the model routing doc routes claude-fable-5-2 to both profiles" \
+  "grep -qF '| \`claude-fable-5-2\` | \`references/orchestrator-fable-5-2.md\` | \`references/reviewer-fable-5-2.md\` |' docs/model-routing.md"
 check "telemetry prices claude-fable-5-2 at the launch-page rates" \
   "python3 -c \"import json,sys; sys.exit(0 if json.load(open('tests/eval/telemetry/prices.json'))['claude-fable-5-2'] == [8, 0.2, 40] else 1)\""
 check "ADR 019 records the seat-only decision and points to ADR 020" \
