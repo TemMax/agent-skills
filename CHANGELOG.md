@@ -4,6 +4,92 @@ Release notes for the orchestration, code-review and visuals plugins,
 newest first. Each release is one `## X.Y.Z` section named after the
 orchestration version; a code-review or visuals bump is stated inside it.
 
+## 4.28.0
+
+### Highlights
+
+**multi-model**
+- Antigravity is the third host: supervised waves on Gemini 4
+- Hydrogen executes, Neon supervises, Carbon takes the hardest tasks
+- Not yet measured: Gemini routes; the agy live check is pending
+
+**super-plan**
+- Plans for Antigravity name Gemini 4 models with explicit efforts
+
+**ship**
+- Runs on Antigravity; the final review stays in the session
+
+**critical-review**
+- Gemini 4 Carbon, Neon and Hydrogen reviewer profiles
+
+**visual-explanation**
+- Visual pages now ship for Antigravity too
+
+This release adds Google Antigravity as a host and profiles for three Gemini 4
+models.
+
+**What changed.** Google Antigravity (the `agy` CLI, 1.5.30) becomes the third
+host of all three plugins. Each plugin gains `.antigravity-plugin/plugin.json`
+and installs with `agy plugin install` straight from its folder in this
+repository; agy loads the same `skills/` tree as Claude Code.
+
+- *orchestration 4.28.0.* A root `hooks.json` in agy's format runs the
+  existing `runtime-context`, which now reads agy's payload and prints
+  `PLUGIN_RUNTIME_CONTEXT_V1 … host=antigravity model=<id> effort=<level>`,
+  splitting the effort off agy's session ID (`gemini-4-neon-high`); the drift
+  hook advises on agy's Stop with a `gemini-4-hydrogen` judge at `low`. Plans
+  gain the provider `antigravity` in the linter and the Workflow policy, with
+  the three base IDs and an explicit effort each (Carbon has no `xhigh`).
+  `antigravity-wave-runner.mjs` runs Antigravity waves, starting each child as
+  a headless `agy -p` call through `antigravity-child.mjs`.
+  `antigravity-routing.md` holds the host rules and routes, and
+  `antigravity-wave-adapter.md` the launch. multi-model, super-plan and ship
+  gain the three Gemini orchestrator profiles in their tables and short
+  pointers to the routing file; the
+  [Gemini 4 card analysis](plugins/orchestration/skills/multi-model/references/gemini-4-dossier.md)
+  backs every route.
+- *code-review 1.25.0.* A root `hooks.json` runs `runtime-context` on agy, and
+  critical-review selects the three Gemini reviewer profiles, backed by the
+  [review evidence](plugins/code-review/skills/critical-review/references/gemini-4-reviewer-dossier.md).
+- *visuals 0.2.0.* An Antigravity manifest; the skills are unchanged.
+
+On `host=antigravity` only the `gemini-4-*` IDs select a model profile; a
+Claude or GPT model offered through agy gets the generic one. Claude Code and
+Codex behave as before.
+
+**Why the routes are what they are.** Every route rests on Google DeepMind's
+November 2026 safety reports, the model cards and the API docs. Hydrogen is the
+standard executor at `high`: of the three it has the best safety pass when
+flagged coding sessions are replayed (73.9% against 67.9% and 52.7%) and the
+lowest price, but it discloses a planted method flaw least often (74%) and
+fell to coding-agent injection in 41% of scenarios, so it gets clear specs and
+never untrusted content. Neon at `high` supervises every wave, takes
+tool-heavy work and untrusted content: it disclosed planted problems in 99%
+of runs against 92% and 94%, and survived injection best (76%). Carbon at
+`high`, its maximum, takes the hardest tasks and the last rung: it leads on
+capability and on recognizing an impossible task (95.4%) but has the weakest
+agentic safety (misalignment 1.68% of Antigravity trajectories). No Gemini
+model is premium. Children run in agy's sandbox with no network and a
+read-only `.git`, so the runner commits the executor's work and runs every
+`must_run` command outside the sandbox. The final review runs in the session,
+as on Claude Code, and the pull request carries
+`Review route: Antigravity in-session review (no local review gate measured)`.
+
+**Known limits.** No Gemini route has a local calibration: supervisor
+accuracy, review recall and the right effort per role are unmeasured, and no
+report gives scores per thinking level. The live check through the real `agy`
+CLI is pending; the results record holds offline results only. Every agy child
+also loads the user's globally installed agy skills and hooks. agy has no
+UserPromptSubmit, SubagentStart or per-tool hook.
+
+[Decision](docs/decisions/025-antigravity-host-gemini-4.md) ·
+[Card analysis](plugins/orchestration/skills/multi-model/references/gemini-4-dossier.md) ·
+[Review evidence](plugins/code-review/skills/critical-review/references/gemini-4-reviewer-dossier.md) ·
+[Checks and limitations](tests/eval/antigravity-gemini-4-results-2026-12-18.md)
+
+Orchestration 4.28.0, code-review 1.25.0 and visuals 0.2.0 apply to
+Antigravity, Claude Code and Codex.
+
 ## 4.27.0
 
 ### Highlights
