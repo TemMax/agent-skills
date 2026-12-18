@@ -354,9 +354,9 @@ flag turns them off. [Antigravity routing](plugins/orchestration/skills/multi-mo
 **Not verified on Antigravity.** Nothing is locally calibrated: no Gemini route
 has a local measurement, and supervisor accuracy, review recall and the right
 effort per role are unmeasured. The live check of this release through the real
-`agy` CLI is pending; its result goes into the
-[results record](tests/eval/antigravity-gemini-4-results-2026-12-18.md), which
-holds offline results only until then.
+`agy` CLI ran once per case; the
+[results record](tests/eval/antigravity-gemini-4-results-2026-12-18.md) lists
+the runs and what was not run live.
 
 ## Installation
 
@@ -809,5 +809,5 @@ tests/                           # structure / contracts / behaviour / live eval
     model-cli.sh                 # headless eval model adapter: claude, codex or agy (EVAL_PROVIDER=antigravity)
     antigravity-live.py          # Antigravity live checks against a disposable fixture
     antigravity-live.test.py     # its offline test with a stub agy
-    antigravity-gemini-4-results-2026-12-18.md # offline results; live validation pending
+    antigravity-gemini-4-results-2026-12-18.md # offline and live results
 ```

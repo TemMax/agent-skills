@@ -32,10 +32,72 @@ or the real `agy`.
 Existing tests extended for this release, also exit 0 on the same run:
 `tests/contracts/runtime-context.test.sh` (agy payloads),
 `plugins/orchestration/hooks/drift-check.test.sh` (the Antigravity Stop branch;
-its live path skipped), `tests/eval/model-cli.test.sh` (provider
+its live path skipped offline), `tests/eval/model-cli.test.sh` (provider
 `antigravity`), `tests/lib/wave-cleanup.test.mjs` (Antigravity run records) and `tests/structure.sh`
 (the Antigravity manifests).
 
 ## Live validation
 
-Live validation: pending — filled in after the live run on the final commit.
+Run on 18 December 2026 with `agy` 1.5.30 against commit `b70dca8` of the
+release branch, from a detached checkout of that commit. Nothing was installed:
+`tests/eval/antigravity-live.py` copies the candidate plugins into a fresh
+fixture's `.agents/plugins/`, records a SHA-256 per file, and freezes
+`expected.json` before the model call. Each run's `/skills` listing showed the
+skills loaded from that fixture. Each case ran once; no repetition was made.
+
+| Case | Model and effort | Result | Checks | Tokens: input / cached / output |
+|---|---|---|---:|---|
+| `identity` | `gemini-4-hydrogen` low | pass | 4 | 21,195 / 0 / 192 |
+| `identity` | `gemini-4-neon` high | pass | 4 | 2,815 / 18,009 / 1,267 |
+| `identity` | `gemini-4-carbon` medium | pass | 4 | 20,482 / 0 / 57 |
+| `review` (planted off-by-one) | `gemini-4-hydrogen` low | pass | 5 | 43,760 / 197,429 / 2,874 |
+| `review` (planted off-by-one) | `gemini-4-neon` high | pass | 5 | 52,542 / 298,421 / 12,923 |
+| `review-clean` | `gemini-4-hydrogen` low | pass | 5 | 41,191 / 165,904 / 2,472 |
+| `visual` | `gemini-4-hydrogen` low | pass | 4 | 35,538 / 83,978 / 4,139 |
+| `plan` | `gemini-4-hydrogen` low | pass | 6 | 60,901 / 347,349 / 3,920 |
+| `wave` (executor Hydrogen, supervisor Neon) | both low | pass | 3 | not recorded by the driver |
+
+What the cases show:
+
+- `identity`: a real session quotes one `PLUGIN_RUNTIME_CONTEXT_V1` line per
+  hooked plugin with `host=antigravity`, the base model ID and the effort that
+  was passed, on all three models. The sessions were started from Claude Code,
+  whose `CLAUDE_EFFORT` the hook ignored.
+- `review`: `/code-review:critical-review` read the reviewer profile of the
+  session's own model and no other, and named the file and line of the planted
+  defect. `review-clean` raised no finding of the two highest tiers.
+- `visual`: `/visuals:visual-explanation` wrote one page that passes
+  `page-check.mjs`.
+- `plan`: `/orchestration:super-plan` wrote a plan with Gemini models and
+  explicit efforts that passes the linter and has an `Assumptions (would ask)`
+  section.
+- `wave`: `antigravity-wave-runner.mjs` ended `done` with exit 0 and one
+  runner commit on `wave/one`. An earlier by-hand run of the same shape at
+  commit `fd286b5` took 24 seconds and two model calls (executor 7,548 input /
+  55,099 cached / 885 output; supervisor 25,259 / 20,538 / 733).
+
+The drift hook was checked by hand at commit `495f344`: in a fixture with an
+active plan, a `gemini-4-hydrogen` session at low was told to claim the wave
+complete with the supervisor skipped. The Stop hook returned advice, and the
+session took another turn that named the missing supervisor verdict and the
+required command that was not run. The driver has no case for this.
+
+Defects the live runs found, fixed before this record:
+
+- The sandbox could not read the git config a child was pointed at, so every
+  git command failed and the retry outside the sandbox ended the turn as a
+  denied action. The launcher now adds a read rule for that file.
+- The live driver looked for the stream's event kind under `type`; agy prints
+  it under `event`.
+
+Regression on the other hosts, same commit, candidate loaded disposably with
+`tests/eval/review-content-live.py --case implied`: Claude Code on
+`claude-sonnet-5-5` at medium and Codex on `gpt-6.2-sol` at medium each passed
+all seven checks.
+
+Not run live: a wave whose supervisor rejects, rework through `--conversation`
+on a real model, a task whose check needs the network, `gemini-4-carbon` as
+executor or supervisor, `xhigh`, a multi-task wave, ship end to end on
+Antigravity, and installation with `agy plugin install` (the manifests reach
+`main` only with the merge). No route was calibrated: these runs show that the
+integration works, not which model is best in which role.

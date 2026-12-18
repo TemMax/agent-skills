@@ -5,10 +5,9 @@ visuals 0.2.0 in Antigravity, Claude Code and Codex.
 
 ## Status
 
-Accepted. Offline checks only so far; the live check through the real `agy`
-CLI is pending and is recorded in the
-[results record](../../tests/eval/antigravity-gemini-4-results-2026-12-18.md)
-when it runs.
+Accepted. Offline checks and one live run per case through the real `agy`
+CLI are in the
+[results record](../../tests/eval/antigravity-gemini-4-results-2026-12-18.md).
 
 ## Context
 
@@ -129,9 +128,8 @@ body carries
 
 ## Validation
 
-Offline results and the pending live check are in the
+Offline results and the live runs, with what was not run live, are in the
 [results record](../../tests/eval/antigravity-gemini-4-results-2026-12-18.md).
-No live result is claimed here.
 
 ## Implementation anchors
 

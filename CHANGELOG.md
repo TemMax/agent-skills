@@ -11,7 +11,7 @@ orchestration version; a code-review or visuals bump is stated inside it.
 **multi-model**
 - Antigravity is the third host: supervised waves on Gemini 4
 - Hydrogen executes, Neon supervises, Carbon takes the hardest tasks
-- Not yet measured: Gemini routes; the agy live check is pending
+- Checked live on agy 1.5.30; Gemini routes are not calibrated
 
 **super-plan**
 - Plans for Antigravity name Gemini 4 models with explicit efforts
@@ -78,7 +78,8 @@ as on Claude Code, and the pull request carries
 **Known limits.** No Gemini route has a local calibration: supervisor
 accuracy, review recall and the right effort per role are unmeasured, and no
 report gives scores per thinking level. The live check through the real `agy`
-CLI is pending; the results record holds offline results only. Every agy child
+CLI covers one run per case; a rejecting supervisor, Carbon in a wave and
+installation are not checked live (see the results record). Every agy child
 also loads the user's globally installed agy skills and hooks. agy has no
 UserPromptSubmit, SubagentStart or per-tool hook.
 
