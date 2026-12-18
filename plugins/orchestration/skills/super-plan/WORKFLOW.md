@@ -60,6 +60,9 @@ switch models, grant hook enforcement, or change the plan/subagent ID allowlists
 | `gpt-6.2-sol` | `../multi-model/references/orchestrator-gpt-6-2-sol.md` |
 | `gpt-6.1-sol` | `../multi-model/references/orchestrator-gpt-6-1-sol.md` |
 | `gpt-6-luna` | `../multi-model/references/orchestrator-gpt-6-luna.md` |
+| `gemini-4-carbon` | `../multi-model/references/orchestrator-gemini-4-carbon.md` |
+| `gemini-4-neon` | `../multi-model/references/orchestrator-gemini-4-neon.md` |
+| `gemini-4-hydrogen` | `../multi-model/references/orchestrator-gemini-4-hydrogen.md` |
 | unknown | `../multi-model/references/orchestrator-generic.md` |
 
 The alias `gpt-5.6` selects Sol only after the runtime-context handler has
@@ -67,7 +70,10 @@ normalized it to `gpt-5.6-sol`. An exact supplied effort may be used; otherwise
 effort is unknown and receives no effort-specific claim. Always reply to the
 user in the language the user writes in.
 
-While authoring or amending a plan, the active profile chooses executor, supervisor, ladder, and effort. Never substitute unnamed host defaults. The profile also selects the plan host: each resulting wave is entirely Claude or entirely Codex across its supervisor, executors, and ladders.
+On `host=antigravity` only the `gemini-4-*` rows select a model profile; any
+other ID selects generic.
+
+While authoring or amending a plan, the active profile chooses executor, supervisor, ladder, and effort. Never substitute unnamed host defaults. The profile also selects the plan host: each resulting wave is entirely Claude or entirely Codex across its supervisor, executors, and ladders. Antigravity is the third case: such a wave is entirely Antigravity (`gemini-4-*` models) across the same roles.
 
 For Codex, load the shared [route selection](../multi-model/references/codex-routing.md)
 before choosing children. It governs routing across profiles: use available
@@ -75,6 +81,10 @@ explicit executors and the supervisor chosen at Gate 1 (premium Astra with
 `approvals.premium`, or standard `gpt-6.2-sol` for Luna and Sol waves) without a
 separate calibration gate. Historical fixture failures inform verification;
 they do not block writing a concrete plan for the one start approval.
+
+For Antigravity, load the shared
+[Antigravity routing](../multi-model/references/antigravity-routing.md) before
+choosing children.
 
 ## Process
 
@@ -129,7 +139,10 @@ they do not block writing a concrete plan for the one start approval.
    for waves whose executors and rungs are `gpt-6-luna` or `gpt-6.2-sol`; the
    same model may supervise work of its own tier from a fresh session, ADR 015.
    GPT-6.2 Sol passed the supervisor fixture 9/9 and accepted a fresh
-   executor's verified commit on 2026-11-17). A premium model (Fable 5.2 / GPT-6.3 Astra, any role) is used
+   executor's verified commit on 2026-11-17). Antigravity's standard route:
+   `gemini-4-neon` at `high` supervises every wave, and executors are
+   `gemini-4-hydrogen` at `high` by default; no Gemini model is premium, and
+   an Antigravity plan carries no `review` key. A premium model (Fable 5.2 / GPT-6.3 Astra, any role) is used
    only when the user said so in this session, or through a standing
    authorization written in the user's or the repository's instruction files
    (`AGENTS.md`, `CLAUDE.md`); record it in `approvals.premium` with the
@@ -333,7 +346,9 @@ they do not block writing a concrete plan for the one start approval.
    and that full ID named in the prompt (multi-model's alias table, probed
    2026-10-08), or as a one-agent Workflow `agent()` with that full ID and
    effort; Codex: `gpt-6.2-sol`
-   at `medium` — checks every contract against the code: each `must_run`
+   at `medium`; Antigravity: a `gemini-4-hydrogen` child at `medium` through
+   `../multi-model/references/antigravity-child.mjs` with `--role research`
+   — checks every contract against the code: each `must_run`
    command exists and runs the way CI runs it, every referenced path or API
    exists, the interfaces passed between tasks agree, and every recorded
    base expectation is plausible. If neither is available in this host or session, run the audit
@@ -547,6 +562,7 @@ One file in `docs/superpowers/plans/YYYY-MM-DD-<feature>.md`, three layers:
    |---|---|
    | Claude | `claude-haiku-5-5`, `claude-haiku-4-5-20251001`, `claude-sonnet-5-5`, `claude-sonnet-5`, `claude-opus-5-5`, `claude-opus-5`, `claude-opus-4-8`, `claude-fable-5-2`, `claude-fable-5-1` |
    | Codex | `gpt-6.2-sol`, `gpt-6.1-sol`, `gpt-6-sol`, `gpt-6-luna`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna` |
+   | Antigravity | `gemini-4-hydrogen`, `gemini-4-neon`, `gemini-4-carbon` |
 
    `claude-fable-5-2` is premium: any plan role needs the user's word,
    recorded in `approvals.premium`. `claude-fable-5-1` is deprecated (ADR 020):
@@ -563,6 +579,11 @@ One file in `docs/superpowers/plans/YYYY-MM-DD-<feature>.md`, three layers:
    plans still execute, and it stays a valid review model for approved plans; the lower-cost final-review
    option is `gpt-6.2-sol` at `high` since 2026-11-17. The GPT-5.6 IDs remain valid only so that already approved plans
    still execute.
+
+   Every Antigravity supervisor and executor names an explicit effort from
+   `low|medium|high|xhigh` (`gemini-4-carbon` has no `xhigh`), and a suffixed
+   session ID such as `gemini-4-neon-high` is never a plan ID: write the base
+   ID and the effort as separate fields.
 
    Aliases (`haiku`, `sonnet`, `opus`, `fable`) are rejected by the linter
    and the runner because they re-point silently when a model ships; the
