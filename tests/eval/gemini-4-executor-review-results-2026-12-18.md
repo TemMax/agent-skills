@@ -137,10 +137,13 @@ one. A review session on Neon costs about twice one on Hydrogen.
 - One effort per role. No other effort was compared, so `high` is shown to
   pass, not to be the best choice.
 - The fixtures were written by the same authors as the prompts.
-- Open: agy's envelope reports `total_tokens` equal to input plus output, with
-  thinking tokens beside them. Whether thinking is inside output is not
-  settled here. The wave runner adds the two, so its `usage.output` may count
-  thinking twice. The tables above give both numbers apart.
+- A finding, not fixed here: agy's output tokens already contain the thinking
+  tokens. The `identity` run's answer is 196 bytes, and agy reported 189
+  output tokens, 132 of them thinking; `total_tokens` is input plus output.
+  The wave runner adds thinking to output, so `usage.output` in its
+  `summary.json` counts thinking twice (56,737 for wave 1, where the envelopes
+  sum to 34,255). In the tables above the output column is agy's own number,
+  thinking included. The fix is a plugin change with its own release.
 - `antigravity-routing.md` still says that no Gemini route has a local
   calibration and that no review gate has been measured. It was not changed
   here: that is a plugin text change with its own release and live check.
