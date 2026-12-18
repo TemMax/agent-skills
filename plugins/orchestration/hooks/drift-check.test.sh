@@ -650,6 +650,14 @@ git -C "$WORK/repo" branch wave/alpha
 expect "Antigravity dry run names its judge and effort" \
   "would-call: host=antigravity judge=gemini-4-hydrogen effort=low" \
   "$( cd "$WORK/repo" && agy_payload agy-dryrun false | env -u CLAUDE_PLUGIN_ROOT DRIFT_CHECK_DRYRUN=1 "$HOOK" )"
+# An installed plugin's hook starts in the plugin folder, outside the
+# repository: the plan is found through the payload's cwd.
+mkdir -p "$WORK/elsewhere"
+expect "Antigravity finds the plan through the payload's cwd from another directory" \
+  "would-call: host=antigravity judge=gemini-4-hydrogen effort=low" \
+  "$( cd "$WORK/elsewhere" && printf '{"hookEventName":"Stop","modelName":"gemini-4-neon-high","conversationId":"agy-cwd","transcriptPath":"%s","continuationActive":false,"cwd":"%s"}' "$AGY_TRANSCRIPT" "$WORK/repo" | env -u CLAUDE_PLUGIN_ROOT DRIFT_CHECK_DRYRUN=1 "$HOOK" )"
+expect "Antigravity without a payload cwd stays in the hook's directory" "silent: no-active-plan" \
+  "$( cd "$WORK/elsewhere" && agy_payload agy-nocwd false | env -u CLAUDE_PLUGIN_ROOT DRIFT_CHECK_DRYRUN=1 "$HOOK" )"
 AGY_OLD_TURN="$WORK/agy-old-turn.jsonl"
 cat > "$AGY_OLD_TURN" <<'EOF'
 {"type":"USER_INPUT","content":"Run the wave."}

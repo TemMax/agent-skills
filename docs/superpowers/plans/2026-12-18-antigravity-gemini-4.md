@@ -56,6 +56,15 @@ pointers.
    showed only one of them; hook names now carry the plugin
    (`orchestration-runtime-context`, `code-review-runtime-context`,
    `orchestration-drift-check`).
+3. 2026-12-18, head `47c98f6`, independent check of the direct fixes by a
+   fresh reviewer. One Important finding, fixed in the next commit: agy runs a
+   hook in the plugin's folder, so for an installed plugin the drift hook
+   looked for the plan outside the user's repository and stayed silent; it now
+   moves to the payload's `cwd`. Also fixed: the Antigravity executor prompt no
+   longer asks for links the runner already made. Set aside: a repository path
+   containing `)` in a sandbox read rule; no signal handler that stops child
+   process groups when a runner is killed (the same in all three runners).
+   This was the last allowed cycle.
 
 ## Review Focus
 

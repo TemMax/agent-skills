@@ -96,6 +96,20 @@ except Exception:
 ' 2>/dev/null; then
     silent "already-advised-this-chain"
   fi
+  # agy runs a hook command in the plugin's own folder, which for an installed
+  # plugin is outside the user's repository. The workspace is the payload's
+  # cwd: look for the plan there.
+  agy_cwd="$(printf '%s' "$payload" | python3 -c '
+import json, sys
+try:
+    value = json.load(sys.stdin).get("cwd", "")
+    print(value if isinstance(value, str) else "")
+except Exception:
+    print("")
+' 2>/dev/null || true)"
+  if [ -n "$agy_cwd" ] && [ -d "$agy_cwd" ]; then
+    cd "$agy_cwd" || true
+  fi
 fi
 
 repo_root="$(git rev-parse --show-toplevel 2>/dev/null)"

@@ -327,8 +327,10 @@ function executorPrompt(t) {
       '- cd ' + wave.repoPath,
       '- git worktree add ' + worktree + ' -b wave/' + t.id + ' ' + wave.base,
     ]),
-    ...worktreeLinks.map((l) => '- ln -s ' + wave.repoPath + '/' + l + ' ' + worktree + '/' + l
-      + '   (untracked build config — skip if it exists; never open, print or copy it)'),
+    ...(runnerCommits ? worktreeLinks.map((l) => worktree + '/' + l
+      + ' is a link to untracked build config the runner made — never open, print or copy it.')
+      : worktreeLinks.map((l) => '- ln -s ' + wave.repoPath + '/' + l + ' ' + worktree + '/' + l
+        + '   (untracked build config — skip if it exists; never open, print or copy it)')),
     ...(runnerCommits ? [] : ['  (if the worktree and branch already exist from a prior attempt, reuse them as they are)']),
     '- git -C ' + worktree + ' merge-base --is-ancestor ' + wave.base + ' origin/' + wave.defaultBranch,
     '  (must exit 0; if it does not, STOP and report — do not pick another base)',
