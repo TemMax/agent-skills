@@ -30,8 +30,8 @@ for s in skills/multi-model skills-codex/multi-model; do
 done
 check "claude-wave-adapter says the hint is printed when a task ended ok" \
   "one_line $P/skills/multi-model/references/claude-wave-adapter.md | grep -qF 'whenever at least one task ended'"
-check "README names Left behind:" "grep -qF 'Left behind:' README.md"
-check "README names wave-cleanup.mjs" "grep -qF wave-cleanup.mjs README.md"
+check "the usage doc names Left behind:" "grep -qF 'Left behind:' docs/usage.md"
+check "the layout names wave-cleanup.mjs" "grep -qF wave-cleanup.mjs docs/development.md"
 
 for r in claude-wave-adapter codex-wave-protocol; do
   F=$P/skills/multi-model/references/$r.md
@@ -102,8 +102,8 @@ check "the cleanup script still needs --plan or --branch" \
   "grep -qF 'one of --plan and --branch is required' $P/skills/multi-model/references/wave-cleanup.mjs"
 check "the cleanup script rejects a plan with no task" \
   "grep -qF \"bad('no task in any wave')\" $P/skills/multi-model/references/wave-cleanup.mjs"
-check "README says the cleanup command is written out ready to run" \
-  "one_line README.md | grep -qF 'written out in the report as the cleanup script printed it, ready to run'"
+check "the usage doc says the cleanup command is written out ready to run" \
+  "one_line docs/usage.md | grep -qF 'written out in the report as the cleanup script printed it, ready to run'"
 check "the cleanup script prints the ready command in a dry run" \
   "grep -qF 'command: these options without --dry-run' $P/skills/multi-model/references/wave-cleanup.mjs"
 check "codex-wave-runner prints afterIntegration" "grep -qF afterIntegration $P/skills/multi-model/references/codex-wave-runner.mjs"

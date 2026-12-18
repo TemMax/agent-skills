@@ -139,9 +139,17 @@ for p in orchestration code-review visuals; do
   check "Codex marketplace lists $p" "python3 -c 'import json,sys;sys.exit(0 if \"$p\" in [x[\"name\"] for x in json.load(open(\".agents/plugins/marketplace.json\"))[\"plugins\"]] else 1)'"
 done
 for marker in \
-  "Claude Code installation" \
-  "Codex installation" \
-  "Antigravity installation" \
+  "### Claude Code" \
+  "### Codex" \
+  "### Antigravity" \
+  "merge stays with the user"; do
+  check "README release marker: $marker" "grep -Fq '$marker' README.md"
+done
+for doc in usage model-routing hosts migration development releasing; do
+  check "README links docs/$doc.md" "grep -Fq '(docs/$doc.md)' README.md"
+  check "docs/$doc.md exists" "[ -f 'docs/$doc.md' ]"
+done
+for marker in \
   "gemini-4-carbon" \
   "gemini-4-neon" \
   "gemini-4-hydrogen" \
@@ -151,9 +159,8 @@ for marker in \
   "gpt-6.3-astra" \
   "gpt-6-sol" \
   "gpt-6-luna" \
-  "ChatGPT surfaces do not run Codex lifecycle hooks" \
-  "merge stays with the user"; do
-  check "README release marker: $marker" "grep -Fq '$marker' README.md"
+  "ChatGPT surfaces do not run Codex lifecycle hooks"; do
+  check "docs/hosts.md release marker: $marker" "grep -Fq '$marker' docs/hosts.md"
 done
 check "CHANGELOG.md exists" "[ -f 'CHANGELOG.md' ]"
 orch_v="$(python3 -c "import json;print(json.load(open('plugins/orchestration/.claude-plugin/plugin.json'))['version'])" 2>/dev/null)"
@@ -200,7 +207,7 @@ for marker in \
   "model-cli.sh" \
   "CHANGELOG.md" \
   "announce.yml"; do
-  check "README source/layout inventory: $marker" "grep -Fq '$marker' README.md"
+  check "docs/development.md source/layout inventory: $marker" "grep -Fq '$marker' docs/development.md"
 done
 
 section "CHANGELOG.md Highlights block"

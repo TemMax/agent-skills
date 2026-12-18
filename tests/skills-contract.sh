@@ -393,7 +393,7 @@ check "the multi-model dossier has a Fable 5.1 section" \
 check "the reviewer dossier has a Fable 5.1 section" \
   "grep -q '^## Fable 5.1 as a reviewer of its own code' plugins/code-review/skills/critical-review/references/reviewer-dossier.md"
 
-check "README carries the fable-5.1 row"            "grep -qF '| \`claude-fable-5-1\` |' README.md"
+check "model routing doc carries the fable-5.1 row" "grep -qF '| \`claude-fable-5-1\` |' docs/model-routing.md"
 check "multi-model still routes Fable 5.1"         "grep -qF '| \`claude-fable-5-1\` | \`references/orchestrator-fable-5-1.md\` |' $MM"
 
 section "Opus 5.5 is supported"

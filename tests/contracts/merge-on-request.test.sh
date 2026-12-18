@@ -62,8 +62,8 @@ check "no profile or skill keeps the never-merge rule" "! grep -rqiF 'never-merg
 
 check "codex-routing: ship merges only when the user asks" \
   "one_line $P/skills/multi-model/references/codex-routing.md | grep -qF 'Ship merges the PR only when the user asks and never deploys.'"
-check "README: the agent merges only when asked" "one_line README.md | grep -qF 'the agent merges only when you ask, then cleans up'"
-check "README: the cleanup asks nothing" "one_line README.md | grep -qF 'and asks nothing; whatever stays is listed with the reason'"
+check "usage doc: the agent merges only when asked" "one_line docs/usage.md | grep -qF 'the agent merges only when you ask, then cleans up'"
+check "usage doc: the cleanup asks nothing" "one_line docs/usage.md | grep -qF 'and asks nothing; whatever stays is listed with the reason'"
 
 for s in skills/ship skills-codex/ship; do
   check "$s ends the handoff with the merge question, nothing after it" "one_line $P/$s/WORKFLOW.md | grep -qF 'Ask the merge question last, such as \"Merge pull request #<n> into \`<default branch>\` and clean up?\", and write nothing after it: no reason, no rule and no reference to these instructions.'"
