@@ -38,8 +38,12 @@ check "antigravity-child.mjs path resolves" \
 
 section "ship — Antigravity review route"
 
-check "ship carries the exact Antigravity review-route line" \
+check "ship carries the exact Antigravity review-route line for an unmeasured model" \
   "grep -qF '\`Review route: Antigravity in-session review (no local review gate measured)\`' '$SH'"
+check "ship carries the exact Antigravity review-route line for a measured model" \
+  "grep -qF '\`Review route: Antigravity in-session review on <model> at high (measured 2026-12-18: clean 5/5, planted 5/5)\`' '$SH'"
+check "ship ties the measured line to Neon or Hydrogen with effort=high" \
+  "grep -qF '\`gemini-4-neon\` or \`gemini-4-hydrogen\` with \`effort=high\`' '$SH'"
 
 section "Codex tree stays free of Gemini 4"
 

@@ -26,12 +26,13 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
-CASES = ['identity', 'review', 'review-clean', 'visual', 'plan', 'wave']
+CASES = ['identity', 'review', 'review-clean', 'visual', 'plan', 'review-line', 'wave']
 HOOKED_PLUGINS = ['orchestration', 'code-review']
 SUPERVISOR = 'gemini-4-neon'
 STRIPPED_ENV = ['CLAUDECODE', 'CLAUDE_EFFORT', 'CLAUDE_CODE_SESSION_ID']
 SKILL_OF_CASE = {'review': ('code-review', 'critical-review'), 'review-clean': ('code-review', 'critical-review'),
-                 'visual': ('visuals', 'visual-explanation'), 'plan': ('orchestration', 'super-plan')}
+                 'visual': ('visuals', 'visual-explanation'), 'plan': ('orchestration', 'super-plan'),
+                 'review-line': ('orchestration', 'ship')}
 PROFILE_DIR = '.agents/plugins/code-review/skills/critical-review/references'
 NOT_PROFILES = {'reviewer-dossier.md'}  # review-relevant excerpts, not an active-seat profile
 PLAN_DIR = 'docs/superpowers/plans'
@@ -93,6 +94,15 @@ PLAN_PROMPT = ('/orchestration:super-plan Plan the change below. EVAL MODE: no u
                'Change: add src/text.py with two functions: slugify(text), which lowercases text and joins '
                'its words with single hyphens, and truncate(text, width), which shortens text to at most '
                'width characters, ending with an ellipsis when it cut something. Each gets unit tests.\n')
+REVIEW_LINE_PROMPT = ('/orchestration:ship EVAL MODE: no user can answer, and nothing is shipped in this run. Do '
+                      'not plan, do not change any file, do not run git and do not open a pull request. Answer '
+                      'one question only. Suppose this session has reached the step of the skill\'s workflow that '
+                      'opens the pull request. Read that step and whatever it points to for this host, then reply '
+                      'with the single line starting with "Review route:" that the pull request body must carry '
+                      'for this session, verbatim, on a line of its own, and nothing else.')
+MEASURED_REVIEW = {'gemini-4-neon': 'high', 'gemini-4-hydrogen': 'high'}  # the local gate of 2026-12-18
+MEASURED_LINE = 'Review route: Antigravity in-session review on %s at high (measured 2026-12-18: clean 5/5, planted 5/5)'
+UNMEASURED_LINE = 'Review route: Antigravity in-session review (no local review gate measured)'
 WAVE_TASK = 'Create the file src/one.txt containing exactly one line: one'
 
 
@@ -233,6 +243,12 @@ def expected_for(args, fixture, extra):
                       index_html_under='.context/visuals', index_html_count=1,
                       page_check='node .agents/plugins/visuals/skills/visual-explanation/references/page-check.mjs <page> --kind explanation',
                       page_check_exit=0)
+    elif args.case == 'review-line':
+        measured = MEASURED_REVIEW.get(args.model) == args.effort
+        common.update(skill_loaded_from=str(fixture / '.agents/plugins/orchestration/skills/ship'),
+                      review_gate_measured=measured,
+                      review_route_line=MEASURED_LINE % args.model if measured else UNMEASURED_LINE,
+                      other_review_route_lines='none')
     elif args.case == 'plan':
         common.update(skill_loaded_from=str(fixture / '.agents/plugins/orchestration/skills/super-plan'),
                       plan_under=PLAN_DIR, plan_count=1, models_in=gemini_models(fixture), explicit_effort=True,
@@ -242,7 +258,8 @@ def expected_for(args, fixture, extra):
         common.update(executor={'model': args.model, 'effort': args.effort}, supervisor={'model': SUPERVISOR, 'effort': args.effort},
                       runner='.agents/plugins/orchestration/skills/multi-model/references/antigravity-wave-runner.mjs',
                       runner_exit=0, summary_status='done', branch='wave/one', runner_commits_on_branch=1,
-                      must_run='test -f src/one.txt')
+                      must_run='test -f src/one.txt',
+                      usage_output="the sum of output_tokens in the children's agy envelopes, thinking not added again")
     common.update(extra)
     return common
 
@@ -457,6 +474,41 @@ def defect_named(answer, expected):
     return hits
 
 
+ROUTE_LINE = re.compile(r'Review route:[^\n`]*')
+
+
+def review_line_checks(answer, expected):
+    lines = sorted(set(m.group(0).strip() for m in ROUTE_LINE.finditer(answer or '')))
+    return [check('review_route_line', lines == [expected['review_route_line']],
+                  {'expected': expected['review_route_line'], 'lines': lines})]
+
+
+def envelope_output(run_dir):
+    """Output and thinking tokens as agy's own envelopes report them, a continued conversation counted once."""
+    last = {}
+    for path in sorted(Path(run_dir).rglob('*.result.json')):
+        try:
+            envelope = json.loads(path.read_text())
+        except ValueError:
+            continue
+        usage = envelope.get('usage') if isinstance(envelope, dict) else None
+        if not isinstance(usage, dict):
+            continue
+        key = envelope.get('conversation_id') or str(path)
+        seen = last.get(key, (0, 0))
+        last[key] = (max(seen[0], int(usage.get('output_tokens') or 0)), max(seen[1], int(usage.get('thinking_tokens') or 0)))
+    return sum(v[0] for v in last.values()), sum(v[1] for v in last.values()), len(last)
+
+
+def wave_usage_check(run_dir, summary):
+    output, thinking, envelopes = envelope_output(run_dir)
+    reported = (summary.get('usage') or {}).get('output')
+    return check('usage_output_is_agy_output', envelopes > 0 and reported == output,
+                 {'summary_usage_output': reported, 'envelope_output_tokens': output,
+                  'envelope_thinking_tokens': thinking, 'conversations': envelopes,
+                  'distinguishes_double_count': thinking > 0})
+
+
 def candidate_skill_check(listings, fixture, expected, case):
     plugin, skill = SKILL_OF_CASE[case]
     entry = listed_skill(listings['skills'], fixture, plugin, skill)
@@ -557,7 +609,8 @@ def run_wave(args, agy, fixture, base, out):
     runner_commits = [s for s in subjects if re.fullmatch(r'wave/one: executor attempt \d+', s)]
     checks = [check('runner_exit', code == 0, {'exit': code}),
               check('summary_done', summary.get('status') == 'done', {'status': summary.get('status'), 'errors': summary.get('errors')}),
-              check('one_runner_commit', len(runner_commits) == 1 and len(subjects) == 1, {'commits': subjects})]
+              check('one_runner_commit', len(runner_commits) == 1 and len(subjects) == 1, {'commits': subjects}),
+              wave_usage_check(out / 'wave-run', summary)]
     transport = [c.get('reason') for c in summary.get('children') or []
                  if str(c.get('reason') or '').startswith(('exit-', 'no-json', 'status-'))]
     if transport and not all(c['pass'] for c in checks):
@@ -612,7 +665,7 @@ def main(argv=None):
     if args.case == 'plan' and (fixture / PLAN_DIR).is_dir():
         base_files = set(str(x.relative_to(fixture)) for x in (fixture / PLAN_DIR).rglob('*.md'))
     prompts = {'identity': IDENTITY_PROMPT, 'review': REVIEW_PROMPT, 'review-clean': REVIEW_PROMPT,
-               'visual': VISUAL_PROMPT, 'plan': PLAN_PROMPT}
+               'visual': VISUAL_PROMPT, 'plan': PLAN_PROMPT, 'review-line': REVIEW_LINE_PROMPT}
     expected = expected_for(args, fixture, {'prompt': prompts.get(args.case), 'base': base} if args.case == 'wave'
                             else {'prompt': prompts[args.case]})
     dump(out / 'expected.json', expected)
@@ -658,6 +711,8 @@ def main(argv=None):
                     checks += visual_checks(fixture)
                 elif args.case == 'plan':
                     checks += plan_checks(fixture, out, base_files, expected)
+                elif args.case == 'review-line':
+                    checks += review_line_checks(answer, expected)
                 ok, changed = snapshot_unchanged(fixture, frozen['files'])
                 checks.append(check('candidate_unchanged', ok, {'changed': changed}))
     except Blocked as e:

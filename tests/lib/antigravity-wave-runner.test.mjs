@@ -34,7 +34,8 @@ function fixture(t, roles = AGY) {
     + '\n```\n\n## Task one\n\nCreate src/one.txt.\n')
   // A stub agy: the prompt follows -p; it records argv and cwd, and an executor
   // writes src/one.txt in its cwd without committing. A call with
-  // --conversation reports the conversation's running usage total.
+  // --conversation reports the conversation's running usage total. As on the
+  // real agy, output_tokens already contains thinking_tokens.
   const cli = join(root, 'agy-stub')
   writeFileSync(cli, `#!/usr/bin/env node
 import { readFileSync, writeFileSync, mkdirSync, appendFileSync, existsSync } from 'node:fs';
@@ -44,7 +45,7 @@ const seen=existsSync(process.env.AGY_TEST_CALLS)?readFileSync(process.env.AGY_T
 appendFileSync(process.env.AGY_TEST_CALLS,JSON.stringify({argv,prompt,cwd:process.cwd()})+'\\n');
 const judge=argv.includes('--json-schema'), conversation=at('--conversation')||'conv-'+(seen.length+1);
 const turns=1+seen.filter(c=>c.argv.includes('--conversation')?c.argv[c.argv.indexOf('--conversation')+1]===conversation:false).length+(at('--conversation')?1:0);
-const u=judge?{input_tokens:1,cache_read_tokens:10,output_tokens:5,thinking_tokens:1}:{input_tokens:2,cache_read_tokens:50,output_tokens:3,thinking_tokens:4};
+const u=judge?{input_tokens:1,cache_read_tokens:10,output_tokens:6,thinking_tokens:1}:{input_tokens:2,cache_read_tokens:50,output_tokens:7,thinking_tokens:4};
 const usage=Object.fromEntries(Object.entries(u).map(([k,v])=>[k,v*(judge?1:turns)]));
 if(mode==='hang'){writeFileSync(process.env.AGY_TEST_CALLS+'.pid',String(process.pid));await new Promise(()=>setInterval(()=>{},1000))}
 if(mode==='timeout'){console.log(JSON.stringify({status:'SUCCESS',finished_reason:'print_timeout',conversation_id:conversation,usage}));process.exit(3)}
@@ -200,9 +201,11 @@ test('child records use exec/judge roles and usage totals count a resumed call a
     for (const key of ['task', 'role', 'model', 'effort', 'ok', 'seconds', 'usage']) assert.ok(key in c, key)
   }
   assert.deepEqual(r.summary.children.map(c => c.model), ['gemini-4-hydrogen', 'gemini-4-neon', 'gemini-4-hydrogen', 'gemini-4-neon'])
-  // Each executor turn spends 2/50/3+4 and each review 1/10/5+1; the resumed
-  // call reports the conversation total (twice the first) and counts once.
-  assert.deepEqual(r.summary.children[2].usage, { input: 2, cacheRead: 50, output: 3, thinking: 4 })
+  // Each executor turn spends 2/50/7 (4 of the 7 thinking) and each review
+  // 1/10/6 (1 thinking); the resumed call reports the conversation total
+  // (twice the first) and counts once. Thinking is part of output and is not
+  // added to it again: 7 + 6 + 7 + 6.
+  assert.deepEqual(r.summary.children[2].usage, { input: 2, cacheRead: 50, output: 7, thinking: 4 })
   assert.deepEqual(r.summary.usage, { input: 6, cacheCreation: 0, cacheRead: 120, output: 26 })
 })
 

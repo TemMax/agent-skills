@@ -166,3 +166,22 @@ Offline results and the live runs, with what was not run live, are in the
   [`antigravity-live.py`](../../tests/eval/antigravity-live.py) and the eval
   adapter [`model-cli.sh`](../../tests/eval/model-cli.sh).
 - The plan: [2026-12-18 Antigravity and Gemini 4](../superpowers/plans/2026-12-18-antigravity-gemini-4.md).
+
+## Update 2026-12-18
+
+Four roles now have a local run, which supersedes "No review gate has been
+measured for a Gemini model" above and the first consequence line about
+calibration. `gemini-4-hydrogen` at `high` as executor, `gemini-4-neon` at
+`high` as supervisor and `gemini-4-hydrogen` at `low` as the drift judge
+passed on small fixtures, and the in-session review on `gemini-4-neon` and
+`gemini-4-hydrogen` at `high` passed the gate on one fixture: clean 5/5,
+planted 5/5. The records are
+[supervisor and drift judge](../../tests/eval/gemini-4-calibration-results-2026-12-18.md)
+and
+[executor and review](../../tests/eval/gemini-4-executor-review-results-2026-12-18.md).
+
+No route changed. Since orchestration 4.28.2 the pull request line for a
+session on one of those two models at `high` is
+`Review route: Antigravity in-session review on <model> at high (measured 2026-12-18: clean 5/5, planted 5/5)`;
+any other model or effort keeps the line above. Carbon, Neon as executor, the
+research routes and any other effort stay unmeasured.

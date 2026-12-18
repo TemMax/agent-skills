@@ -350,7 +350,7 @@ before it did, two of the first run's "misses" were reads it failed to see.
 ## Antigravity live checks
 
 `tests/eval/antigravity-live.py` checks the candidate plugins on Antigravity
-through the real `agy` CLI (verified on 1.5.30). It installs nothing: it
+through the real `agy` CLI (verified on 1.5.30 and 1.6.0). It installs nothing: it
 copies this checkout's `plugins/` into `<fixture>/.agents/plugins/` of a fresh
 disposable git repository, where agy loads them for sessions started in the
 fixture while `agy plugin list` does not show them, so the installed plugins
@@ -375,7 +375,8 @@ python3 tests/eval/antigravity-live.py --case <case> --out /absolute/new/dir \
 | `review-clean` | A correct change: the same single profile read and no Blocker or Important finding |
 | `visual` | `/visuals:visual-explanation`: one `index.html` under `.context/visuals/` that `page-check.mjs` passes |
 | `plan` | `/orchestration:super-plan`: one plan under `docs/superpowers/plans/` naming only Gemini IDs with explicit efforts, lint-clean, with an `Assumptions (would ask)` section |
-| `wave` | No session: `antigravity-wave-runner.mjs` on a one-task plan, the given model executing and `gemini-4-neon` supervising; exit 0, `done`, one runner commit on `wave/one` |
+| `review-line` | `/orchestration:ship`, asked only for the pull request's `Review route:` line: the measured line naming the model for `gemini-4-neon` or `gemini-4-hydrogen` at `high`, the unmeasured line for any other model or effort, and no other such line |
+| `wave` | No session: `antigravity-wave-runner.mjs` on a one-task plan, the given model executing and `gemini-4-neon` supervising; exit 0, `done`, one runner commit on `wave/one`, and `usage.output` of `summary.json` equal to the sum of `output_tokens` in the children's agy envelopes |
 
 `--prepare-only` builds the fixture and `expected.json` and stops before any
 model call. Exit 0 is a pass, 1 a fail and 2 `blocked`: an agy call that cannot

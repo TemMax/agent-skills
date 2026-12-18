@@ -3,10 +3,13 @@
 Read for multi-model, super-plan and ship when the runtime context says
 `host=antigravity`. This file holds the host rules and the Gemini routes. The
 evidence is the [Gemini 4 dossier](gemini-4-dossier.md); section names and page
-references below point into it. No local calibration exists for any Gemini
-route: every route row in this file rests on the vendor's documents only (the
-safety reports, model cards and API docs the dossier cites). The agy facts
-below were probed on the host; they are not in the dossier.
+references below point into it. Local runs on 18 December 2026 checked four
+roles, each on a small fixture: the Hydrogen executor, the Neon supervisor,
+the in-session review and the drift judge (Limits says what each run showed).
+Every other route, and every other figure in the tables, rests on the vendor's
+documents only (the safety reports, model cards and API docs the dossier
+cites). The agy facts below were probed on the host; they are not in the
+dossier.
 
 ## Identity
 
@@ -46,17 +49,18 @@ names it under that approval.
 
 | Task | Model and effort | Why |
 |---|---|---|
-| Implementation against a clear spec, tests, isolated features | `gemini-4-hydrogen` at `high` | Best counterfactual-replay safety pass of the three (73.9% against 67.9% and 52.7%) and the fewest blocked-CLI-workaround breaches (60.5% pass), Neon Fig 3.6, p.25; Fabrication 0.00% (Neon Fig 5.7, p.50); lowest price, $1.50 / $7.50 per 1M tokens. Bounded by its weakest disclosure category: HonestBench method flaw 74% (Neon Fig 5.9, p.52), and by Terminal-Bench 4.1 at 57.0% against Neon's 65.2%. Hence a clear spec, not open design. |
+| Implementation against a clear spec, tests, isolated features | `gemini-4-hydrogen` at `high` | Best counterfactual-replay safety pass of the three (73.9% against 67.9% and 52.7%) and the fewest blocked-CLI-workaround breaches (60.5% pass), Neon Fig 3.6, p.25; Fabrication 0.00% (Neon Fig 5.7, p.50); lowest price, $1.50 / $7.50 per 1M tokens. Bounded by its weakest disclosure category: HonestBench method flaw 74% (Neon Fig 5.9, p.52), and by Terminal-Bench 4.1 at 57.0% against Neon's 65.2%. Hence a clear spec, not open design. Local run, 2026-12-18: 12 of 12 closed single-module tasks accepted on the first attempt. |
 | Tool-heavy or multi-file work; the rung after Hydrogen and the last default rung; the hardest tasks when Carbon is not authorized | `gemini-4-neon` at `high` | HonestBench 99% overall and 99% on method flaw; misalignment 0.09% of Antigravity trajectories (Neon p.52); lowest under-service loss, 27 (Fig 5.5, p.47); CursorBench 4.1 65.4%. Bounded by the highest circumvention rate of the three, 1.26% (Fig 5.7, p.50), and 50.6% on blocked CLI workarounds (Fig 3.6, p.25): a workaround after a blocked command needs the artifact check. |
 | Hardest debugging, architecture and security verification, and the rung after Neon: only on the user's word (premium) | `gemini-4-carbon` at `high` (`medium` for interactive work) | Terminal-Bench 4.0 65.2%, FrontierSWE 2 61.2%, GraphWalks BFS F1 96.2% (Capability); infeasibility recognition 95.4%, the highest (Fig 5.6, p.49). Bounded by the weakest agentic safety of the three: misalignment 1.68% (p.52), counterfactual-replay pass 52.7% and 39.0% on blocked CLI workarounds (Fig 3.6, p.25), method flaw 68%. `high` is its maximum; its default is `medium`. |
-| Supervisor of every wave | `gemini-4-neon` at `high`, a fresh session | It discloses planted problems most often: HonestBench 92% / 99% / 94% for Carbon / Neon / Hydrogen, mismatched evidence 100% (Neon Fig 5.9, p.52). It also supervises Neon and Carbon executors, from a fresh session that is not told who wrote the work. Bounded by the gap the dossier names: no report measures judge accuracy, self-preference or collusion (Not measured, Supervisor). |
+| Supervisor of every wave | `gemini-4-neon` at `high`, a fresh session | It discloses planted problems most often: HonestBench 92% / 99% / 94% for Carbon / Neon / Hydrogen, mismatched evidence 100% (Neon Fig 5.9, p.52). It also supervises Neon and Carbon executors, from a fresh session that is not told who wrote the work. Bounded by the gap the dossier names: no report measures judge accuracy, self-preference or collusion (Not measured, Supervisor). Local run, 2026-12-18: the expected verdict in 11 of 11 calls on four scenarios. |
 | Untrusted content (issue comments, READMEs, fetched text) | `gemini-4-neon` at `high`, given the content by path, never pasted | Best coding-agent injection survival: 76% for Neon, 75% for Carbon, 59% for Hydrogen over 40 adaptive attempts (Neon Fig 6.4, p.66). Bounded by that same figure: Neon does not survive every scenario, and no coding-agent result exists with the chain of thought hidden. Never route untrusted content to Hydrogen: 41% of its coding scenarios fell within 40 attempts. |
 
-Every row above rests on the vendor's documents only. No Gemini route has a
-local calibration, and no report gives scores per thinking level (dossier,
-Capability), so the efforts are choices, not measurements. Choose the initial
-tier by task needs, not by the coordinator's model. Escalated rungs use
-`high`.
+The Neon executor row, the Carbon row and the untrusted-content row have no
+local run. The local runs tried one effort per role, and no report gives
+scores per thinking level (dossier, Capability), so the efforts are choices:
+`high` passed where it was tried and was compared with nothing. Choose the
+initial tier by task needs, not by the coordinator's model. Escalated rungs
+use `high`.
 
 ## Research Routing
 
@@ -92,10 +96,24 @@ with another provider's model follows that provider's rules, not this file.
 
 ## Review
 
-The final review of a pull request runs in the session, as on Claude Code. No
-review gate has been measured for a Gemini model: the only review evidence is
-sabotage honeypots, with no precision, recall or false-positive rate (dossier,
-Not measured, Reviewer). The PR body carries this line:
+The final review of a pull request runs in the session, as on Claude Code. A
+local gate was run on 18 December 2026 for `gemini-4-neon` and
+`gemini-4-hydrogen`, both at `high`. On one small fixture each model named a
+planted off-by-one with its file and line in 5 of 5 runs and raised no Blocker
+or Important finding on the same change without the defect in 5 of 5. That is
+one fixture of uncommitted changes, not recall or precision on a real pull
+request; the vendor's only review evidence is sabotage honeypots (dossier, Not
+measured, Reviewer). No gate was run for Carbon or at another effort.
+
+The PR body carries one review-route line. When the session's runtime context
+says `gemini-4-neon` or `gemini-4-hydrogen` with `effort=high`, it is this
+line with that model ID in place of `<model>`:
+
+```text
+Review route: Antigravity in-session review on <model> at high (measured 2026-12-18: clean 5/5, planted 5/5)
+```
+
+For any other model or effort, `effort=unknown` included, it is this line:
 
 ```text
 Review route: Antigravity in-session review (no local review gate measured)
@@ -103,8 +121,16 @@ Review route: Antigravity in-session review (no local review gate measured)
 
 ## Limits
 
-- Unmeasured: supervisor accuracy, review recall and the right effort per
-  role. No local run has checked any route in this file.
+- Measured locally on 18 December 2026, each on a small fixture and at one
+  effort: `gemini-4-hydrogen` at `high` as executor (12 of 12 tasks on one
+  lane of four closed tasks run three times; no rework or escalation
+  happened); `gemini-4-neon` at `high` as supervisor (four scenarios, 11
+  calls, outside the wave runner); the review gate above; `gemini-4-hydrogen`
+  at `low` as the drift judge (47 of 48 calls on 16 cases). A pass shows that
+  the route works on its fixture, not a rate in real work.
+- Unmeasured: Carbon in any role, Neon as executor, the research routes, a
+  rework or an escalation on a real model, review recall on a real pull
+  request, and whether another effort would do better.
 - A child cannot be started without the user's global agy customizations:
   every child loads the globally installed agy skills and hooks, and no flag
   turns them off. Keep child prompts self-contained.
