@@ -329,17 +329,19 @@ def parse_stream(text):
             continue
         if isinstance(row, dict):
             events.append(row)
-    init = next((e for e in events if e.get('type') == 'init'), None)
+    # agy 1.5.30 names the event kind in the key `event` (seen live); `type` is kept as a fallback.
+    kind = lambda e: e.get('event') or e.get('type')
+    init = next((e for e in events if kind(e) == 'init'), None)
     model = None
     if init is not None:
         model = (init.get('init') or {}).get('model') if isinstance(init.get('init'), dict) else init.get('model')
     result = None
     for e in events:
-        if e.get('type') == 'result':
+        if kind(e) == 'result':
             result = e['result'] if isinstance(e.get('result'), dict) else e
     steps = []
     for e in events:
-        if e.get('type') == 'step_update':
+        if kind(e) == 'step_update':
             for d in nested_dicts(e):
                 if 'tool_name' in d:
                     info = d.get('tool_info')

@@ -47,10 +47,11 @@ PROFILES = '{CWD}/.agents/plugins/code-review/skills/critical-review/references/
 
 
 def stream(response, steps=()):
-    rows = [{'type': 'init', 'init': {'model': MODEL + '-' + EFFORT}}]
-    rows += [{'type': 'step_update', 'step': {'tool_name': name, 'tool_info': info}} for name, info in steps]
-    rows.append({'type': 'result', 'status': 'SUCCESS', 'response': response, 'conversation_id': 'conv-1',
-                 'usage': {'input_tokens': 10, 'output_tokens': 5}, 'denied_actions': []})
+    # The shape agy 1.5.30 prints: the kind in `event`, the payload under a key of the same name.
+    rows = [{'event': 'init', 'conversation_id': 'conv-1', 'init': {'model': MODEL}}]
+    rows += [{'event': 'step_update', 'step_update': {'tool_name': name, 'tool_info': info}} for name, info in steps]
+    rows.append({'event': 'result', 'result': {'status': 'SUCCESS', 'response': response, 'conversation_id': 'conv-1',
+                 'usage': {'input_tokens': 10, 'output_tokens': 5}, 'denied_actions': []}})
     return ''.join(json.dumps(r) + '\n' for r in rows)
 
 
