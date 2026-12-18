@@ -55,8 +55,12 @@ check "routing no longer says that no route has a local run" \
   "! grep -qiE 'No local calibration exists|No Gemini route has a|No local run has checked' '$ROUTING'"
 check "routing names the local executor and supervisor results" \
   "grep -qF '12 of 12 closed single-module tasks' '$ROUTING' && grep -qF '11 of 11 calls on four scenarios' '$ROUTING'"
-check "routing keeps Carbon and the Neon executor unmeasured" \
-  "grep -qF 'Unmeasured: Carbon in any role, Neon as executor' '$ROUTING'"
+check "routing names the local Neon executor result" \
+  "tr '\\n' ' ' < '$ROUTING' | tr -s ' ' | grep -qF '\`gemini-4-neon\` at \`high\` as executor (8 of 8 tasks'"
+check "routing records the repeated gate, Hydrogen's miss included" \
+  "tr '\\n' ' ' < '$ROUTING' | tr -s ' ' | grep -qF 'so by the gate'\''s rule that lane was 4 of 5 (9 of 10 with five more runs)'"
+check "routing says Carbon has single runs and no gate" \
+  "tr '\\n' ' ' < '$ROUTING' | tr -s ' ' | grep -qF 'Unmeasured: Carbon beyond those runs' && grep -qF 'they are not a gate' '$ROUTING'"
 
 check "routing says Carbon is the premium Gemini model" \
   "grep -q '\`gemini-4-carbon\` is the premium Gemini model' '$ROUTING'"

@@ -197,6 +197,14 @@ class Driver(unittest.TestCase):
         self.assertFalse(doubled['pass'], doubled)
         self.assertFalse(driver.wave_usage_check(self.root / 'none', {'usage': {'output': 0}})['pass'])
 
+    def test_wave_plan_records_a_premium_approval_only_when_a_reason_is_given(self):
+        block = lambda text: json.loads(text.split('```json wave-plan\n')[1].split('\n```')[0])
+        self.assertNotIn('approvals', block(driver.wave_plan('gemini-4-carbon', 'high')))
+        premium = block(driver.wave_plan('gemini-4-carbon', 'high', 'live check of the premium route'))['approvals']['premium']
+        self.assertEqual(premium['models'], ['gemini-4-carbon'])
+        self.assertEqual(premium['reason'], 'live check of the premium route')
+        self.assertTrue(premium['approved_by'] and premium['date'])
+
     def test_a_stub_exiting_3_is_blocked_not_failed(self):
         r, out = self.run_driver('identity', mode='exit3')
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)

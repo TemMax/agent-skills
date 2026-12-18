@@ -33,7 +33,7 @@ their result as a page.
 | **code-review** | A critical, evidence-based review of uncommitted changes or a GitHub pull request, with fixes and thread replies when you ask for them. | `critical-review` |
 | **visuals** | Adds one self-contained HTML page to a reply when a picture explains faster than text or the work has a result that can be seen. | `visual-explanation` · `visual-demo` |
 
-Current versions: orchestration 4.28.2, code-review 1.25.0, visuals 0.2.0.
+Current versions: orchestration 4.28.3, code-review 1.25.1, visuals 0.2.0.
 Release notes are in the [changelog](CHANGELOG.md).
 
 ## Install

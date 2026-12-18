@@ -4,6 +4,51 @@ Release notes for the orchestration, code-review and visuals plugins,
 newest first. Each release is one `## X.Y.Z` section named after the
 orchestration version; a code-review or visuals bump is stated inside it.
 
+## 4.28.3
+
+### Highlights
+
+**critical-review**
+- Neon and Hydrogen reviewer profiles now cite the local review gate
+- Gate rerun: Neon passed; Hydrogen missed one line citation in five
+
+**multi-model**
+- Neon at high is now a locally checked executor (8 of 8 tasks)
+- Carbon has three single passing runs and still no gate
+- Still unmeasured: research routes, rework, real pull requests
+
+Orchestration 4.28.3 and code-review 1.25.1 apply to Antigravity, Claude Code
+and Codex; visuals stays at 0.2.0. Only Antigravity sessions read the changed
+files. No route and no script changed.
+
+**What was wrong.** The reviewer profiles of `gemini-4-neon` and
+`gemini-4-hydrogen` and the Gemini review evidence file still said that no
+review gate had been measured, after the gate of 18 December 2026 passed for
+both and orchestration 4.28.2 began to cite it. The routing file listed Neon
+as executor and Carbon in any role as unmeasured.
+
+**What changes.** The two profiles and the evidence file state the gate's
+result and what it does not show. The routing file adds two local results of
+the same day: `gemini-4-neon` at `high` as executor did 8 of 8 closed tasks on
+the executor lane, and `gemini-4-carbon` at `high` passed three single runs
+(one wave task under a recorded premium approval, one review of a planted
+defect, one of the clean change), which is not a gate. The live driver
+`antigravity-live.py` takes `--premium-reason`, so its `wave` case can run a
+premium model; without it the plan check refuses the plan, as before.
+
+**Limits.** The gate was run again on the changed profile text. Neon passed
+(5 of 5 on the planted defect, 5 of 5 on the clean change). Hydrogen passed
+the clean change 5 of 5 but the planted defect 4 of 5 by the gate's rule: one
+answer rated the defect a Blocker and linked it to the function's line range
+without naming its line. Ten more Hydrogen runs, five on each text, all passed
+the check, and one answer on the released text had the same range-only link.
+So the miss is not tied to the changed text, and Hydrogen's "5 of 5" is not
+stable on this fixture; ship's `Review route:` line for Hydrogen still quotes
+the first gate. The research routes, a rework or an escalation on a real
+model and review recall on a real pull request stay unmeasured. The
+[results record](tests/eval/gemini-4-neon-carbon-results-2026-12-18.md) has
+the runs.
+
 ## 4.28.2
 
 ### Highlights
