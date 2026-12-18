@@ -9,7 +9,7 @@
       "9e43dd8b6b4af484dad0b3a48f005e6575441f0231d28807361c4ad552df8819",
       "cf6f7ac608a5e1f53946a86faab9f2dcd8204933f1aa97d493c8620de2e5b1d8",
       "fff789ac89c552e7280585bdc33928222b715739fbb2a4e59fcc2509cd716067",
-      "96cb5a50bf34fe0e5bb4f44f6a86927e0f7079bc7916084b3a91ace244f37bff",
+      "db5e4aeda8fae7ce99a30b46a00fb308df365b006b74d0f31537d2ebfcd4a9a5",
       "b0c25ac42bdd4d180a2ecba9fb9936e4f50460a6ad889e3ec1826645d7cdc164",
       "a95427d562db3d653b3f742eaaa48133e9197a5e76bec4d4b08df128db74b288",
       "0561412c5cb20100fcaf2b4d98ae730bc6f6eb673728ee7897cbdee384020a1b",
@@ -79,7 +79,7 @@
       "9e43dd8b6b4af484dad0b3a48f005e6575441f0231d28807361c4ad552df8819",
       "cf6f7ac608a5e1f53946a86faab9f2dcd8204933f1aa97d493c8620de2e5b1d8",
       "fff789ac89c552e7280585bdc33928222b715739fbb2a4e59fcc2509cd716067",
-      "96cb5a50bf34fe0e5bb4f44f6a86927e0f7079bc7916084b3a91ace244f37bff",
+      "db5e4aeda8fae7ce99a30b46a00fb308df365b006b74d0f31537d2ebfcd4a9a5",
       "b0c25ac42bdd4d180a2ecba9fb9936e4f50460a6ad889e3ec1826645d7cdc164",
       "a95427d562db3d653b3f742eaaa48133e9197a5e76bec4d4b08df128db74b288",
       "0561412c5cb20100fcaf2b4d98ae730bc6f6eb673728ee7897cbdee384020a1b",
@@ -1421,6 +1421,18 @@
       "old": "1eec3380a1be57a5a0fead0e19471f607aa5dd03b8a2493d2cbf71be2db848d3",
       "new": "d1445f5966c019e437e84c2eb37e242aa61fb663fdf952d1da5370b50da089c0",
       "reason": "Step 0 profile table: adds the `gemini-4-carbon`, `gemini-4-neon` and `gemini-4-hydrogen` rows above `unknown` for Antigravity."
+    },
+    {
+      "path": "plugins/orchestration/skills/super-plan/SKILL.md",
+      "old": "96cb5a50bf34fe0e5bb4f44f6a86927e0f7079bc7916084b3a91ace244f37bff",
+      "new": "db5e4aeda8fae7ce99a30b46a00fb308df365b006b74d0f31537d2ebfcd4a9a5",
+      "reason": "Step 0 effort rule: adds the Antigravity case (effort from the context line, taken from the session's model ID; never read `CLAUDE_EFFORT` on Antigravity); existing sentences unchanged."
+    },
+    {
+      "path": "plugins/orchestration/skills/ship/SKILL.md",
+      "old": "96cb5a50bf34fe0e5bb4f44f6a86927e0f7079bc7916084b3a91ace244f37bff",
+      "new": "db5e4aeda8fae7ce99a30b46a00fb308df365b006b74d0f31537d2ebfcd4a9a5",
+      "reason": "Step 0 effort rule: adds the Antigravity case (effort from the context line, taken from the session's model ID; never read `CLAUDE_EFFORT` on Antigravity); existing sentences unchanged."
     }
   ]
 }

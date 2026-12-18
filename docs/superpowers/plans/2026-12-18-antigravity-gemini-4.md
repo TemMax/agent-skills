@@ -41,6 +41,10 @@ pointers.
   post-merge update rule is the user's decision.
 - Versions: orchestration 4.28.0, code-review 1.25.0, visuals 0.2.0.
 
+## Review cycles
+
+(none yet)
+
 ## Review Focus
 
 - A session model without an effort suffix or of an unknown family
@@ -318,6 +322,7 @@ pointers.
             { "cmd": "bash tests/contracts/super-plan-format.test.sh", "evidence": "required" },
             { "cmd": "bash tests/contracts/ship-flow.test.sh", "evidence": "required" },
             { "cmd": "bash tests/contracts/planning-autonomy.test.sh", "evidence": "required" },
+            { "cmd": "bash tests/contracts/platform-routing.test.sh", "evidence": "required" },
             { "cmd": "bash tests/contracts/wave-cleanup-rules.test.sh", "evidence": "required" },
             { "cmd": "bash tests/contracts/effort-detection.test.sh", "evidence": "required" },
             { "cmd": "bash tests/skills-contract.sh", "evidence": "required" }],
@@ -1325,9 +1330,10 @@ and Research Routing tables, and "Model identifiers". Base files in
 
 **Code.**
 
-- `SKILL.md`: extend Step 0's effort rule with the Antigravity case (the line
-  carries the effort, taken from the session's model ID; never read
-  `CLAUDE_EFFORT` on an Antigravity host); add three table rows before
+- `SKILL.md`: The Antigravity effort sentences of Step 0 are already in the file (base).
+  `platform-routing.test.sh` requires the text from `## Step 0` up to the
+  profile table to be byte-identical in multi-model, super-plan, ship and
+  critical-review: do not touch that span. Add three table rows before
   `unknown` for the three Gemini IDs → their profiles; add one sentence: on
   `host=antigravity` only the `gemini-4-*` rows select a model profile, any
   other ID selects generic, and `references/antigravity-routing.md` is read
@@ -1376,10 +1382,11 @@ review in the session" and the PR body's review-route lines. Base files in
 explicit effort required (`low|medium|high|xhigh`, Carbon without `xhigh`), no
 premium Gemini model, no `review` key.
 
-**Code — both files.** Extend Step 0's effort rule with the Antigravity case
-(the line carries the effort, taken from the session's model ID; never read
-`CLAUDE_EFFORT` on an Antigravity host); three table rows before `unknown`;
-the sentence that on `host=antigravity` only `gemini-4-*` rows select a model
+**Code — both files.** The Antigravity effort sentences of Step 0 are already in the file (base).
+`platform-routing.test.sh` requires the text from `## Step 0` up to the
+profile table to be byte-identical in multi-model, super-plan, ship and
+critical-review: do not touch that span. Add three table rows before `unknown`,
+and after the table the sentence that on `host=antigravity` only `gemini-4-*` rows select a model
 profile and any other ID selects generic.
 
 **Code — super-plan.** Where the workflow says each wave is entirely Claude
