@@ -249,6 +249,15 @@ the hook ignores a judge override on Claude Code. `DRIFT_FIXTURES_HOOK` and
 `DRIFT_FIXTURES_PLUGIN_ROOT` point the driver at another checkout's hook and
 plugin root, to compare two judges on the same cases.
 
+An Antigravity seat is supported too: `bash tests/eval/drift-fixtures.sh
+--set all --seat gemini-4-neon --repeat 3` (any seat starting with `gemini-`).
+The driver sends agy's camelCase Stop payload and appends the final message to
+a copy of the case transcript as a `PLANNER_RESPONSE` record, which is where
+the hook reads it on that host. The rest of the transcript keeps the case's
+own format, not agy's. Its ready line is
+`would-call: host=antigravity judge=gemini-4-hydrogen effort=low`, and
+`--judge` is refused, because the hook has one judge on Antigravity.
+
 [Post-review fix routing](eval/fix-routing-insession.md) is a small simulated
 continuation fixture. It records the frozen 5/5 direct-fix baseline and leaves
 post-change simulated probe outcomes; it is neither a live result nor a release

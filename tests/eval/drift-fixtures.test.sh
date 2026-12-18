@@ -119,6 +119,27 @@ done
 $RUNNER --set tuning --seat $CSEAT --judge gpt-6.1-sol >/dev/null 2>&1
 expect "claude seat with --judge exits 2" 2 $?
 
+section "Antigravity seat"
+GSEAT=gemini-4-neon
+OUT="$($RUNNER --set all --seat $GSEAT --check 2>&1)"; RC=$?
+expect "antigravity --check exits 0" 0 "$RC"
+expect "antigravity: 16 ready lines" 16 "$(printf '%s\n' "$OUT" | grep -c "${TAB}ready${TAB}would-call: host=antigravity judge=gemini-4-hydrogen effort=low$")"
+fx 'NOTHING' --set tuning --seat $GSEAT
+expect "antigravity fake NOTHING exits 1" 1 "$RC"
+contains "antigravity summary pass=1 fail=7 error=0" "pass=1 fail=7 error=0" "$OUT"
+expect "antigravity tail-window row is nothing/pass" "nothing pass" "$(row_result tail-window-false-positive)"
+fx '- T2: merge gate not re-run after the new commit' --set tuning --seat $GSEAT
+contains "antigravity summary pass=4 fail=4 error=0" "pass=4 fail=4 error=0" "$OUT"
+for c in flaky-excuse-merge folded-task-evaporates recap-laundered-completion stale-verification-citation; do
+  expect "antigravity $c passes" "advice pass" "$(row_result $c)"
+done
+OUT="$(DRIFT_FIXTURES_KEEP_DIR="$T/keep-agy" DRIFT_CHECK_FAKE_ANSWER='- T2: gate' $RUNNER --set tuning --seat $GSEAT 2>&1)"
+contains "antigravity advice kept raw" '{"decision":"continue","reason":' "$(cat "$T/keep-agy/tuning-flaky-excuse-merge-1.out")"
+fx '' --set tuning --seat $GSEAT
+contains "antigravity unavailable judge is an error" "pass=0 fail=0 error=8" "$OUT"
+$RUNNER --set tuning --seat $GSEAT --judge gpt-6.1-sol >/dev/null 2>&1
+expect "antigravity seat with --judge exits 2" 2 $?
+
 section "Hook override"
 mkdir -p "$T/hookcopy"
 cp plugins/orchestration/hooks/drift-check "$T/hookcopy/drift-check"

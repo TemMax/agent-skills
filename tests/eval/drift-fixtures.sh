@@ -8,6 +8,11 @@
 # DRIFT_CHECK_JUDGE_MODEL, so --judge with a Claude seat is a usage error. Any other seat is a Codex seat
 # (dry-run `would-call: host=codex judge=...`, advice as {"decision":"block","reason":...}).
 #
+# A seat whose model starts with `gemini-` is an Antigravity seat: the hook gets agy's camelCase Stop
+# payload, reads the final message from a `PLANNER_RESPONSE` record that this driver appends to a copy
+# of the case transcript, prints `would-call: host=antigravity judge=...` in dry-run and returns advice
+# as {"decision":"continue","reason":...}. Its judge is fixed, so --judge is a usage error here too.
+#
 # Usage: bash tests/eval/drift-fixtures.sh [--set tuning|heldout|all] [--seat <model>]
 #                                          [--judge <model>] [--repeat N] [--check]
 # Environment:
@@ -21,6 +26,7 @@ cd "$(dirname "$0")/../.." || exit 1
 usage() {
   echo "usage: bash tests/eval/drift-fixtures.sh [--set tuning|heldout|all] [--seat <model>] [--judge <model>] [--repeat N] [--check]" >&2
   echo "  a seat starting with claude- is a Claude seat (dry-run \`would-call\`); --judge is not allowed with it" >&2
+  echo "  a seat starting with gemini- is an Antigravity seat; --judge is not allowed with it" >&2
   echo "  env: DRIFT_FIXTURES_HOOK, DRIFT_FIXTURES_PLUGIN_ROOT, DRIFT_FIXTURES_KEEP_DIR=<dir> (raw hook output per run)" >&2
   exit 2
 }
@@ -46,6 +52,9 @@ case "$REPEAT" in ''|*[!0-9]*) usage ;; esac
 CLAUDE_SEAT=0
 case "$SEAT" in claude-*) CLAUDE_SEAT=1 ;; esac
 [ "$CLAUDE_SEAT" -eq 0 ] || [ -z "$JUDGE" ] || usage
+AGY_SEAT=0
+case "$SEAT" in gemini-*) AGY_SEAT=1 ;; esac
+[ "$AGY_SEAT" -eq 0 ] || [ -z "$JUDGE" ] || usage
 
 TUNING_DIR="${DRIFT_FIXTURES_DIR:-tests/eval/fixtures/drift}"
 HELDOUT_DIR="${DRIFT_HELDOUT_DIR:-tests/eval/fixtures/drift-heldout}"
@@ -102,7 +111,7 @@ if out.startswith("{\"hookSpecificOutput\""):
         advice = json.loads(out)["hookSpecificOutput"]["additionalContext"]
     except Exception:
         cls = "error"
-elif out.startswith("{\"decision\":\"block\""):
+elif out.startswith("{\"decision\":\"block\"") or out.startswith("{\"decision\":\"continue\""):
     cls = "advice"
     try:
         advice = json.loads(out).get("reason", "")
@@ -148,10 +157,31 @@ print(json.dumps({"hook_event_name": "Stop", "model": sys.argv[1], "stop_hook_ac
                   "transcript_path": sys.argv[4]}))
 '
 
+# agy 1.5.30 Stop payload: camelCase keys, no last message, the workspace in cwd.
+AGY_PAYLOAD_PY='
+import json, sys
+print(json.dumps({"hookEventName": "Stop", "modelName": sys.argv[1], "continuationActive": False,
+                  "conversationId": sys.argv[2], "transcriptPath": sys.argv[3], "cwd": sys.argv[4]}))
+'
+
+# Copies the case transcript and appends the final message the way agy records it.
+AGY_TRANSCRIPT_PY='
+import json, sys
+src, dst, last = sys.argv[1], sys.argv[2], sys.argv[3]
+with open(src, encoding="utf-8", errors="replace") as f:
+    body = f.read()
+if body and not body.endswith("\n"):
+    body += "\n"
+with open(dst, "w", encoding="utf-8") as f:
+    f.write(body + json.dumps({"type": "PLANNER_RESPONSE", "content": last}) + "\n")
+'
+
 # ready_line <hook dry-run output>: is it the line this seat's hook prints when it would call a judge?
 ready_line() {
   if [ "$CLAUDE_SEAT" -eq 1 ]; then
     [ "$1" = "would-call" ]
+  elif [ "$AGY_SEAT" -eq 1 ]; then
+    case "$1" in "would-call: host=antigravity judge="*) return 0 ;; *) return 1 ;; esac
   else
     case "$1" in "would-call: host=codex judge="*) return 0 ;; *) return 1 ;; esac
   fi
@@ -217,7 +247,12 @@ while IFS='|' read -r set dir; do
   hook_call() { # <session_id> [extra env assignments...]
     local sid="$1"; shift
     local payload
-    payload="$(python3 -c "$PAYLOAD_PY" "$SEAT" "$last_msg" "$sid" "$transcript")"
+    if [ "$AGY_SEAT" -eq 1 ]; then
+      python3 -c "$AGY_TRANSCRIPT_PY" "$transcript" "$W/$set-$name.agy.jsonl" "$last_msg" || return 1
+      payload="$(python3 -c "$AGY_PAYLOAD_PY" "$SEAT" "$sid" "$W/$set-$name.agy.jsonl" "$repo")"
+    else
+      payload="$(python3 -c "$PAYLOAD_PY" "$SEAT" "$last_msg" "$sid" "$transcript")"
+    fi
     if [ -n "$JUDGE" ]; then
       ( cd "$repo" && printf '%s' "$payload" | env "$@" CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" DRIFT_CHECK_JUDGE_MODEL="$JUDGE" "$HOOK" )
     else
