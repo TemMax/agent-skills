@@ -74,6 +74,30 @@ except Exception:
   silent "already-advised-this-chain"
 fi
 
+# Antigravity (agy 1.5.30) sends a camelCase Stop payload: hookEventName,
+# modelName, conversationId, transcriptPath, continuationActive. Its
+# continuationActive marks the turn our own {"decision":"continue"} caused, the
+# same loop stop_hook_active closes on the other hosts.
+antigravity=0
+if printf '%s' "$payload" | python3 -c '
+import json, sys
+try:
+    sys.exit(0 if json.load(sys.stdin).get("hookEventName") == "Stop" else 1)
+except Exception:
+    sys.exit(1)
+' 2>/dev/null; then
+  antigravity=1
+  if printf '%s' "$payload" | python3 -c '
+import json, sys
+try:
+    sys.exit(0 if json.load(sys.stdin).get("continuationActive") else 1)
+except Exception:
+    sys.exit(1)
+' 2>/dev/null; then
+    silent "already-advised-this-chain"
+  fi
+fi
+
 repo_root="$(git rev-parse --show-toplevel 2>/dev/null)"
 if [ -z "$repo_root" ]; then
   repo_root="$(pwd)"
@@ -155,13 +179,18 @@ fi
 # This filters COST, not correctness: a missed check in an advisory mechanism is
 # a missed suggestion, which is why a heuristic is an acceptable trade here and
 # would not be if the hook could block.
+if [ "$antigravity" -eq 1 ]; then
+  transcript_key=transcriptPath
+else
+  transcript_key=transcript_path
+fi
 transcript_path="$(printf '%s' "$payload" | python3 -c '
 import json, sys
 try:
-    print(json.load(sys.stdin).get("transcript_path", "") or "")
+    print(json.load(sys.stdin).get(sys.argv[1], "") or "")
 except Exception:
     print("")
-' 2>/dev/null || true)"
+' "$transcript_key" 2>/dev/null || true)"
 
 transcript_tail=""
 if [ -n "$transcript_path" ] && [ -f "$transcript_path" ]; then
@@ -174,6 +203,44 @@ fi
 # the hook returned 67 seconds before the file was updated. Reading the file here
 # means reading a turn that has not been written yet, and the gate below would
 # silently never fire. The payload carries `last_assistant_message` directly.
+if [ "$antigravity" -eq 1 ]; then
+  # Antigravity's Stop payload carries no last message, so it is read from the
+  # transcript (JSON Lines): an assistant message is a record with
+  # "type": "PLANNER_RESPONSE" and its text in "content"; a turn starts at a
+  # "USER_INPUT" record. Only this turn's last message counts, so a turn that
+  # said nothing never re-reads the previous turn's claim.
+  last_said="$(python3 -c '
+import json, sys
+said = ""
+try:
+    with open(sys.argv[1], encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            try:
+                rec = json.loads(line)
+            except Exception:
+                continue
+            if not isinstance(rec, dict):
+                continue
+            kind = rec.get("type")
+            if kind == "USER_INPUT":
+                said = ""
+            elif kind == "PLANNER_RESPONSE":
+                text = rec.get("content")
+                if isinstance(text, str) and text.strip():
+                    said = text
+except Exception:
+    said = ""
+print(said)
+' "$transcript_path" 2>/dev/null || true)"
+
+  session_id="$(printf '%s' "$payload" | python3 -c '
+import json, sys
+try:
+    print(json.load(sys.stdin).get("conversationId", "") or "nosession")
+except Exception:
+    print("nosession")
+' 2>/dev/null || echo nosession)"
+else
 last_said="$(printf '%s' "$payload" | python3 -c '
 import json, sys
 try:
@@ -189,6 +256,7 @@ try:
 except Exception:
     print("nosession")
 ' 2>/dev/null || echo nosession)"
+fi
 
 model="$(printf '%s' "$payload" | python3 -c '
 import json, sys
@@ -250,7 +318,9 @@ fi
 # Claude Stop omits model; its documented hook environment supplies the host.
 # https://code.claude.com/docs/en/hooks#reference-scripts-by-path
 # An explicit model still wins, and absence never supplies a Codex model id.
-if [ -z "$model" ] && [ -n "${CLAUDE_PROJECT_DIR:-}" ]; then
+if [ "$antigravity" -eq 1 ]; then
+  host=antigravity
+elif [ -z "$model" ] && [ -n "${CLAUDE_PROJECT_DIR:-}" ]; then
   host=claude
 else
   host="$(host_for_model "$model")"
@@ -260,6 +330,9 @@ case "$host" in
   claude)
     # The judge is Haiku 5.5 at `low` (decision 014).
     judge="claude-haiku-5-5"
+    ;;
+  antigravity)
+    judge="gemini-4-hydrogen"
     ;;
   codex)
     if ! judge="$(codex_judge_for "$model")"; then
@@ -298,6 +371,8 @@ esac
 if [ -n "$DRYRUN" ]; then
   if [ "$host" = "codex" ]; then
     printf 'would-call: host=codex judge=%s effort=high\n' "$judge"
+  elif [ "$host" = "antigravity" ]; then
+    printf 'would-call: host=antigravity judge=%s effort=low\n' "$judge"
   else
     printf 'would-call\n'
   fi
@@ -346,6 +421,44 @@ else
     model_status=$?
     answer="$(cat "$answer_file" 2>/dev/null || true)"
     rm -f "$answer_file" 2>/dev/null
+  elif [ "$host" = "antigravity" ]; then
+    # agy takes the prompt as an argument and prints one JSON envelope. The
+    # judge runs in the sandbox with session-only settings that deny writes;
+    # the settings file lives only for this call. DRIFT_CHECK_ACTIVE reaches the
+    # judge's own Stop hook (agy hooks inherit the environment) and stops it.
+    settings_file="$(mktemp 2>/dev/null || echo "/tmp/drift-check-settings.$$")"
+    envelope_file="$(mktemp 2>/dev/null || echo "/tmp/drift-check-envelope.$$")"
+    printf '%s' '{"agentMode":"","toolPermission":"proceed-in-sandbox","permissions":{"deny":["write_file(*)"]}}' \
+      > "$settings_file" 2>/dev/null
+    ( cd "$neutral_dir" && DRIFT_CHECK_ACTIVE=1 timeout 300 agy \
+        -p "$full_prompt" \
+        --model "$judge" \
+        --effort low \
+        --sandbox \
+        --settings "$settings_file" \
+        --output-format json \
+        --print-timeout 240s \
+        --disable-slash-commands \
+        >"$envelope_file" 2>/dev/null </dev/null )
+    model_status=$?
+    rm -f "$settings_file" 2>/dev/null
+    # Only exit 0 with status SUCCESS and a non-empty response is an answer;
+    # anything else is unavailable, as a failed judge is on the other hosts.
+    answer=""
+    if [ "$model_status" -eq 0 ]; then
+      answer="$(python3 -c '
+import json, sys
+try:
+    envelope = json.load(open(sys.argv[1], encoding="utf-8"))
+    response = envelope.get("response") if isinstance(envelope, dict) else None
+    if envelope.get("status") != "SUCCESS" or not isinstance(response, str) or not response.strip():
+        sys.exit(1)
+    print(response, end="")
+except Exception:
+    sys.exit(1)
+' "$envelope_file" 2>/dev/null)" || model_status=1
+    fi
+    rm -f "$envelope_file" 2>/dev/null
   else
     tmp_out="$(mktemp 2>/dev/null || echo "/tmp/drift-check.$$")"
     # The prompt goes in on stdin, as a here-string: the shell hands it over
@@ -488,6 +601,10 @@ audit_entry "" "$answer" "$digest_ok"
 
 if [ "$host" = "codex" ]; then
   printf '{"decision":"block","reason":%s}\n' "$escaped"
+elif [ "$host" = "antigravity" ]; then
+  # agy's Stop accepts {"decision":"continue","reason":...}: the agent takes
+  # another turn with the reason as its input.
+  printf '{"decision":"continue","reason":%s}\n' "$escaped"
 else
   printf '{"hookSpecificOutput":{"hookEventName":"Stop","additionalContext":%s}}\n' "$escaped"
 fi
