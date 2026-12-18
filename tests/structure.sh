@@ -103,33 +103,36 @@ done
 section "Release versions and dual-host documentation"
 for f in \
   plugins/orchestration/.claude-plugin/plugin.json \
-  plugins/orchestration/.codex-plugin/plugin.json; do
+  plugins/orchestration/.codex-plugin/plugin.json \
+  plugins/orchestration/.antigravity-plugin/plugin.json; do
   v="$(python3 -c "import json;print(json.load(open('$f'))['version'])" 2>/dev/null)"
-  expect "orchestration release version: $f" "4.27.0" "$v"
+  expect "orchestration release version: $f" "4.28.0" "$v"
 done
 for f in plugins/orchestration/skills/*/SKILL.md plugins/orchestration/skills-codex/*/SKILL.md; do
   v="$(sed -n 's/^  version: \(.*\)/\1/p' "$f" | head -1)"
-  expect "orchestration skill release version: $f" "4.27.0" "$v"
+  expect "orchestration skill release version: $f" "4.28.0" "$v"
 done
 for f in \
   plugins/code-review/.claude-plugin/plugin.json \
-  plugins/code-review/.codex-plugin/plugin.json; do
+  plugins/code-review/.codex-plugin/plugin.json \
+  plugins/code-review/.antigravity-plugin/plugin.json; do
   v="$(python3 -c "import json;print(json.load(open('$f'))['version'])" 2>/dev/null)"
-  expect "code-review release version: $f" "1.24.0" "$v"
+  expect "code-review release version: $f" "1.25.0" "$v"
 done
 for f in plugins/code-review/skills/*/SKILL.md plugins/code-review/skills-codex/*/SKILL.md; do
   v="$(sed -n 's/^  version: \(.*\)/\1/p' "$f" | head -1)"
-  expect "code-review skill release version: $f" "1.24.0" "$v"
+  expect "code-review skill release version: $f" "1.25.0" "$v"
 done
 for f in \
   plugins/visuals/.claude-plugin/plugin.json \
-  plugins/visuals/.codex-plugin/plugin.json; do
+  plugins/visuals/.codex-plugin/plugin.json \
+  plugins/visuals/.antigravity-plugin/plugin.json; do
   v="$(python3 -c "import json;print(json.load(open('$f'))['version'])" 2>/dev/null)"
-  expect "visuals release version: $f" "0.1.2" "$v"
+  expect "visuals release version: $f" "0.2.0" "$v"
 done
 for f in plugins/visuals/skills/*/SKILL.md plugins/visuals/skills-codex/*/SKILL.md; do
   v="$(sed -n 's/^  version: \(.*\)/\1/p' "$f" | head -1)"
-  expect "visuals skill release version: $f" "0.1.2" "$v"
+  expect "visuals skill release version: $f" "0.2.0" "$v"
 done
 for p in orchestration code-review visuals; do
   check "Claude marketplace lists $p" "python3 -c 'import json,sys;sys.exit(0 if \"$p\" in [x[\"name\"] for x in json.load(open(\".claude-plugin/marketplace.json\"))[\"plugins\"]] else 1)'"
@@ -138,6 +141,10 @@ done
 for marker in \
   "Claude Code installation" \
   "Codex installation" \
+  "Antigravity installation" \
+  "gemini-4-carbon" \
+  "gemini-4-neon" \
+  "gemini-4-hydrogen" \
   "gpt-5.6-sol" \
   "gpt-5.6-terra" \
   "gpt-5.6-luna" \
@@ -178,6 +185,18 @@ for marker in \
   "visuals/" \
   "page-standard.md" \
   "page-check.mjs" \
+  ".antigravity-plugin/plugin.json" \
+  "antigravity-models.mjs" \
+  "antigravity-child.mjs" \
+  "antigravity-wave-runner.mjs" \
+  "antigravity-wave-adapter.md" \
+  "antigravity-routing.md" \
+  "orchestrator-gemini-4-{carbon,neon,hydrogen}.md" \
+  "gemini-4-dossier.md" \
+  "reviewer-gemini-4-{carbon,neon,hydrogen}.md" \
+  "gemini-4-reviewer-dossier.md" \
+  "antigravity-live.py" \
+  "model-cli.sh" \
   "CHANGELOG.md" \
   "announce.yml"; do
   check "README source/layout inventory: $marker" "grep -Fq '$marker' README.md"

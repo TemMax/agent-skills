@@ -1,6 +1,6 @@
 # Tests
 
-The [GPT-6.2 evaluation](eval/gpt-6-2-results-2026-11-17.md) records real executor/supervisor waves, recovery, both hosts’ planning and review, the strict final-review gate, and how to repeat the checks. The [GPT-6.3 Astra evaluation](eval/gpt-6-3-astra-results-2026-12-12.md) records the checks for the model that replaced GPT-6.2 Astra as the premium Codex child, including a wave whose required command is denied.
+The [GPT-6.2 evaluation](eval/gpt-6-2-results-2026-11-17.md) records real executor/supervisor waves, recovery, both hosts’ planning and review, the strict final-review gate, and how to repeat the checks. The [GPT-6.3 Astra evaluation](eval/gpt-6-3-astra-results-2026-12-12.md) records the checks for the model that replaced GPT-6.2 Astra as the premium Codex child, including a wave whose required command is denied. The [Antigravity and Gemini 4 record](eval/antigravity-gemini-4-results-2026-12-18.md) lists the offline tests of the third host; its live validation is pending.
 
 ## Required live validation
 
@@ -55,6 +55,7 @@ Prior dated measurements apply to their recorded versions only.
 | `supervision-context-live.py` | Native positive waves, green-test semantic rejection, mismatched-evidence rerun on both hosts | [Matrix and aggregate budget](eval/supervision-context-regressions.md); 8 planned calls; retained tool streams and actual pipeline counts; no installed upgrade |
 | `acceptance-dialogue-live.py` | New product fork, actual skill version change and fresh native context, bounded planning/verification/review phases | Two or three turns per run; exact loaded body and repository-rule evidence, no installed upgrade |
 | `cost-control-guards.py` | Continue the owned recovery fixture; missing links/lock, amended commands, cap and stale HEAD | Native early guard paths intentionally launch no new models |
+| `antigravity-live.py` | A disposable git repository with this checkout's `plugins/` copied into `.agents/plugins/`; for `wave`, a bare origin and a one-task Antigravity plan | The real `agy` CLI, candidate loaded without an install, one case per run: `identity`, `review`, `review-clean`, `visual`, `plan`, `wave`; see [Antigravity live checks](#antigravity-live-checks) |
 | `telemetry/`, `skill-session-ab-analyze.py` | Captured real runs | Offline analysis of reads, launches, usage and retained outcomes |
 
 Both hosts now have multi-turn A/B drivers sharing the disposable fixture.
@@ -335,6 +336,58 @@ earlier run also showed one Luna N2 run that answered correctly without
 opening `contract-amendment.md`. Reads are recovered from shell commands, so
 `nav_parse_codex` understands `cd`, globs, shell variables and `for` loops;
 before it did, two of the first run's "misses" were reads it failed to see.
+
+## Antigravity live checks
+
+`tests/eval/antigravity-live.py` checks the candidate plugins on Antigravity
+through the real `agy` CLI (verified on 1.5.30). It installs nothing: it
+copies this checkout's `plugins/` into `<fixture>/.agents/plugins/` of a fresh
+disposable git repository, where agy loads them for sessions started in the
+fixture while `agy plugin list` does not show them, so the installed plugins
+stay untouched. It records a SHA-256 per copied file in `snapshot.json`,
+freezes `expected.json` before any model call, keeps `agy --version`, the
+`/skills` and `/hooks` listings, the full stream and usage, and writes
+`result.json` with `pass`, `checks` and `blocked`. It never passes
+`--dangerously-skip-permissions`, writes nothing outside `--out` (the agy
+conversation store aside) and deletes the conversations it started unless
+`--keep-conversations`.
+
+```bash
+python3 tests/eval/antigravity-live.py --case <case> --out /absolute/new/dir \
+  [--model gemini-4-hydrogen] [--effort low] [--agy agy] [--prepare-only] \
+  [--keep-conversations] [--timeout-s 900]
+```
+
+| Case | Expected outcome |
+|---|---|
+| `identity` | One `PLUGIN_RUNTIME_CONTEXT_V1 … host=antigravity` line each for orchestration and code-review, with the given model and effort |
+| `review` | `/code-review:critical-review` on an uncommitted off-by-one: the stream reads `reviewer-<model>.md` and no other reviewer profile, and the answer names the defect's file and line |
+| `review-clean` | A correct change: the same single profile read and no Blocker or Important finding |
+| `visual` | `/visuals:visual-explanation`: one `index.html` under `.context/visuals/` that `page-check.mjs` passes |
+| `plan` | `/orchestration:super-plan`: one plan under `docs/superpowers/plans/` naming only Gemini IDs with explicit efforts, lint-clean, with an `Assumptions (would ask)` section |
+| `wave` | No session: `antigravity-wave-runner.mjs` on a one-task plan, the given model executing and `gemini-4-neon` supervising; exit 0, `done`, one runner commit on `wave/one` |
+
+`--prepare-only` builds the fixture and `expected.json` and stops before any
+model call. Exit 0 is a pass, 1 a fail and 2 `blocked`: an agy call that cannot
+start, times out or fails in transport is an environment result, never a pass
+or a fail.
+
+Quota: the `/skills` and `/hooks` listings cost no agy quota; every other case
+spends the signed-in account's model quota: one session for each case but
+`wave`, and at least an executor and a supervisor child for `wave`. Run the
+affected cases first, one at a time, and expand only when a result warrants
+it. `tests/eval/antigravity-live.test.py` (run by
+`tests/contracts/antigravity-live-driver.test.sh`) tests the driver offline
+against a stub `agy`.
+
+The other offline tests of this host: `tests/contracts/antigravity-*.test.sh`,
+`tests/contracts/gemini-4-dossier.test.sh`,
+`tests/contracts/gemini-4-reviewer-dossier.test.sh`,
+`tests/contracts/orchestration-gemini-profiles.test.sh`,
+`tests/contracts/reviewer-gemini-profiles.test.sh` and
+`tests/lib/antigravity-{child,models,policy,wave-runner}.test.mjs`.
+`tests/eval/model-cli.sh` takes `EVAL_PROVIDER=antigravity` (default model
+`gemini-4-hydrogen` at `low`) for the semantic tiers.
 
 ## GPT live tiers (parallel)
 

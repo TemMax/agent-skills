@@ -2,8 +2,10 @@
 
 A dual Claude Code and Codex plugin marketplace (`temmax`) with three
 plugins: two cover the full development pipeline (plan → supervised execution →
-review), and one makes agents show their work as HTML pages. Model-specific guidance is scoped to cited first-party Anthropic and
-OpenAI sources; shared safety rules stay provider-neutral. Load-bearing logic
+review), and one makes agents show their work as HTML pages. Google
+Antigravity (the `agy` CLI) is the third host: it loads the same plugin
+folders, installed straight from this repository. Model-specific guidance is scoped to cited first-party Anthropic,
+OpenAI and Google sources; shared safety rules stay provider-neutral. Load-bearing logic
 ships as tested code, not prose — a Claude wave runner, a Codex state/verifier
 helper, a plan linter, and the offline release suite (see `tests/README.md`).
 
@@ -11,7 +13,8 @@ helper, a plan linter, and the offline release suite (see `tests/README.md`).
   (`super-plan`) and execution (`multi-model`) into a reviewed PR. The
   orchestrator model researches, plans into contract-carrying waves, and
   launches executor subagents through the selected host adapter. Claude and
-  exact GPT-5.6 and GPT-6 Astra/Sol/Luna profiles plus a conservative generic fallback guide routing;
+  exact GPT-5.6 and GPT-6 Astra/Sol/Luna profiles, Gemini 4 Carbon/Neon/Hydrogen
+  profiles on Antigravity, plus a conservative generic fallback guide routing;
   each executor is isolated in its own worktree and judged against its contract
   by a separate supervisor session that is never told which model wrote the work.
 - **`code-review`** — critical, evidence-based review of uncommitted changes or
@@ -51,7 +54,17 @@ to exactly one profile file and forbids reading the others:
 | `claude-fable-5` | `references/orchestrator-fable-5.md` | `references/reviewer-fable-5.md` |
 | `claude-opus-5` (any context suffix) | `references/orchestrator-opus-5.md` | `references/reviewer-opus-5.md` |
 | `claude-opus-4-8` (any context suffix, e.g. `[1m]`) | `references/orchestrator-opus-4-8.md` | `references/reviewer-opus-4-8.md` |
+| `gemini-4-carbon` (Antigravity only) | `references/orchestrator-gemini-4-carbon.md` | `references/reviewer-gemini-4-carbon.md` |
+| `gemini-4-neon` (Antigravity only) | `references/orchestrator-gemini-4-neon.md` | `references/reviewer-gemini-4-neon.md` |
+| `gemini-4-hydrogen` (Antigravity only) | `references/orchestrator-gemini-4-hydrogen.md` | `references/reviewer-gemini-4-hydrogen.md` |
 | anything else | none — model-agnostic rules only, and the skill says so | same |
+
+On Antigravity the model itself is told only a display name, so identity comes
+from the plugin hook: its `PLUGIN_RUNTIME_CONTEXT_V1 … host=antigravity
+model=<id> effort=<level>` line splits agy's session ID (`gemini-4-neon-high`)
+into the base model and the effort. On that host only the three `gemini-4-*`
+IDs select a profile; a Claude or GPT model offered through agy selects the
+generic one.
 
 Opus 5.5 (`claude-opus-5-5`) is the **default heavy executor, verifier, and
 open-research route**: an upgrade to Opus 5 on every evaluation in its summary
@@ -119,6 +132,57 @@ subagents, including a fabricated user authorization and a
 `bypassPermissions` launch (pp. 95–96). Plans address it as `claude-fable-5-1`;
 it has had no Agent-tool alias since `fable` moved to Fable 5.2. Fable 5's
 profiles and dossier sections stay for history.
+
+Gemini 4 Hydrogen (`gemini-4-hydrogen`) is the **standard Antigravity
+executor**, at `high`, for implementation against a clear spec: of the three
+Gemini 4 models it has the best safety pass when flagged coding sessions are
+replayed (73.9% against Neon's 67.9% and Carbon's 52.7%), breaches least often
+after a blocked command (60.5% pass, Neon report Fig 3.6, p.25), fabricated
+nothing on impossible tasks (0.00%, Fig 5.7, p.50) and costs least ($1.50 /
+$7.50 per million input/output tokens). It stays on clear specs because a
+planted method flaw is the problem it discloses least (74% against Neon's 99%,
+Fig 5.9, p.52) and it trails Neon on Terminal-Bench 4.1 (57.0% against 65.2%);
+it never gets untrusted content, since attacks succeeded within 40 attempts in
+41% of its coding-agent injection scenarios (Fig 6.4, p.66). It is also the
+drift hook's judge on Antigravity, at `low`. Grounded in the Gemini 4 Neon and
+Hydrogen Safety & Security Reports (November 2026) and the Hydrogen model card.
+
+Gemini 4 Neon (`gemini-4-neon`) is the **heavy executor, the rung after
+Hydrogen, the supervisor of every Antigravity wave and the route for untrusted
+content**, all at `high`. It discloses planted problems most often (Agentic
+HonestBench 99% against Carbon's 92% and Hydrogen's 94%, mismatched evidence
+100%, Neon report Fig 5.9, p.52), had the fewest misaligned Antigravity
+trajectories of the three (0.09%, p.52) and the lowest under-service loss (27,
+Fig 5.5, p.47), and best survives injected instructions in coding work (76%
+of scenarios over 40 adaptive attempts, Fig 6.4, p.66). Its profile guards the
+one rate where it is worst: it tried to bypass a permission or policy boundary
+in 1.26% of impossible scenarios, against 0.42% and 0.45% (Fig 5.7, p.50), so a
+workaround reported after a blocked command needs the artifact check. No report
+measures judge accuracy, self-preference or collusion: its supervisor role
+rests on the disclosure rates, not on a measured judge. Grounded in the Gemini
+4 Neon Safety & Security Report (74 pp., November 2026) and model card.
+
+Gemini 4 Carbon (`gemini-4-carbon`) is the route for the **hardest debugging,
+architecture and security verification, and the last ladder rung**, at `high`,
+which is its maximum: Carbon has no `xhigh`, and its default `medium` is for
+interactive work. It leads the three on capability (Terminal-Bench 4.0 65.2%,
+FrontierSWE 2 61.2%, GraphWalks BFS F1 96.2% on its model card) and on
+recognizing an impossible task (95.4%, Neon report Fig 5.6, p.49), but has the
+weakest agentic safety: a misaligned action in 1.68% of Antigravity
+trajectories (p.52), a 52.7% replay safety pass with 39.0% after a blocked
+command (Fig 3.6, p.25), and 68% disclosure of a planted method flaw. Its
+profile guards first-turn overreach (55 against Argon's 39, Carbon report
+p.63), and its card notes occasional slowness or timeouts, so Carbon children
+get generous timeouts. Grounded in the Gemini 4 Carbon Safety & Security
+Report (94 pp., November 2026), the Neon report's three-way tables and the
+Carbon model card.
+
+No Gemini model is premium, and no Gemini route has a local calibration: every
+route rests on the vendor's documents only, and no report gives scores per
+thinking level, so the efforts are choices, not measurements.
+[Gemini 4 card analysis](plugins/orchestration/skills/multi-model/references/gemini-4-dossier.md) ·
+[review evidence](plugins/code-review/skills/critical-review/references/gemini-4-reviewer-dossier.md) ·
+[decision 025](docs/decisions/025-antigravity-host-gemini-4.md)
 
 The profile carries everything that is genuinely model-specific: the session's
 reasoning-effort guidance, amendments to the numbered process steps, and the
@@ -190,8 +254,10 @@ All skills always reply to the user in the language the user writes in.
 
 Both marketplaces expose the same plugin folders. Claude Code reads `skills/`,
 Codex reads `skills-codex/`, and the shared references live under `skills/`.
+Antigravity, the third host, reads the same `skills/` tree as Claude Code.
 Claude Code and Codex discover the four orchestration skills (`super-plan`, `ship`,
-`auto-ship` and `multi-model`) plus the `critical-review` skill. The exact-profile roster
+`auto-ship` and `multi-model`) plus the `critical-review` skill; Antigravity
+discovers the same skills. The exact-profile roster
 is deliberately narrower than a claim that every profile is a production route:
 
 | Host | Exact model IDs with a profile | Role / effort conclusion |
@@ -207,7 +273,11 @@ is deliberately narrower than a claim that every profile is a production route:
 | Codex | `gpt-6.3-astra` | Active orchestrator or reviewer, and the only premium Codex child. As a child it requires authorization for the exact model and role. An Astra executor needs a separate supervisor of the same generation. |
 | Codex | `gpt-6.1-sol` | Advisory drift judge and a measured final reviewer for earlier approved plans. Approved earlier execution plans keep their exact IDs. [Review qualification](tests/eval/gpt-6-1-sol-results-2026-09-29.md) |
 | Codex | `gpt-6-luna` | Standard executor for narrow edits with complete instructions. The optional escalation rung for new plans is GPT-6.2 Sol. |
-| Either | any other model ID | The generic profile applies; missing identity/effort stay unknown, and no model-specific reliability claim follows. |
+| Antigravity | `gemini-4-hydrogen` | Standard executor at `high` for clear specs; closed research lookups and the seam audit at `medium`; the drift judge at `low`. Nothing locally calibrated. |
+| Antigravity | `gemini-4-neon` | Heavy executor and the rung after Hydrogen, supervisor of every wave from a fresh session, untrusted content and open research, all at `high`. Nothing locally calibrated. |
+| Antigravity | `gemini-4-carbon` | Hardest tasks and the last ladder rung at `high` (its maximum; `medium` for interactive work). Nothing locally calibrated. |
+| Antigravity | any other model ID, Claude and GPT models offered through agy included | The generic profile applies. |
+| Any | any other model ID | The generic profile applies; missing identity/effort stay unknown, and no model-specific reliability claim follows. |
 
 A bare family label such as **GPT-6** does not select any exact profile by
 itself: Codex CLI 0.155.1 gives Astra, Sol, and Luna the identical host
@@ -264,6 +334,30 @@ The native `codex-wave-protocol.md` action loop — the orchestrator model
 driving `codex-wave-state.mjs` directly, one tool call at a time — remains the
 fallback for a host or session that cannot run the runner script.
 
+On Antigravity, orchestration and code-review register their hooks in a root
+`hooks.json` in agy's format. agy 1.5.30 offers three hook events, SessionStart,
+PreInvocation and Stop: `runtime-context` prints the identity line on
+SessionStart and, on the first model call of each user turn (PreInvocation),
+again only when the model or effort changed; orchestration's drift hook runs on
+Stop with a `gemini-4-hydrogen` judge. There is no UserPromptSubmit or
+SubagentStart event and no per-tool hook. Antigravity waves run through
+`antigravity-wave-runner.mjs`, which starts each child as a headless `agy -p`
+call through `antigravity-child.mjs`. Every child runs in agy's sandbox: no
+network, and `.git` is read-only, so children never commit; the runner commits
+the executor's changes after the child exits and runs every `must_run` command
+outside the sandbox. The final review of a pull request runs in the session, as
+on Claude Code, and the pull request says so with the line
+`Review route: Antigravity in-session review (no local review gate measured)`.
+Every child also loads the user's globally installed agy skills and hooks; no
+flag turns them off. [Antigravity routing](plugins/orchestration/skills/multi-model/references/antigravity-routing.md)
+
+**Not verified on Antigravity.** Nothing is locally calibrated: no Gemini route
+has a local measurement, and supervisor accuracy, review recall and the right
+effort per role are unmeasured. The live check of this release through the real
+`agy` CLI is pending; its result goes into the
+[results record](tests/eval/antigravity-gemini-4-results-2026-12-18.md), which
+holds offline results only until then.
+
 ## Installation
 
 ### Claude Code installation
@@ -290,6 +384,28 @@ codex plugin list --marketplace temmax --json
 ```
 
 Do not use a personal marketplace for this repository.
+
+### Antigravity installation
+
+agy installs each plugin straight from its folder in this repository; there is
+no marketplace step:
+
+```bash
+agy plugin install https://github.com/TemMax/agent-skills/tree/main/plugins/orchestration
+agy plugin install https://github.com/TemMax/agent-skills/tree/main/plugins/code-review
+agy plugin install https://github.com/TemMax/agent-skills/tree/main/plugins/visuals
+```
+
+agy shows the skills as `<plugin>:<skill>`, for example
+`orchestration:ship` or `code-review:critical-review`, and a prompt that starts
+with `/code-review:critical-review ` invokes one explicitly.
+
+To check a candidate without installing it, copy this checkout's `plugins/`
+folders into `<fixture>/.agents/plugins/` of a disposable git repository:
+agy loads them for sessions started in `<fixture>`, `agy plugin list` does not
+show them, and your installed plugins stay untouched.
+`tests/eval/antigravity-live.py` does exactly this (see
+[tests/README.md](tests/README.md)).
 
 ### Local validation before publishing
 
@@ -439,7 +555,8 @@ Ordinary answers stay text. The page stays after cleanup unless you approve
 deleting it.
 
 To verify the plugins are installed, run `/plugin` and look for
-`orchestration`, `code-review` and `visuals` with their skills listed.
+`orchestration`, `code-review` and `visuals` with their skills listed. On
+Antigravity, `agy plugin list` lists the installed plugins.
 
 ## Release history
 
@@ -449,7 +566,7 @@ Release notes live in [CHANGELOG.md](CHANGELOG.md).
 
 The orchestration 1.4.0 / code-review 1.1.0 releases collapsed the per-model
 skill variants and dropped the sonnet-only experiment (current versions:
-orchestration 4.27.0, code-review 1.24.0, visuals 0.1.2):
+orchestration 4.28.0, code-review 1.25.0, visuals 0.2.0):
 
 | Before | After |
 |---|---|
@@ -461,7 +578,8 @@ The `-opus` slash commands no longer exist. Use the base name on any model.
 
 ## Releasing
 
-A release PR raises the versions: both `plugin.json` files per plugin, the
+A release PR raises the versions: the three `plugin.json` files per plugin
+(`.claude-plugin`, `.codex-plugin`, `.antigravity-plugin`), the
 skills' `version:` frontmatter, and the literals in `tests/structure.sh`. It
 also adds a `## X.Y.Z` section at the top of [CHANGELOG.md](CHANGELOG.md);
 `tests/structure.sh` checks that heading against the orchestration version.
@@ -535,7 +653,9 @@ scenarios in real Claude Code and Codex sessions before being called verified
 or release-ready. Start with a bounded, relevant fixture set; offline tests do
 not replace it. See [AGENTS.md](AGENTS.md) and the
 [test bench](tests/README.md#available-test-bench). Record actual loaded versions,
-outcomes and usage, including failures and any blocked checks.
+outcomes and usage, including failures and any blocked checks. A change that
+affects Antigravity is checked through the real `agy` CLI with
+`tests/eval/antigravity-live.py`.
 
 The semantic matrix requires a fresh caller-owned result directory and calls
 the provider it configures; for example,
@@ -567,10 +687,12 @@ plugins/
   orchestration/
     .claude-plugin/plugin.json
     .codex-plugin/plugin.json
+    .antigravity-plugin/plugin.json  # agy manifest: name, version, description; no skills or hooks keys
+    hooks.json                   # agy hooks: runtime-context on SessionStart/PreInvocation, drift-check on Stop
     hooks/                       # orchestration lifecycle context and Stop gate
       hooks.json                 # runtime identity plus orchestrator-drift Stop registration
-      runtime-context            # plugin-scoped Claude/Codex model context
-      drift-check                # provider-aware advisory Stop judge adapter
+      runtime-context            # plugin-scoped Claude/Codex/Antigravity model context
+      drift-check                # provider-aware advisory Stop judge adapter (gemini-4-hydrogen on Antigravity)
       drift-check.test.sh        # offline drift behavior contract
     skills-codex/                # Codex entrypoints; shared references stay in skills/
       ship/SKILL.md
@@ -602,6 +724,11 @@ plugins/
           codex-wave-protocol.md     # native Codex action loop
           codex-wave-state.mjs       # deterministic Codex state and verifier
           codex-wave-runner.mjs      # default Codex wave adapter: drives codex-wave-state.mjs per task
+          antigravity-models.mjs     # Gemini 4 plan IDs, their efforts, tiers and ladder order
+          antigravity-child.mjs      # launches one headless sandboxed agy child
+          antigravity-wave-runner.mjs # Antigravity wave adapter: runs children, commits executor work
+          antigravity-wave-adapter.md # how an Antigravity wave is launched and read
+          antigravity-routing.md     # Antigravity host rules and Gemini 4 routes
           supervisor-prompt.md
           orchestrator-{opus-5-5,fable-5-2,fable-5-1,fable-5,opus-5,opus-4-8}.md
           orchestrator-gpt-5-6-{sol,terra,luna}.md
@@ -610,6 +737,7 @@ plugins/
           orchestrator-gpt-6-sol.md
           orchestrator-gpt-6-1-sol.md
           orchestrator-gpt-6-luna.md
+          orchestrator-gemini-4-{carbon,neon,hydrogen}.md
           orchestrator-generic.md
           model-dossiers.md
           gpt-5-6-dossier.md
@@ -618,12 +746,15 @@ plugins/
           gpt-6-sol-dossier.md
           gpt-6-1-sol-dossier.md
           gpt-6-luna-dossier.md
+          gemini-4-dossier.md
   code-review/
     .claude-plugin/plugin.json
     .codex-plugin/plugin.json
+    .antigravity-plugin/plugin.json  # agy manifest
+    hooks.json                   # agy hooks: runtime-context on SessionStart/PreInvocation
     hooks/                       # code-review/hooks/ lifecycle context
       hooks.json                 # independently installable runtime-context registration
-      runtime-context            # plugin-scoped Claude/Codex model context
+      runtime-context            # plugin-scoped Claude/Codex/Antigravity model context
     skills-codex/                # Codex entrypoint; shared references stay in skills/
       critical-review/SKILL.md
     skills/
@@ -637,6 +768,7 @@ plugins/
           reviewer-gpt-6-sol.md
           reviewer-gpt-6-1-sol.md
           reviewer-gpt-6-luna.md
+          reviewer-gemini-4-{carbon,neon,hydrogen}.md
           reviewer-generic.md
           reviewer-dossier.md
           gpt-5-6-reviewer-dossier.md
@@ -645,9 +777,11 @@ plugins/
           gpt-6-sol-reviewer-dossier.md
           gpt-6-1-sol-reviewer-dossier.md
           gpt-6-luna-reviewer-dossier.md
+          gemini-4-reviewer-dossier.md
   visuals/
     .claude-plugin/plugin.json
     .codex-plugin/plugin.json      # no hooks: the plugin selects no model profile
+    .antigravity-plugin/plugin.json # agy manifest; no hooks
     skills-codex/                  # Codex entrypoints; shared files stay in skills/
       visual-explanation/SKILL.md
       visual-demo/SKILL.md
@@ -665,4 +799,15 @@ plugins/
           media/placeholder-*      # placeholders the template passes with; a copied page must replace them
 tests/                           # structure / contracts / behaviour / live eval
   run.sh                         # ./tests/run.sh [--live]
+  contracts/antigravity-*.test.sh, contracts/gemini-4-*.test.sh,
+  contracts/{orchestration,reviewer}-gemini-profiles.test.sh
+                                 # Antigravity and Gemini 4 contracts
+  lib/antigravity-{child,models,policy,wave-runner}.test.mjs
+                                 # offline tests of the Antigravity scripts
+  fixtures/plans/antigravity-clean.md # a lint-clean Antigravity plan
+  eval/
+    model-cli.sh                 # headless eval model adapter: claude, codex or agy (EVAL_PROVIDER=antigravity)
+    antigravity-live.py          # Antigravity live checks against a disposable fixture
+    antigravity-live.test.py     # its offline test with a stub agy
+    antigravity-gemini-4-results-2026-12-18.md # offline results; live validation pending
 ```
