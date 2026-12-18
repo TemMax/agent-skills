@@ -99,8 +99,15 @@ function prepareExecutorWorktree(id) {
   if (branchExists) return
   const added = spawnSync('git', ['-C', options.repo, 'worktree', 'add', worktree, '-b', 'wave/' + id, wave.base], { encoding: 'utf8' })
   if (added.status !== 0) return
+  // The runner makes the links: the sandboxed executor could create them but
+  // not read their targets without the read rules below.
+  try { applyLinks(options.repo, worktree, wave.worktree?.links || []) } catch (error) { log(id + ': ' + error.message) }
   if (shareBuilds !== 'off') seedBuildDirs(options.repo, worktree, { skip: wave.worktree?.links || [] })
 }
+// Paths outside a child's workspace that it must read: the targets of the
+// worktree links, and for a review checkout that links the executor's build
+// outputs, the executor's worktree.
+const linkTargets = (wave.worktree?.links || []).map(link => join(options.repo, link))
 if (recovery) {
   wave.recovery = Object.fromEntries(Object.entries(recovery.tasks).map(([id, saved]) => [id, { ...saved, report: recoveredReport(saved.report),
     ...(continuation?.tasks[id] ? { continuation: { note: continuation.tasks[id].note, verdicts: continuation.tasks[id].verdicts } } : {}) }]))
@@ -202,7 +209,8 @@ async function agent(prompt, opts) {
     const child = await runChild({ agy, role: childRole, prompt: input, model: opts.model, effort: opts.effort,
       cwd: checkout || executorWorktree(id), outPrefix: prefix, schema: opts.schema,
       conversation: resumed ? session.conversationId : undefined,
-      timeoutSec: Number(options['timeout-min']) * 60, gitDir })
+      timeoutSec: Number(options['timeout-min']) * 60, gitDir,
+      readRoots: [...linkTargets, ...(checkout && shareBuilds === 'executor' ? [executorWorktree(id)] : [])] })
     entry.seconds = (Date.now() - stageStart) / 1000
     // A resumed conversation reports its running total: count the difference.
     const before = resumed ? conversationUsage.get(session.conversationId) : undefined

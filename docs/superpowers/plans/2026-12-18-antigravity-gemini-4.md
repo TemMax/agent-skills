@@ -43,7 +43,14 @@ pointers.
 
 ## Review cycles
 
-(none yet)
+1. 2026-12-18, head `a321fbc`. Findings, all fixed in the next commit:
+   hook commands used `$PLUGIN_ROOT`, which agy's own validator says older
+   agy versions do not set (now `./hooks/<name>`); a wave with worktree links
+   left the links to the sandboxed executor and gave neither child a read rule
+   for their targets (the runner now links and adds the rules); the
+   Antigravity executor prompt had an empty line where a Claude-only line was
+   dropped. Set aside: writable roots outside the worktree are not opened to
+   a sandboxed child (documented as a limit).
 
 ## Review Focus
 

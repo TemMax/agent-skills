@@ -329,7 +329,7 @@ function executorPrompt(t) {
     ]),
     ...worktreeLinks.map((l) => '- ln -s ' + wave.repoPath + '/' + l + ' ' + worktree + '/' + l
       + '   (untracked build config — skip if it exists; never open, print or copy it)'),
-    runnerCommits ? null : '  (if the worktree and branch already exist from a prior attempt, reuse them as they are)',
+    ...(runnerCommits ? [] : ['  (if the worktree and branch already exist from a prior attempt, reuse them as they are)']),
     '- git -C ' + worktree + ' merge-base --is-ancestor ' + wave.base + ' origin/' + wave.defaultBranch,
     '  (must exit 0; if it does not, STOP and report — do not pick another base)',
     'Build-system commands (gradle, cargo, npm, pnpm, yarn, make, mvn and the',

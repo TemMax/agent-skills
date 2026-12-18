@@ -3,14 +3,14 @@
     "SessionStart": [
       {
         "type": "command",
-        "command": "\"$PLUGIN_ROOT/hooks/runtime-context\"",
+        "command": "./hooks/runtime-context",
         "timeout": 30
       }
     ],
     "PreInvocation": [
       {
         "type": "command",
-        "command": "\"$PLUGIN_ROOT/hooks/runtime-context\"",
+        "command": "./hooks/runtime-context",
         "timeout": 30
       }
     ]

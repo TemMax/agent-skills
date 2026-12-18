@@ -21,7 +21,7 @@ assert isinstance(h,dict)
 for ev in ("SessionStart","PreInvocation"):
     lst=h[ev]
     assert isinstance(lst,list) and len(lst)==1
-    assert lst[0]["command"]=='"$PLUGIN_ROOT/hooks/runtime-context"'
+    assert lst[0]["command"]=="./hooks/runtime-context"
 PY
   then pass "$file parses with top-level hooks $keys, runtime-context on SessionStart and PreInvocation"
   else fail "$file shape"; fi
@@ -41,7 +41,7 @@ assert isinstance(h,dict) and list(h.keys())==["Stop"]
 lst=h["Stop"]
 assert isinstance(lst,list) and len(lst)==1
 assert lst[0]["type"]=="command"
-assert lst[0]["command"]=='"$PLUGIN_ROOT/hooks/drift-check"'
+assert lst[0]["command"]=="./hooks/drift-check"
 assert lst[0]["timeout"]==360
 PY
 then pass "$file drift-check hook has one Stop handler running hooks/drift-check with timeout 360"

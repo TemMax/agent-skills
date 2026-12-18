@@ -103,6 +103,22 @@ test('the executor runs in the task worktree; the judge in another checkout with
   assert.equal(flag(exec[0], '--print-timeout'), (45 * 60) + 's')
 })
 
+test('worktree links: the runner links them and both children may read their targets', t => {
+  const f = fixture(t)
+  // An untracked build config the launcher detects (beside a gradlew) and links into every worktree.
+  writeFileSync(join(f.repo, 'gradlew'), '')
+  writeFileSync(join(f.repo, 'local.properties'), 'sdk.dir=/nowhere\n')
+  const r = run(f)
+  assert.equal(r.status, 0, r.stderr)
+  const target = join(realpathSync(f.repo), 'local.properties')
+  for (const name of ['exec-1', 'judge-1']) {
+    const settings = JSON.parse(readFileSync(join(f.out, 'one', name + '.settings.json'), 'utf8'))
+    assert.ok(settings.permissions.allow.map(rule => rule.replace(f.repo, realpathSync(f.repo))).includes('read_file(' + target + ')'), name)
+  }
+  assert.equal(readFileSync(join(worktree(f), 'local.properties'), 'utf8'), 'sdk.dir=/nowhere\n')
+  assert.deepEqual(f.git('show', '--name-only', '--format=', 'wave/one').split('\n').filter(Boolean), ['src/one.txt'])
+})
+
 test('an executor that changes nothing gets no commit and the task is not ok', t => {
   const f = fixture(t); const r = run(f, 'nochange')
   assert.equal(r.status, 1, r.stderr)

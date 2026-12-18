@@ -73,6 +73,11 @@ stop and report why.
   and the checks then find no commits on the branch.
 - An executor edits files in its task worktree. A reviewer cannot write
   files; a review that changes its checkout anyway is discarded.
+- The runner makes the plan's worktree links in the task worktree and lets
+  both children read their targets. The plan's writable roots outside the
+  worktree (a Gradle or Cargo home) are not opened to a child: a build that
+  must write there fails inside the sandbox and passes only in the runner's
+  own checks.
 - A `must_run` command that needs the network cannot pass inside a child. The
   executor names in its report what it could not run and why; the runner's
   own checks run every `must_run` outside the sandbox.
