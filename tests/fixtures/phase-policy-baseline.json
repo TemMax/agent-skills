@@ -233,13 +233,13 @@
       "9e43dd8b6b4af484dad0b3a48f005e6575441f0231d28807361c4ad552df8819",
       "cf6f7ac608a5e1f53946a86faab9f2dcd8204933f1aa97d493c8620de2e5b1d8",
       "fff789ac89c552e7280585bdc33928222b715739fbb2a4e59fcc2509cd716067",
-      "96cb5a50bf34fe0e5bb4f44f6a86927e0f7079bc7916084b3a91ace244f37bff",
+      "db5e4aeda8fae7ce99a30b46a00fb308df365b006b74d0f31537d2ebfcd4a9a5",
       "b0c25ac42bdd4d180a2ecba9fb9936e4f50460a6ad889e3ec1826645d7cdc164",
       "a95427d562db3d653b3f742eaaa48133e9197a5e76bec4d4b08df128db74b288",
       "0561412c5cb20100fcaf2b4d98ae730bc6f6eb673728ee7897cbdee384020a1b",
       "66e5329132956b90bbb477e640f02238e9de13d725b1ae13892104d1996852ef",
       "0983c72aebf84105e6a4cb36e3b10d8444a3e4f9157b2d186cec59bd74b0622c",
-      "1eec3380a1be57a5a0fead0e19471f607aa5dd03b8a2493d2cbf71be2db848d3",
+      "d1445f5966c019e437e84c2eb37e242aa61fb663fdf952d1da5370b50da089c0",
       "26d0099da6f68ceb95f09a577099a8ac4f2d7058ee4cfb9bfd482b217e70eeb8",
       "158d8c0ca2789caa2a3eb8180d8717aa43b602d58588a908e5d3a824f5fe8657",
       "cbaaff4834a4d048330af68ac0db20ed509350723fbcb20181906de4ad4b1caf",
@@ -1407,6 +1407,20 @@
       "old": "73843bd55abfad2c936cfd18c97513497d852cc4aa095a9a71531fc601272189",
       "new": "d1958462365ddfc131099a8105de34726c53869e4b60e4a8e409acb8f7cf2172",
       "reason": "ADR 021 updates the named Codex roles, current evidence or exact-generation approval in this paragraph."
+    }
+  ],
+  "antigravity_review_host_amendment": [
+    {
+      "path": "plugins/code-review/skills/critical-review/SKILL.md",
+      "old": "96cb5a50bf34fe0e5bb4f44f6a86927e0f7079bc7916084b3a91ace244f37bff",
+      "new": "db5e4aeda8fae7ce99a30b46a00fb308df365b006b74d0f31537d2ebfcd4a9a5",
+      "reason": "Step 0 effort rule: adds the Antigravity case (effort from the context line, taken from the session's model ID; never read `CLAUDE_EFFORT` on Antigravity); existing sentences unchanged."
+    },
+    {
+      "path": "plugins/code-review/skills/critical-review/SKILL.md",
+      "old": "1eec3380a1be57a5a0fead0e19471f607aa5dd03b8a2493d2cbf71be2db848d3",
+      "new": "d1445f5966c019e437e84c2eb37e242aa61fb663fdf952d1da5370b50da089c0",
+      "reason": "Step 0 profile table: adds the `gemini-4-carbon`, `gemini-4-neon` and `gemini-4-hydrogen` rows above `unknown` for Antigravity."
     }
   ]
 }
