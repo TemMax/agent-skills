@@ -101,8 +101,9 @@ verdicts, `wallSeconds`, `children` and `usage`. Each child record has
 `task`, `role` (`exec` or `judge`), `model`, `effort`, `ok`, `seconds`,
 `usage`, `conversationId` when agy reported one, and `reason` when the call
 failed. `usage` totals `input`, `cacheCreation` (always 0), `cacheRead` and
-`output`, thinking tokens included in `output`; a continued conversation
-counts only what it added.
+`output`. agy's output count already contains the thinking tokens, so `output`
+is that count as reported; a child record also shows its `thinking` share. A
+continued conversation counts only what it added.
 
 ## Reading a stop
 

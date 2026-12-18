@@ -224,7 +224,8 @@ async function agent(prompt, opts) {
     }
     usage.input += counted.input
     usage.cacheRead += counted.cacheRead
-    usage.output += counted.output + counted.thinking
+    // agy's output_tokens already contain the thinking tokens.
+    usage.output += counted.output
     entry.usage = counted
     // Rejected answers still consumed tokens; account for reported usage before
     // deciding whether the child or artifact integrity permits acceptance.

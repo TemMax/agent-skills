@@ -181,9 +181,15 @@ Carbon is premium because of the subscription quota, not the API price: on
 18 December 2026 one review at `high` took 9% of the five-hour quota on Carbon
 against 1% on Neon (one run each). A plan names Carbon only with a recorded
 `approvals.premium`; without it the default ladder ends at Neon, which then
-also takes the hardest tasks. No Gemini route has a local calibration: every
-route rests on the vendor's documents only, and no report gives scores per
-thinking level, so the efforts are choices, not measurements.
+also takes the hardest tasks. Local runs on 18 December 2026 checked four
+roles on small fixtures: Hydrogen at `high` as executor, Neon at `high` as
+supervisor, the in-session review on Neon and Hydrogen at `high`, and Hydrogen
+at `low` as the drift judge
+([supervisor and drift judge](tests/eval/gemini-4-calibration-results-2026-12-18.md),
+[executor and review](tests/eval/gemini-4-executor-review-results-2026-12-18.md)).
+Every other route rests on the vendor's documents only. No report gives scores
+per thinking level and each local run tried one effort, so the efforts are
+choices, not measured optima.
 [Gemini 4 card analysis](plugins/orchestration/skills/multi-model/references/gemini-4-dossier.md) ·
 [review evidence](plugins/code-review/skills/critical-review/references/gemini-4-reviewer-dossier.md) ·
 [decision 025](docs/decisions/025-antigravity-host-gemini-4.md)
@@ -350,14 +356,20 @@ call through `antigravity-child.mjs`. Every child runs in agy's sandbox: no
 network, and `.git` is read-only, so children never commit; the runner commits
 the executor's changes after the child exits and runs every `must_run` command
 outside the sandbox. The final review of a pull request runs in the session, as
-on Claude Code, and the pull request says so with the line
+on Claude Code, and the pull request says so with one line. For a session on
+`gemini-4-neon` or `gemini-4-hydrogen` at `high` it is
+`Review route: Antigravity in-session review on <model> at high (measured 2026-12-18: clean 5/5, planted 5/5)`;
+for any other model or effort it is
 `Review route: Antigravity in-session review (no local review gate measured)`.
 Every child also loads the user's globally installed agy skills and hooks; no
 flag turns them off. [Antigravity routing](plugins/orchestration/skills/multi-model/references/antigravity-routing.md)
 
-**Not verified on Antigravity.** Nothing is locally calibrated: no Gemini route
-has a local measurement, and supervisor accuracy, review recall and the right
-effort per role are unmeasured. The live check of this release through the real
+**Not verified on Antigravity.** The local runs are small: one lane of four
+closed tasks for the executor, four scenarios for the supervisor, one fixture
+for the review and 16 cases for the drift judge. Carbon in any role, Neon as
+executor, the research routes, a rework or an escalation on a real model,
+review recall on a real pull request and the right effort per role are
+unmeasured. The live check of the first Antigravity release through the real
 `agy` CLI ran once per case; the
 [results record](tests/eval/antigravity-gemini-4-results-2026-12-18.md) lists
 the runs and what was not run live.
@@ -570,7 +582,7 @@ Release notes live in [CHANGELOG.md](CHANGELOG.md).
 
 The orchestration 1.4.0 / code-review 1.1.0 releases collapsed the per-model
 skill variants and dropped the sonnet-only experiment (current versions:
-orchestration 4.28.1, code-review 1.25.0, visuals 0.2.0):
+orchestration 4.28.2, code-review 1.25.0, visuals 0.2.0):
 
 | Before | After |
 |---|---|

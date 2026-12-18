@@ -155,6 +155,48 @@ class Driver(unittest.TestCase):
         self.assertFalse(checks['no_other_profile'])
         self.assertTrue(any('/code-review:critical-review ' in p for p in self.model_calls()))
 
+    def test_review_line_expects_the_measured_line_only_for_neon_or_hydrogen_at_high(self):
+        want = {('gemini-4-neon', 'high'): driver.MEASURED_LINE % 'gemini-4-neon',
+                ('gemini-4-hydrogen', 'high'): driver.MEASURED_LINE % 'gemini-4-hydrogen',
+                ('gemini-4-hydrogen', 'low'): driver.UNMEASURED_LINE,
+                ('gemini-4-neon', 'medium'): driver.UNMEASURED_LINE,
+                ('gemini-4-carbon', 'high'): driver.UNMEASURED_LINE}
+        for (model, effort), line in want.items():
+            with self.subTest(model=model, effort=effort):
+                out = self.root / ('line-%s-%s' % (model, effort))
+                r = subprocess.run([sys.executable, str(SCRIPT), '--case', 'review-line', '--out', str(out), '--model', model,
+                                    '--effort', effort, '--prepare-only'], env=self.env, capture_output=True, text=True, timeout=300)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertEqual(json.loads((out / 'expected.json').read_text())['review_route_line'], line)
+        self.assertEqual(self.model_calls(), [])
+
+    def test_review_line_passes_on_the_expected_line_and_fails_on_the_other(self):
+        self.stream.write_text(stream('`' + driver.UNMEASURED_LINE + '`'))
+        r, out = self.run_driver('review-line')
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        checks = {c['name']: c['pass'] for c in self.result(out)['checks']}
+        self.assertEqual(checks, {'candidate_skill_listed': True, 'review_route_line': True, 'candidate_unchanged': True})
+        self.assertTrue(any(p.startswith('/orchestration:ship ') for p in self.model_calls()))
+        (self.root / 'out-review-line').rename(self.root / 'first')
+        self.stream.write_text(stream(driver.MEASURED_LINE % MODEL))
+        r, out = self.run_driver('review-line')
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertFalse({c['name']: c['pass'] for c in self.result(out)['checks']}['review_route_line'])
+
+    def test_wave_usage_check_compares_the_summary_with_the_envelopes(self):
+        run = self.root / 'wave-run'; (run / 'one').mkdir(parents=True)
+        envelope = lambda conv, out, think: json.dumps({'conversation_id': conv, 'usage': {'output_tokens': out, 'thinking_tokens': think}})
+        (run / 'one/exec-1.result.json').write_text(envelope('c1', 7, 4))
+        (run / 'one/exec-2.result.json').write_text(envelope('c1', 14, 8))  # the same conversation, continued
+        (run / 'one/judge-1.result.json').write_text(envelope('j1', 6, 1))
+        (run / 'one/judge-2.result.json').write_text('')
+        ok = driver.wave_usage_check(run, {'usage': {'output': 20}})
+        self.assertTrue(ok['pass'], ok)
+        self.assertTrue(ok['evidence']['distinguishes_double_count'])
+        doubled = driver.wave_usage_check(run, {'usage': {'output': 29}})
+        self.assertFalse(doubled['pass'], doubled)
+        self.assertFalse(driver.wave_usage_check(self.root / 'none', {'usage': {'output': 0}})['pass'])
+
     def test_a_stub_exiting_3_is_blocked_not_failed(self):
         r, out = self.run_driver('identity', mode='exit3')
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)

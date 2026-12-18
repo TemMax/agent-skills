@@ -45,8 +45,18 @@ relative_links_resolve() {
 }
 check "every relative link resolves, the dossier link included" "relative_links_resolve"
 
-check "PR body review-route line is present verbatim" \
+check "PR body review-route line for an unmeasured model is present verbatim" \
   "grep -qxF 'Review route: Antigravity in-session review (no local review gate measured)' '$ROUTING'"
+check "PR body review-route line for a measured model is present verbatim" \
+  "grep -qxF 'Review route: Antigravity in-session review on <model> at high (measured 2026-12-18: clean 5/5, planted 5/5)' '$ROUTING'"
+check "the measured line is tied to Neon or Hydrogen with effort=high" \
+  "grep -qF '\`gemini-4-neon\` or \`gemini-4-hydrogen\` with \`effort=high\`' '$ROUTING'"
+check "routing no longer says that no route has a local run" \
+  "! grep -qiE 'No local calibration exists|No Gemini route has a|No local run has checked' '$ROUTING'"
+check "routing names the local executor and supervisor results" \
+  "grep -qF '12 of 12 closed single-module tasks' '$ROUTING' && grep -qF '11 of 11 calls on four scenarios' '$ROUTING'"
+check "routing keeps Carbon and the Neon executor unmeasured" \
+  "grep -qF 'Unmeasured: Carbon in any role, Neon as executor' '$ROUTING'"
 
 check "routing says Carbon is the premium Gemini model" \
   "grep -q '\`gemini-4-carbon\` is the premium Gemini model' '$ROUTING'"

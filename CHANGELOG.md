@@ -4,6 +4,48 @@ Release notes for the orchestration, code-review and visuals plugins,
 newest first. Each release is one `## X.Y.Z` section named after the
 orchestration version; a code-review or visuals bump is stated inside it.
 
+## 4.28.2
+
+### Highlights
+
+**multi-model**
+- Antigravity wave totals no longer count thinking tokens twice
+- Gemini routes now cite the local runs of 18 December 2026
+- Still unmeasured: Carbon, Neon as executor, research routes
+
+**ship**
+- A Neon or Hydrogen review at high gets a "measured" PR line
+- Any other Gemini model or effort keeps the "not measured" line
+
+Orchestration 4.28.2 applies to Antigravity, Claude Code and Codex;
+code-review stays at 1.25.0 and visuals at 0.2.0. Only Antigravity sessions
+and waves behave differently.
+
+**What was wrong.** agy reports a call's output tokens with its thinking
+tokens already inside (`total_tokens` is input plus output). The Antigravity
+wave runner added the thinking tokens to the output once more, so
+`usage.output` in a wave's `summary.json` was too high: 56,737 where the
+calls' own envelopes summed to 34,255. Separately, `antigravity-routing.md`
+still said that no Gemini route had a local run and that no review gate had
+been measured, after both were done on 18 December 2026.
+
+**What changes.** The runner's `usage.output` is agy's output count as
+reported; a child record still shows its `thinking` share. The routing file
+now names what was run locally: `gemini-4-hydrogen` at `high` as executor (12
+of 12 closed tasks), `gemini-4-neon` at `high` as supervisor (11 of 11 calls
+on four scenarios), `gemini-4-hydrogen` at `low` as the drift judge (47 of 48
+calls) and the in-session review on Neon and Hydrogen at `high` (clean 5/5,
+planted 5/5 on one fixture). No route changed. On Antigravity, ship writes
+`Review route: Antigravity in-session review on <model> at high (measured 2026-12-18: clean 5/5, planted 5/5)`
+into the pull request when the session runs one of those two models at `high`,
+and the earlier "no local review gate measured" line otherwise.
+
+**Limits.** The local runs are small fixtures at one effort per role; they
+show that a route works there, not a rate in real work. The reviewer profiles
+of code-review 1.25.0 were not changed and still say that no review gate has
+been measured for Neon and Hydrogen. Token totals of waves recorded before
+this release keep the doubled thinking share.
+
 ## 4.28.1
 
 ### Highlights
