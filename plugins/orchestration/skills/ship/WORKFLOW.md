@@ -61,12 +61,18 @@ switch models, grant hook enforcement, or change the plan/subagent ID allowlists
 | `gpt-6.2-sol` | `../multi-model/references/orchestrator-gpt-6-2-sol.md` |
 | `gpt-6.1-sol` | `../multi-model/references/orchestrator-gpt-6-1-sol.md` |
 | `gpt-6-luna` | `../multi-model/references/orchestrator-gpt-6-luna.md` |
+| `gemini-4-carbon` | `../multi-model/references/orchestrator-gemini-4-carbon.md` |
+| `gemini-4-neon` | `../multi-model/references/orchestrator-gemini-4-neon.md` |
+| `gemini-4-hydrogen` | `../multi-model/references/orchestrator-gemini-4-hydrogen.md` |
 | unknown | `../multi-model/references/orchestrator-generic.md` |
 
 The alias `gpt-5.6` selects Sol only after the runtime-context handler has
 normalized it to `gpt-5.6-sol`. An exact supplied effort may be used; otherwise
 effort is unknown and receives no effort-specific claim. Always reply to the
 user in the language the user writes in.
+
+On `host=antigravity` only the `gemini-4-*` rows select a model profile; any
+other ID selects generic.
 
 For Codex, load [shared route selection](../multi-model/references/codex-routing.md).
 Available GPT-6 executors under the supervisor chosen at Gate 1 — premium
@@ -84,7 +90,9 @@ and does not ask: it opens the pull request with the explicit line
 `independent review not performed` in the body and in the handoff report,
 and leaves the review and the merge to the user. It never presents its
 own check as an independent review. Claude sessions: unchanged (review in
-the session).
+the session). Antigravity sessions: review in the session too, as
+[Antigravity routing](../multi-model/references/antigravity-routing.md) says;
+there is no review child and no `review` key.
 
 ## What ship owns — and what it does not
 
@@ -219,6 +227,8 @@ from a pre-approved plan. After approval, consume the approved plan’s provider
    `Review route: gpt-6.2-sol final review (measured 2026-11-17: clean 10/10, planted 10/10, PR support 4/4)`.
    When the review child is `gpt-6.1-sol`, the body also carries the line
    `Review route: gpt-6.1-sol final review (measured 2026-09-30: clean 10/10, planted 10/10, PR support 3/4)`.
+   When the session runs on Antigravity, the body also carries the line
+   `Review route: Antigravity in-session review (no local review gate measured)`.
    The body also always carries one line: `Runtime pass: ran with <capability>`
    when step 3's pass ran, naming the capability used, or
    `Runtime pass: skipped — <reason>` when it did not — including when no
@@ -236,7 +246,7 @@ from a pre-approved plan. After approval, consume the approved plan’s provider
    the "Not verified" section above. This step adds no gate and no new
    machinery — a missing or failing capability is not a ship failure.
 4. Invoke `critical-review` on the PR (Codex: a fresh `review` child;
-   Claude: review in the session). Pass the PR
+   Claude: review in the session; Antigravity: review in the session). Pass the PR
    head, acceptance requirements, plan path and verification-output paths;
    do not fork executor conversations or replay all wave transcripts. The child
    reads PR discussion and code through critical-review's own protocol.
