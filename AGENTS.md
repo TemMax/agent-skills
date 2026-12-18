@@ -8,8 +8,12 @@ or edit installed caches. Install updates only from Git after merge. Candidate
 checks use disposable host loading without modifying the installed plugins.
 
 After every user-authorized merge, immediately update the affected installed
-plugins in both Claude Code and Codex from their Git marketplace sources, then
-verify their versions and loading in fresh host sessions. This is part of
+plugins in Claude Code, Codex and Antigravity from their Git sources, then
+verify their versions and loading in fresh host sessions. Claude Code and
+Codex update from the Git marketplace. Antigravity has no marketplace entry and
+no update command: reinstall each affected plugin with
+`agy plugin install https://github.com/TemMax/agent-skills/tree/main/plugins/<name>`
+and confirm the version with `agy plugin list`. This is part of
 completing the merge and does not require another confirmation. If an update or
 check is blocked, report the specific blocker and leave it marked incomplete.
 
