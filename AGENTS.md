@@ -17,6 +17,25 @@ and confirm the version with `agy plugin list`. This is part of
 completing the merge and does not require another confirmation. If an update or
 check is blocked, report the specific blocker and leave it marked incomplete.
 
+A Codex plugin update drops the trust of that plugin's hooks. Codex stores a
+hash per hook that covers the plugin's content, so after an update the hooks
+show as `modified` and Codex silently stops running them: no runtime context
+lines, no drift judge. After updating a plugin in Codex:
+
+1. Read the hook states from the Codex app server (`hooks/list`).
+2. Renew the trust of the updated plugins' hooks only: write their current
+   hashes as `trusted_content_hash` in `~/.codex/config.toml` through the app
+   server (`config/batchWrite`), after a backup copy of the file. Leave every
+   other hook as it is, including the user's own hooks in `~/.codex/hooks.json`;
+   report those that are not `trusted`.
+3. Confirm that `hooks/list` shows `trusted` for every hook of the updated
+   plugins.
+4. Run an ordinary `codex exec` session in an empty disposable directory,
+   without `--dangerously-bypass-hook-trust`, and confirm that it received a
+   `PLUGIN_RUNTIME_CONTEXT_V1` line with `host=codex` for code-review and for
+   orchestration, the two plugins that have hooks. Reading the version from
+   the plugin cache does not show that the hooks run.
+
 ## Live validation is required
 
 Changes to plugin behavior (skill instructions, prompts, hooks, routing or
