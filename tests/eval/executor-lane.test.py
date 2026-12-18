@@ -166,6 +166,48 @@ record('exec', task, 0.0125)
 print(json.dumps({'type': 'result', 'is_error': False, 'result': report, 'usage': USAGE, 'total_cost_usd': 0.0125}))
 '''
 
+# An agy CLI stand-in. The prompt follows -p. An executor writes its module into
+# the worktree it is started in and does not commit: the runner commits.
+AGY_STUB = r'''#!__PYTHON__
+import json, os, subprocess, sys
+from pathlib import Path
+
+argv = sys.argv[1:]
+state = Path(os.environ['STUB_DIR'])
+
+
+def record(entry):
+    fd = os.open(state / 'calls.jsonl', os.O_WRONLY | os.O_APPEND | os.O_CREAT)
+    os.write(fd, (json.dumps(entry) + '\n').encode())
+    os.close(fd)
+
+
+if '--version' in argv:
+    print('0.0.0-stub')
+    sys.exit(0)
+if argv[:2] == ['conversations', 'clean']:
+    record({'role': 'clean', 'argv': argv})
+    sys.exit(0)
+cwd = Path.cwd()
+usage = {'input_tokens': 3, 'cache_read_tokens': 100, 'output_tokens': 5, 'thinking_tokens': 2}
+if '--json-schema' in argv:
+    task = cwd.parent.name
+    green = subprocess.run([sys.executable, '-B', '-m', 'unittest', f'tests.test_{task}'],
+                           cwd=cwd, capture_output=True).returncode == 0
+    verdict = {'ok': green, 'remarks': [], 'violations': [] if green else [
+        {'class': 'must_run', 'rule': 'must_run', 'evidence': 'the command exited non-zero', 'satisfiable': True}]}
+    record({'role': 'judge', 'task': task, 'argv': argv})
+    print(json.dumps({'status': 'SUCCESS', 'structured_output': verdict, 'conversation_id': f'judge-{task}',
+                      'usage': usage}))
+    sys.exit(0)
+task = cwd.name.removeprefix('wave-')
+wrong = task in os.environ.get('STUB_WRONG', '').split(',')
+(cwd / 'lane' / f'{task}.py').write_text((state / 'solutions' / (task + ('.wrong' if wrong else '') + '.py')).read_text())
+record({'role': 'exec', 'task': task, 'argv': argv})
+print(json.dumps({'status': 'SUCCESS', 'response': f'Changed files: lane/{task}.py', 'conversation_id': f'exec-{task}',
+                  'usage': usage}))
+'''
+
 
 def drive(*args, env=None):
     return subprocess.run([sys.executable, '-B', str(DRIVER), *args], capture_output=True, text=True,
@@ -370,6 +412,62 @@ class FullRunTest(Case):
         self.assertTrue(calls)
         self.assertTrue(all('--setting-sources' not in call['argv'] for call in calls))
         self.assertIs(json.loads((out / 'meta.json').read_text())['user_settings'], True)
+
+    def agy_run(self, name, *extra, wrong=''):
+        _, state = self.stub()
+        cli = self.tmp / 'agy-stub'
+        cli.write_text(AGY_STUB.replace('__PYTHON__', sys.executable))
+        cli.chmod(0o755)
+        out = self.tmp / name
+        result = drive('--host', 'antigravity', '--executor', 'gemini-4-hydrogen', '--effort', 'high',
+                       '--out', str(out), '--agy', str(cli), *extra, env={'STUB_DIR': str(state), 'STUB_WRONG': wrong})
+        calls_file = state / 'calls.jsonl'
+        calls = [json.loads(line) for line in calls_file.read_text().splitlines()] if calls_file.exists() else []
+        return result, out, calls
+
+    def test_antigravity_host_runs_its_own_runner_and_deletes_its_conversations(self):
+        result, out, calls = self.agy_run('agy')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        meta = json.loads((out / 'meta.json').read_text())
+        self.assertEqual((meta['host'], meta['supervisor'], meta['cli_version'], meta['user_settings']),
+                         ('antigravity', 'gemini-4-neon', '0.0.0-stub', True))
+        self.assertFalse((out / 'claude-wrapper.sh').exists())
+        outcomes = self.outcomes(out)
+        self.assertEqual(outcomes['host'], 'antigravity')
+        self.assertEqual(outcomes['totals'], {'ok': 4, 'first_attempt_ok': 4, 'failed': 0})
+        self.assertEqual(outcomes['failed_children'], [])
+        self.assertIsNone(outcomes['reported_cost_usd'])
+        ids = sorted(f'exec-{task}' for task in MODULES)
+        self.assertEqual(outcomes['conversations'], {'ids': ids, 'deleted': True, 'exit': 0})
+        self.assertEqual([call['argv'] for call in calls if call['role'] == 'clean'],
+                         [['conversations', 'clean', '-y', *ids]])
+        executors = [call for call in calls if call['role'] == 'exec']
+        self.assertEqual(sorted(call['task'] for call in executors), sorted(MODULES))
+        for call in executors:
+            self.assertEqual(call['argv'][call['argv'].index('--model') + 1], 'gemini-4-hydrogen')
+            self.assertEqual(call['argv'][call['argv'].index('--effort') + 1], 'high')
+        summary = json.loads((out / 'run' / 'summary.json').read_text())
+        self.assertEqual({child['model'] for child in summary['children']}, {'gemini-4-hydrogen'})
+
+    def test_antigravity_model_supervision_and_kept_conversations(self):
+        result, out, calls = self.agy_run('agy-model', '--supervision', 'model', '--keep-conversations', wrong='slug')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        outcomes = self.outcomes(out)
+        self.assertEqual(outcomes['totals'], {'ok': 3, 'first_attempt_ok': 3, 'failed': 1})
+        self.assertNotEqual(outcomes['tasks']['slug']['status'], 'ok')
+        self.assertIs(outcomes['conversations']['deleted'], False)
+        self.assertNotIn('clean', [call['role'] for call in calls])
+        judges = [call for call in calls if call['role'] == 'judge']
+        self.assertGreaterEqual(len(judges), 3)
+        for call in judges:
+            self.assertEqual(call['argv'][call['argv'].index('--model') + 1], 'gemini-4-neon')
+
+    def test_claude_host_outcomes_carry_no_conversations(self):
+        _, out, _ = self.full_run('claude-host')
+        outcomes = self.outcomes(out)
+        self.assertEqual(outcomes['host'], 'claude')
+        self.assertEqual(outcomes['failed_children'], [])
+        self.assertNotIn('conversations', outcomes)
 
     def test_runner_without_a_summary_is_a_blocked_run(self):
         out = self.tmp / 'blocked'

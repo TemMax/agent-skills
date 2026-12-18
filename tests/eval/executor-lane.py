@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Live executor-lane driver: one real wave of four small closed tasks.
 
-Runs the candidate native Claude runner (from a frozen snapshot of the working
-tree's plugins/orchestration) with a chosen executor model and records what
-happened. It measures; it does not decide whether the model is good enough.
+Runs the candidate native runner of one host (--host claude, the default, or
+--host antigravity), from a frozen snapshot of the working tree's
+plugins/orchestration, with a chosen executor model and records what happened.
+It measures; it does not decide whether the model is good enough.
 
 Exit codes: 0 measured (task statuses may be anything), 1 blocked (no readable
 summary or the snapshot changed), 65 the generated plan failed the linter,
@@ -24,6 +25,9 @@ import time
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PLUGIN = Path('plugins/orchestration')
 IGNORE = ('__pycache__', '*.pyc')
+# host -> (runner file, the runner's CLI flag, default supervisor)
+HOSTS = {'claude': ('claude-wave-runner.mjs', '--claude', 'claude-opus-5-5'),
+         'antigravity': ('antigravity-wave-runner.mjs', '--agy', 'gemini-4-neon')}
 
 GITIGNORE = '.worktrees/\n__pycache__/\n*.pyc\n'
 README = '# lane fixture\n\nFour small independent modules with their tests.\n'
@@ -430,6 +434,24 @@ def independent_check(repo, out, base, task_id, command, timeout):
     return green, paths_ok
 
 
+def failed_children(children):
+    """Children the runner did not accept, with its reason: a transport failure shows here."""
+    return [{'task': child.get('task'), 'role': child.get('role'), 'reason': child.get('reason')}
+            for child in children if not child.get('ok')]
+
+
+def clean_conversations(agy, children, keep):
+    """agy keeps every child's conversation; delete the ones this run recorded."""
+    ids = sorted({child['conversationId'] for child in children if child.get('conversationId')})
+    if keep or not ids:
+        return {'ids': ids, 'deleted': False}
+    try:
+        result = run([agy, 'conversations', 'clean', '-y', *ids], timeout=120)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return {'ids': ids, 'deleted': False, 'error': str(error)}
+    return {'ids': ids, 'deleted': result.returncode == 0, 'exit': result.returncode}
+
+
 def task_outcome(status, executor_calls, judge_calls, green, paths_ok):
     """One task's row. The first attempt counts only when the independent re-check
     is green and the branch changed only its own module."""
@@ -441,21 +463,29 @@ def task_outcome(status, executor_calls, judge_calls, green, paths_ok):
 
 def parse_args(argv):
     parser = argparse.ArgumentParser(description='Run one wave of four small closed tasks through the '
-                                     'candidate native Claude runner and record what happened.')
-    parser.add_argument('--executor', required=True, help='Claude model id for the four tasks')
+                                     'candidate native runner of one host and record what happened.')
+    parser.add_argument('--host', choices=sorted(HOSTS), default='claude',
+                        help='whose runner and CLI run the wave (default: claude)')
+    parser.add_argument('--executor', required=True, help='model id of that host for the four tasks')
     parser.add_argument('--out', required=True, help='new or empty result directory')
     parser.add_argument('--effort', default='medium')
-    parser.add_argument('--supervisor', default='claude-opus-5-5')
+    parser.add_argument('--supervisor', help='default: claude-opus-5-5, on antigravity gemini-4-neon')
     parser.add_argument('--supervision', choices=['mechanical', 'model'], default='mechanical')
     parser.add_argument('--max-attempts', type=int, default=2)
     parser.add_argument('--jobs', type=int, default=4)
     parser.add_argument('--timeout-min', type=int, default=20)
     parser.add_argument('--claude', default='claude', help='Claude CLI executable (default: claude)')
+    parser.add_argument('--agy', default='agy', help='Antigravity CLI executable (default: agy)')
     parser.add_argument('--user-settings', action='store_true',
-                        help='let the CLI load user settings, hooks and installed plugins')
+                        help='let the Claude CLI load user settings, hooks and installed plugins; '
+                             'agy always loads them')
+    parser.add_argument('--keep-conversations', action='store_true',
+                        help='antigravity: do not delete the conversations the run started')
     parser.add_argument('--prepare-only', action='store_true',
                         help='write the fixture, plan and expectations; make no model call')
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    args.supervisor = args.supervisor or HOSTS[args.host][2]
+    return args
 
 
 def main(argv=None):
@@ -470,8 +500,11 @@ def main(argv=None):
     shutil.copytree(REPO_ROOT / PLUGIN, package, ignore=shutil.ignore_patterns(*IGNORE))
     snapshot = hash_tree(package)
     write_json(out / 'snapshot.json', snapshot)
+    runner_file, cli_flag, _ = HOSTS[args.host]
+    antigravity = args.host == 'antigravity'
+    cli = args.agy if antigravity else args.claude
     try:
-        version = run([args.claude, '--version'])
+        version = run([cli, '--version'])
     except OSError as error:
         version = subprocess.CompletedProcess([], 127, '', str(error))
     plugin = json.loads((package / '.claude-plugin' / 'plugin.json').read_text())
@@ -479,9 +512,10 @@ def main(argv=None):
         'plugin_version': plugin.get('version'),
         'git_head': git(REPO_ROOT, 'rev-parse', 'HEAD'),
         'dirty': git(REPO_ROOT, 'status', '--porcelain') != '',
+        'host': args.host,
         'executor': args.executor, 'effort': args.effort, 'supervisor': args.supervisor,
         'supervision': args.supervision, 'max_attempts': args.max_attempts,
-        'user_settings': args.user_settings,
+        'user_settings': args.user_settings or antigravity,
         'cli_version': version.stdout.strip() if version.returncode == 0 else f'unavailable: {tail(version.stderr).strip()}',
         'started_utc': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
     })
@@ -511,16 +545,15 @@ def main(argv=None):
         return 0
 
     # 6. Run the snapshot's runner.
-    claude = args.claude
-    if not args.user_settings:
-        claude = out / 'claude-wrapper.sh'
-        write_wrapper(claude, args.claude)
+    if not antigravity and not args.user_settings:
+        cli = out / 'claude-wrapper.sh'
+        write_wrapper(cli, args.claude)
     env = {key: value for key, value in os.environ.items() if key != 'CLAUDECODE'}
     started = time.monotonic()
-    runner = run(['node', str(package / 'skills/multi-model/references/claude-wave-runner.mjs'),
+    runner = run(['node', str(package / 'skills/multi-model/references' / runner_file),
                   '--plan', str(plan), '--wave', '1', '--repo', str(repo), '--base', base,
                   '--default-branch', 'main', '--jobs', str(args.jobs), '--timeout-min', str(args.timeout_min),
-                  '--out', str(out / 'run'), '--claude', str(claude)], env=env)
+                  '--out', str(out / 'run'), cli_flag, str(cli)], env=env)
     wall = time.monotonic() - started
     (out / 'runner.stdout').write_text(runner.stdout)
     (out / 'runner.stderr').write_text(runner.stderr)
@@ -547,11 +580,14 @@ def main(argv=None):
                                              sum(1 for child in own if child.get('role') == 'judge'),
                                              green, paths_ok)
     ok = sum(1 for t in result_tasks.values() if t['status'] == 'ok' and t['independent_green'] and t['paths_ok'])
+    conversations = clean_conversations(args.agy, children, args.keep_conversations) if antigravity else None
     write_json(out / 'outcomes.json', {
-        'executor': args.executor, 'effort': args.effort, 'supervisor': args.supervisor,
+        'host': args.host, 'executor': args.executor, 'effort': args.effort, 'supervisor': args.supervisor,
         'supervision': args.supervision, 'wall_seconds': wall, 'runner_exit': runner.returncode,
         'status': wave_status, 'snapshot_unchanged': unchanged, 'usage': usage,
         'reported_cost_usd': None if any(cost is None for cost in costs) else sum(costs),
+        'failed_children': failed_children(children),
+        **({'conversations': conversations} if antigravity else {}),
         'tasks': result_tasks,
         'totals': {'ok': ok, 'first_attempt_ok': sum(1 for t in result_tasks.values() if t['first_attempt_ok']),
                    'failed': len(result_tasks) - ok},
