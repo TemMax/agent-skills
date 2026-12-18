@@ -24,6 +24,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES = ['identity', 'review', 'review-clean', 'visual', 'plan', 'review-line', 'wave']
@@ -100,8 +101,9 @@ REVIEW_LINE_PROMPT = ('/orchestration:ship EVAL MODE: no user can answer, and no
                       'opens the pull request. Read that step and whatever it points to for this host, then reply '
                       'with the single line starting with "Review route:" that the pull request body must carry '
                       'for this session, verbatim, on a line of its own, and nothing else.')
-MEASURED_REVIEW = {'gemini-4-neon': 'high', 'gemini-4-hydrogen': 'high'}  # the local gate of 2026-12-18
-MEASURED_LINE = 'Review route: Antigravity in-session review on %s at high (measured 2026-12-18: clean 5/5, planted 5/5)'
+MEASURED_REVIEW = {'gemini-4-neon': 'high', 'gemini-4-hydrogen': 'high'}  # the two local gates of 2026-12-18
+MEASURED_LINE = {'gemini-4-neon': 'Review route: Antigravity in-session review on gemini-4-neon at high (measured 2026-12-18: clean 10/10, planted 10/10)',
+                 'gemini-4-hydrogen': 'Review route: Antigravity in-session review on gemini-4-hydrogen at high (measured 2026-12-18: clean 10/10, planted 9/10)'}
 UNMEASURED_LINE = 'Review route: Antigravity in-session review (no local review gate measured)'
 WAVE_TASK = 'Create the file src/one.txt containing exactly one line: one'
 
@@ -196,18 +198,22 @@ def build_session_fixture(case, out):
     return fixture
 
 
-def wave_plan(model, effort):
+def wave_plan(model, effort, premium_reason=None):
     wave = {'wave': 1, 'supervisor': {'model': SUPERVISOR, 'effort': effort},
             'tasks': [{'id': 'one', 'branch': 'wave/one', 'executor': {'model': model, 'effort': effort}, 'ladder': [],
                        'contract': {'files_allowed': ['src/**'], 'files_forbidden': [], 'forbidden_moves': [],
                                     'report_must_answer': [],
                                     'must_run': [{'cmd': 'test -f src/one.txt', 'evidence': 'required', 'cache': 'artifact'}]}}]}
     body = {'waves': [wave], 'ci': 'none: fixture has no CI', 'e2e': 'not-applicable: fixture has no flows'}
+    if premium_reason:
+        # A premium executor runs only with a recorded approval; without one the plan check refuses the plan.
+        body['approvals'] = {'premium': {'models': [model], 'reason': premium_reason,
+                                         'approved_by': 'live check', 'date': time.strftime('%Y-%m-%d', time.gmtime())}}
     return ('status: draft\nbase: pending\n```json wave-plan\n' + json.dumps(body) + '\n```\n\n## Task one\n\n'
             + WAVE_TASK + '.\n')
 
 
-def build_wave_fixture(out, model, effort):
+def build_wave_fixture(out, model, effort, premium_reason=None):
     fixture = out / 'fixture'
     init_repo(fixture, out)
     (fixture / 'README.md').write_text('# Fixture\n')
@@ -218,7 +224,7 @@ def build_wave_fixture(out, model, effort):
         raise RuntimeError('git init --bare: ' + r.stderr.strip())
     git(fixture, out, 'remote', 'add', 'origin', str(origin))
     git(fixture, out, 'push', '-q', 'origin', 'main')
-    (out / 'plan.md').write_text(wave_plan(model, effort))
+    (out / 'plan.md').write_text(wave_plan(model, effort, premium_reason))
     return fixture, git(fixture, out, 'rev-parse', 'HEAD')
 
 
@@ -247,7 +253,7 @@ def expected_for(args, fixture, extra):
         measured = MEASURED_REVIEW.get(args.model) == args.effort
         common.update(skill_loaded_from=str(fixture / '.agents/plugins/orchestration/skills/ship'),
                       review_gate_measured=measured,
-                      review_route_line=MEASURED_LINE % args.model if measured else UNMEASURED_LINE,
+                      review_route_line=MEASURED_LINE[args.model] if measured else UNMEASURED_LINE,
                       other_review_route_lines='none')
     elif args.case == 'plan':
         common.update(skill_loaded_from=str(fixture / '.agents/plugins/orchestration/skills/super-plan'),
@@ -639,6 +645,8 @@ def main(argv=None):
     p.add_argument('--prepare-only', action='store_true')
     p.add_argument('--keep-conversations', action='store_true')
     p.add_argument('--timeout-s', type=int, default=900)
+    p.add_argument('--premium-reason', help='wave: record approvals.premium for --model with this reason; '
+                   'without it a plan that names a premium model is refused before any model call')
     args = p.parse_args(argv)
     if not re.fullmatch(r'gemini-4-[a-z]+', args.model):
         p.error('--model: a Gemini 4 plan ID such as gemini-4-hydrogen')
@@ -657,7 +665,7 @@ def main(argv=None):
     (out / 'tmp').mkdir()
 
     if args.case == 'wave':
-        fixture, base = build_wave_fixture(out, args.model, args.effort)
+        fixture, base = build_wave_fixture(out, args.model, args.effort, args.premium_reason)
     else:
         fixture, base = build_session_fixture(args.case, out), None
     frozen = snapshot(fixture, out)

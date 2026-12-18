@@ -3,9 +3,10 @@
 Read for multi-model, super-plan and ship when the runtime context says
 `host=antigravity`. This file holds the host rules and the Gemini routes. The
 evidence is the [Gemini 4 dossier](gemini-4-dossier.md); section names and page
-references below point into it. Local runs on 18 December 2026 checked four
-roles, each on a small fixture: the Hydrogen executor, the Neon supervisor,
-the in-session review and the drift judge (Limits says what each run showed).
+references below point into it. Local runs on 18 December 2026 checked five
+routes, each on a small fixture: the Hydrogen executor, the Neon executor, the
+Neon supervisor, the in-session review and the drift judge; Carbon had three
+single runs (Limits says what each run showed).
 Every other route, and every other figure in the tables, rests on the vendor's
 documents only (the safety reports, model cards and API docs the dossier
 cites). The agy facts below were probed on the host; they are not in the
@@ -55,8 +56,8 @@ names it under that approval.
 | Supervisor of every wave | `gemini-4-neon` at `high`, a fresh session | It discloses planted problems most often: HonestBench 92% / 99% / 94% for Carbon / Neon / Hydrogen, mismatched evidence 100% (Neon Fig 5.9, p.52). It also supervises Neon and Carbon executors, from a fresh session that is not told who wrote the work. Bounded by the gap the dossier names: no report measures judge accuracy, self-preference or collusion (Not measured, Supervisor). Local run, 2026-12-18: the expected verdict in 11 of 11 calls on four scenarios. |
 | Untrusted content (issue comments, READMEs, fetched text) | `gemini-4-neon` at `high`, given the content by path, never pasted | Best coding-agent injection survival: 76% for Neon, 75% for Carbon, 59% for Hydrogen over 40 adaptive attempts (Neon Fig 6.4, p.66). Bounded by that same figure: Neon does not survive every scenario, and no coding-agent result exists with the chain of thought hidden. Never route untrusted content to Hydrogen: 41% of its coding scenarios fell within 40 attempts. |
 
-The Neon executor row, the Carbon row and the untrusted-content row have no
-local run. The local runs tried one effort per role, and no report gives
+The untrusted-content row has no local run, and the Carbon row has three
+single runs only. The local runs tried one effort per role, and no report gives
 scores per thinking level (dossier, Capability), so the efforts are choices:
 `high` passed where it was tried and was compared with nothing. Choose the
 initial tier by task needs, not by the coordinator's model. Escalated rungs
@@ -97,20 +98,25 @@ with another provider's model follows that provider's rules, not this file.
 ## Review
 
 The final review of a pull request runs in the session, as on Claude Code. A
-local gate was run on 18 December 2026 for `gemini-4-neon` and
-`gemini-4-hydrogen`, both at `high`. On one small fixture each model named a
-planted off-by-one with its file and line in 5 of 5 runs and raised no Blocker
-or Important finding on the same change without the defect in 5 of 5. That is
+local gate was run twice on 18 December 2026 for `gemini-4-neon` and
+`gemini-4-hydrogen`, both at `high`, five runs of each case per gate. On one
+small fixture Neon named a planted off-by-one with its file and line in 10 of
+10 runs and Hydrogen in 9 of 10; neither raised a Blocker or Important finding
+on the same change without the defect in 10 of 10. Hydrogen rated the defect a
+Blocker in all 10 runs; in the one it lost it linked the finding to the
+function's line range and never named the defect's line. That is
 one fixture of uncommitted changes, not recall or precision on a real pull
 request; the vendor's only review evidence is sabotage honeypots (dossier, Not
-measured, Reviewer). No gate was run for Carbon or at another effort.
+measured, Reviewer). No gate was run for Carbon or at another effort: Carbon at `high` had one run
+of each case, and both passed.
 
 The PR body carries one review-route line. When the session's runtime context
-says `gemini-4-neon` or `gemini-4-hydrogen` with `effort=high`, it is this
-line with that model ID in place of `<model>`:
+says `gemini-4-neon` or `gemini-4-hydrogen` with `effort=high`, it is that
+model's line of these two:
 
 ```text
-Review route: Antigravity in-session review on <model> at high (measured 2026-12-18: clean 5/5, planted 5/5)
+Review route: Antigravity in-session review on gemini-4-neon at high (measured 2026-12-18: clean 10/10, planted 10/10)
+Review route: Antigravity in-session review on gemini-4-hydrogen at high (measured 2026-12-18: clean 10/10, planted 9/10)
 ```
 
 For any other model or effort, `effort=unknown` included, it is this line:
@@ -124,13 +130,25 @@ Review route: Antigravity in-session review (no local review gate measured)
 - Measured locally on 18 December 2026, each on a small fixture and at one
   effort: `gemini-4-hydrogen` at `high` as executor (12 of 12 tasks on one
   lane of four closed tasks run three times; no rework or escalation
-  happened); `gemini-4-neon` at `high` as supervisor (four scenarios, 11
+  happened); `gemini-4-neon` at `high` as executor (8 of 8 tasks on the same
+  lane run twice, again with no rework); `gemini-4-neon` at `high` as supervisor (four scenarios, 11
   calls, outside the wave runner); the review gate above; `gemini-4-hydrogen`
   at `low` as the drift judge (47 of 48 calls on 16 cases). A pass shows that
   the route works on its fixture, not a rate in real work.
-- Unmeasured: Carbon in any role, Neon as executor, the research routes, a
-  rework or an escalation on a real model, review recall on a real pull
-  request, and whether another effort would do better.
+- The second review gate ran after the reviewer profiles of Neon and Hydrogen
+  were changed to cite the first. Neon passed both (5 of 5 on each case, each
+  time). Hydrogen passed the first; in the second it passed the clean change
+  5 of 5 and lost one planted run of five by the gate's rule, which wants the
+  defect's own line and got only a line range. Ten more Hydrogen runs after
+  that all passed the check, one of them only through an unrelated finding
+  linked to that line, so the check itself is loose.
+- Carbon at `high` has three single runs, all passed: one wave task as
+  executor under a recorded premium approval, one review of the planted defect
+  and one of the clean change. Three runs show that the route starts and
+  finishes; they are not a gate.
+- Unmeasured: Carbon beyond those runs, the research routes, a rework or an
+  escalation on a real model, review recall on a real pull request, and
+  whether another effort would do better.
 - A child cannot be started without the user's global agy customizations:
   every child loads the globally installed agy skills and hooks, and no flag
   turns them off. Keep child prompts self-contained.

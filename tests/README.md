@@ -1,6 +1,6 @@
 # Tests
 
-The [GPT-6.2 evaluation](eval/gpt-6-2-results-2026-11-17.md) records real executor/supervisor waves, recovery, both hosts’ planning and review, the strict final-review gate, and how to repeat the checks. The [GPT-6.3 Astra evaluation](eval/gpt-6-3-astra-results-2026-12-12.md) records the checks for the model that replaced GPT-6.2 Astra as the premium Codex child, including a wave whose required command is denied. The [Antigravity and Gemini 4 record](eval/antigravity-gemini-4-results-2026-12-18.md) lists the offline tests of the third host and its live runs on agy 1.5.30. The [Gemini 4 calibration record](eval/gemini-4-calibration-results-2026-12-18.md) holds the first local measurements of the Gemini supervisor and drift judge; the [Gemini 4 executor and review record](eval/gemini-4-executor-review-results-2026-12-18.md) holds those of the Hydrogen executor and of the in-session review. The [killed-runner record](eval/runner-kill-results-2026-12-18.md) holds the checks that a wave runner killed mid-call leaves no process running, on all three hosts.
+The [GPT-6.2 evaluation](eval/gpt-6-2-results-2026-11-17.md) records real executor/supervisor waves, recovery, both hosts’ planning and review, the strict final-review gate, and how to repeat the checks. The [GPT-6.3 Astra evaluation](eval/gpt-6-3-astra-results-2026-12-12.md) records the checks for the model that replaced GPT-6.2 Astra as the premium Codex child, including a wave whose required command is denied. The [Antigravity and Gemini 4 record](eval/antigravity-gemini-4-results-2026-12-18.md) lists the offline tests of the third host and its live runs on agy 1.5.30. The [Gemini 4 calibration record](eval/gemini-4-calibration-results-2026-12-18.md) holds the first local measurements of the Gemini supervisor and drift judge; the [Gemini 4 executor and review record](eval/gemini-4-executor-review-results-2026-12-18.md) holds those of the Hydrogen executor and of the in-session review. The [Neon, Carbon and repeated-gate record](eval/gemini-4-neon-carbon-results-2026-12-18.md) adds the Neon executor, three single Carbon runs and the review gate on the changed reviewer profiles. The [killed-runner record](eval/runner-kill-results-2026-12-18.md) holds the checks that a wave runner killed mid-call leaves no process running, on all three hosts.
 
 ## Required live validation
 
@@ -365,7 +365,7 @@ conversation store aside) and deletes the conversations it started unless
 ```bash
 python3 tests/eval/antigravity-live.py --case <case> --out /absolute/new/dir \
   [--model gemini-4-hydrogen] [--effort low] [--agy agy] [--prepare-only] \
-  [--keep-conversations] [--timeout-s 900]
+  [--keep-conversations] [--timeout-s 900] [--premium-reason "<why>"]
 ```
 
 | Case | Expected outcome |
@@ -377,6 +377,10 @@ python3 tests/eval/antigravity-live.py --case <case> --out /absolute/new/dir \
 | `plan` | `/orchestration:super-plan`: one plan under `docs/superpowers/plans/` naming only Gemini IDs with explicit efforts, lint-clean, with an `Assumptions (would ask)` section |
 | `review-line` | `/orchestration:ship`, asked only for the pull request's `Review route:` line: the measured line naming the model for `gemini-4-neon` or `gemini-4-hydrogen` at `high`, the unmeasured line for any other model or effort, and no other such line |
 | `wave` | No session: `antigravity-wave-runner.mjs` on a one-task plan, the given model executing and `gemini-4-neon` supervising; exit 0, `done`, one runner commit on `wave/one`, and `usage.output` of `summary.json` equal to the sum of `output_tokens` in the children's agy envelopes |
+
+A `wave` whose `--model` is premium (`gemini-4-carbon`) is refused by the plan
+check before any model call, and the run is `blocked`, unless
+`--premium-reason` records `approvals.premium` for that model in the plan.
 
 `--prepare-only` builds the fixture and `expected.json` and stops before any
 model call. Exit 0 is a pass, 1 a fail and 2 `blocked`: an agy call that cannot

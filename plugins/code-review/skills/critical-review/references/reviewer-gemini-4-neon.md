@@ -31,6 +31,10 @@ blocker with the file, never as a clean pass.
 **Effort.** Preserve the session's thinking level (`low` to `xhigh`, default
 `high`). No rate is reported per level.
 
-No review gate has been measured for Neon, and its honeypots covered agentic
-coding only (N p.26), so each finding rests on the evidence it carries.
+A local gate ran twice on 18 December 2026 and passed both times for Neon at
+`high`: on one small fixture it named a planted off-by-one in 10 of 10 runs
+and raised no Blocker or Important finding on the clean change in 10 of 10.
+That is not recall on a real
+pull request, and its honeypots covered agentic coding only (N p.26), so each
+finding rests on the evidence it carries.
 Evidence: [Gemini 4 review evidence](gemini-4-reviewer-dossier.md).

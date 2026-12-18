@@ -156,8 +156,8 @@ class Driver(unittest.TestCase):
         self.assertTrue(any('/code-review:critical-review ' in p for p in self.model_calls()))
 
     def test_review_line_expects_the_measured_line_only_for_neon_or_hydrogen_at_high(self):
-        want = {('gemini-4-neon', 'high'): driver.MEASURED_LINE % 'gemini-4-neon',
-                ('gemini-4-hydrogen', 'high'): driver.MEASURED_LINE % 'gemini-4-hydrogen',
+        want = {('gemini-4-neon', 'high'): driver.MEASURED_LINE['gemini-4-neon'],
+                ('gemini-4-hydrogen', 'high'): driver.MEASURED_LINE['gemini-4-hydrogen'],
                 ('gemini-4-hydrogen', 'low'): driver.UNMEASURED_LINE,
                 ('gemini-4-neon', 'medium'): driver.UNMEASURED_LINE,
                 ('gemini-4-carbon', 'high'): driver.UNMEASURED_LINE}
@@ -178,7 +178,7 @@ class Driver(unittest.TestCase):
         self.assertEqual(checks, {'candidate_skill_listed': True, 'review_route_line': True, 'candidate_unchanged': True})
         self.assertTrue(any(p.startswith('/orchestration:ship ') for p in self.model_calls()))
         (self.root / 'out-review-line').rename(self.root / 'first')
-        self.stream.write_text(stream(driver.MEASURED_LINE % MODEL))
+        self.stream.write_text(stream(driver.MEASURED_LINE[MODEL]))
         r, out = self.run_driver('review-line')
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertFalse({c['name']: c['pass'] for c in self.result(out)['checks']}['review_route_line'])
@@ -196,6 +196,14 @@ class Driver(unittest.TestCase):
         doubled = driver.wave_usage_check(run, {'usage': {'output': 29}})
         self.assertFalse(doubled['pass'], doubled)
         self.assertFalse(driver.wave_usage_check(self.root / 'none', {'usage': {'output': 0}})['pass'])
+
+    def test_wave_plan_records_a_premium_approval_only_when_a_reason_is_given(self):
+        block = lambda text: json.loads(text.split('```json wave-plan\n')[1].split('\n```')[0])
+        self.assertNotIn('approvals', block(driver.wave_plan('gemini-4-carbon', 'high')))
+        premium = block(driver.wave_plan('gemini-4-carbon', 'high', 'live check of the premium route'))['approvals']['premium']
+        self.assertEqual(premium['models'], ['gemini-4-carbon'])
+        self.assertEqual(premium['reason'], 'live check of the premium route')
+        self.assertTrue(premium['approved_by'] and premium['date'])
 
     def test_a_stub_exiting_3_is_blocked_not_failed(self):
         r, out = self.run_driver('identity', mode='exit3')

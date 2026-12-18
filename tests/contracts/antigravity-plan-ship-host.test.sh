@@ -40,8 +40,12 @@ section "ship — Antigravity review route"
 
 check "ship carries the exact Antigravity review-route line for an unmeasured model" \
   "grep -qF '\`Review route: Antigravity in-session review (no local review gate measured)\`' '$SH'"
-check "ship carries the exact Antigravity review-route line for a measured model" \
-  "grep -qF '\`Review route: Antigravity in-session review on <model> at high (measured 2026-12-18: clean 5/5, planted 5/5)\`' '$SH'"
+check "ship carries the exact Antigravity review-route line for Neon at high" \
+  "grep -qF '\`Review route: Antigravity in-session review on gemini-4-neon at high (measured 2026-12-18: clean 10/10, planted 10/10)\`' '$SH'"
+check "ship carries the exact Antigravity review-route line for Hydrogen at high" \
+  "grep -qF '\`Review route: Antigravity in-session review on gemini-4-hydrogen at high (measured 2026-12-18: clean 10/10, planted 9/10)\`' '$SH'"
+check "ship no longer carries one measured line for both models" \
+  "! grep -qF 'on <model> at high' '$SH'"
 check "ship ties the measured line to Neon or Hydrogen with effort=high" \
   "grep -qF '\`gemini-4-neon\` or \`gemini-4-hydrogen\` with \`effort=high\`' '$SH'"
 

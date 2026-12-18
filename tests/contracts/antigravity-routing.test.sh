@@ -47,16 +47,24 @@ check "every relative link resolves, the dossier link included" "relative_links_
 
 check "PR body review-route line for an unmeasured model is present verbatim" \
   "grep -qxF 'Review route: Antigravity in-session review (no local review gate measured)' '$ROUTING'"
-check "PR body review-route line for a measured model is present verbatim" \
-  "grep -qxF 'Review route: Antigravity in-session review on <model> at high (measured 2026-12-18: clean 5/5, planted 5/5)' '$ROUTING'"
+check "PR body review-route line for Neon at high is present verbatim" \
+  "grep -qxF 'Review route: Antigravity in-session review on gemini-4-neon at high (measured 2026-12-18: clean 10/10, planted 10/10)' '$ROUTING'"
+check "PR body review-route line for Hydrogen at high is present verbatim" \
+  "grep -qxF 'Review route: Antigravity in-session review on gemini-4-hydrogen at high (measured 2026-12-18: clean 10/10, planted 9/10)' '$ROUTING'"
+check "routing no longer carries one measured line for both models" \
+  "! grep -qF 'on <model> at high' '$ROUTING'"
 check "the measured line is tied to Neon or Hydrogen with effort=high" \
   "grep -qF '\`gemini-4-neon\` or \`gemini-4-hydrogen\` with \`effort=high\`' '$ROUTING'"
 check "routing no longer says that no route has a local run" \
   "! grep -qiE 'No local calibration exists|No Gemini route has a|No local run has checked' '$ROUTING'"
 check "routing names the local executor and supervisor results" \
   "grep -qF '12 of 12 closed single-module tasks' '$ROUTING' && grep -qF '11 of 11 calls on four scenarios' '$ROUTING'"
-check "routing keeps Carbon and the Neon executor unmeasured" \
-  "grep -qF 'Unmeasured: Carbon in any role, Neon as executor' '$ROUTING'"
+check "routing names the local Neon executor result" \
+  "tr '\\n' ' ' < '$ROUTING' | tr -s ' ' | grep -qF '\`gemini-4-neon\` at \`high\` as executor (8 of 8 tasks'"
+check "routing records the repeated gate, Hydrogen's miss included" \
+  "tr '\\n' ' ' < '$ROUTING' | tr -s ' ' | grep -qF 'lost one planted run of five by the gate'\''s rule, which wants the defect'\''s own line and got only a line range'"
+check "routing says Carbon has single runs and no gate" \
+  "tr '\\n' ' ' < '$ROUTING' | tr -s ' ' | grep -qF 'Unmeasured: Carbon beyond those runs' && grep -qF 'they are not a gate' '$ROUTING'"
 
 check "routing says Carbon is the premium Gemini model" \
   "grep -q '\`gemini-4-carbon\` is the premium Gemini model' '$ROUTING'"

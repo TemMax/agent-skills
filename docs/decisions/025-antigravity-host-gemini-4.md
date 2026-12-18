@@ -185,3 +185,24 @@ session on one of those two models at `high` is
 `Review route: Antigravity in-session review on <model> at high (measured 2026-12-18: clean 5/5, planted 5/5)`;
 any other model or effort keeps the line above. Carbon, Neon as executor, the
 research routes and any other effort stay unmeasured.
+
+Since orchestration 4.28.3 each of the two models has its own line, after a
+second gate of the same day: Neon
+`(measured 2026-12-18: clean 10/10, planted 10/10)` and Hydrogen
+`(measured 2026-12-18: clean 10/10, planted 9/10)`. Hydrogen rated the
+planted defect a Blocker in all ten runs and once gave only a line range. The
+record is
+[Neon, Carbon and the second gate](../../tests/eval/gemini-4-neon-carbon-results-2026-12-18.md).
+
+## Second update 2026-12-18
+
+Since orchestration 4.28.3 and code-review 1.25.1 the last sentence above no
+longer holds for Neon as executor: `gemini-4-neon` at `high` did 8 of 8 tasks
+on the executor lane. `gemini-4-carbon` at `high` had three single runs (one
+wave task under a recorded premium approval, one review of the planted defect,
+one of the clean change), all passed; that is not a gate. The reviewer
+profiles of Neon and Hydrogen now cite the review gate, and the gate was run
+again on the changed text. No route changed. The record is
+[Neon executor, Carbon and the repeated gate](../../tests/eval/gemini-4-neon-carbon-results-2026-12-18.md).
+The research routes, a rework or an escalation on a real model, review recall
+on a real pull request and any other effort stay unmeasured.

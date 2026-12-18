@@ -150,12 +150,14 @@ Carbon is premium because of the subscription quota, not the API price: on
 18 December 2026 one review at `high` took 9% of the five-hour quota on Carbon
 against 1% on Neon (one run each). A plan names Carbon only with a recorded
 `approvals.premium`; without it the default ladder ends at Neon, which then
-also takes the hardest tasks. Local runs on 18 December 2026 checked four
-roles on small fixtures: Hydrogen at `high` as executor, Neon at `high` as
-supervisor, the in-session review on Neon and Hydrogen at `high`, and Hydrogen
-at `low` as the drift judge
+also takes the hardest tasks. Local runs on 18 December 2026 checked five
+routes on small fixtures: Hydrogen and Neon at `high` as executors, Neon at
+`high` as supervisor, the in-session review on Neon and Hydrogen at `high`,
+and Hydrogen at `low` as the drift judge; Carbon at `high` had three single
+runs, which is not a gate
 ([supervisor and drift judge](../tests/eval/gemini-4-calibration-results-2026-12-18.md),
-[executor and review](../tests/eval/gemini-4-executor-review-results-2026-12-18.md)).
+[executor and review](../tests/eval/gemini-4-executor-review-results-2026-12-18.md),
+[Neon executor, Carbon and the repeated gate](../tests/eval/gemini-4-neon-carbon-results-2026-12-18.md)).
 Every other route rests on the vendor's documents only. No report gives scores
 per thinking level and each local run tried one effort, so the efforts are
 choices, not measured optima.

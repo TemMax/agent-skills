@@ -23,9 +23,9 @@ is deliberately narrower than a claim that every profile is a production route:
 | Codex | `gpt-6.3-astra` | Active orchestrator or reviewer, and the only premium Codex child. As a child it requires authorization for the exact model and role. An Astra executor needs a separate supervisor of the same generation. |
 | Codex | `gpt-6.1-sol` | Advisory drift judge and a measured final reviewer for earlier approved plans. Approved earlier execution plans keep their exact IDs. [Review qualification](../tests/eval/gpt-6-1-sol-results-2026-09-29.md) |
 | Codex | `gpt-6-luna` | Standard executor for narrow edits with complete instructions. The optional escalation rung for new plans is GPT-6.2 Sol. |
-| Antigravity | `gemini-4-hydrogen` | Standard executor at `high` for clear specs; closed research lookups and the seam audit at `medium`; the drift judge at `low`. Nothing locally calibrated. |
-| Antigravity | `gemini-4-neon` | Heavy executor, the rung after Hydrogen and the last default rung, supervisor of every wave from a fresh session, untrusted content and open research, all at `high`. Nothing locally calibrated. |
-| Antigravity | `gemini-4-carbon` | Premium, only on the user's word: hardest tasks and the rung after Neon at `high` (its maximum; `medium` for interactive work). Nothing locally calibrated. |
+| Antigravity | `gemini-4-hydrogen` | Standard executor at `high` for clear specs; closed research lookups and the seam audit at `medium`; the drift judge at `low`. Checked locally on 18 December 2026 as executor and in-session reviewer at `high` and as drift judge at `low`. |
+| Antigravity | `gemini-4-neon` | Heavy executor, the rung after Hydrogen and the last default rung, supervisor of every wave from a fresh session, untrusted content and open research, all at `high`. Checked locally on 18 December 2026 as executor, supervisor and in-session reviewer. |
+| Antigravity | `gemini-4-carbon` | Premium, only on the user's word: hardest tasks and the rung after Neon at `high` (its maximum; `medium` for interactive work). Three single local runs on 18 December 2026, no gate. |
 | Antigravity | any other model ID, Claude and GPT models offered through agy included | The generic profile applies. |
 | Any | any other model ID | The generic profile applies; missing identity/effort stay unknown, and no model-specific reliability claim follows. |
 
@@ -105,17 +105,19 @@ network, and `.git` is read-only, so children never commit; the runner commits
 the executor's changes after the child exits and runs every `must_run` command
 outside the sandbox. The final review of a pull request runs in the session, as
 on Claude Code, and the pull request says so with one line. For a session on
-`gemini-4-neon` or `gemini-4-hydrogen` at `high` it is
-`Review route: Antigravity in-session review on <model> at high (measured 2026-12-18: clean 5/5, planted 5/5)`;
+`gemini-4-neon` or `gemini-4-hydrogen` at `high` it is that model's line,
+`Review route: Antigravity in-session review on gemini-4-neon at high (measured 2026-12-18: clean 10/10, planted 10/10)`
+or
+`Review route: Antigravity in-session review on gemini-4-hydrogen at high (measured 2026-12-18: clean 10/10, planted 9/10)`;
 for any other model or effort it is
 `Review route: Antigravity in-session review (no local review gate measured)`.
 Every child also loads the user's globally installed agy skills and hooks; no
 flag turns them off. [Antigravity routing](../plugins/orchestration/skills/multi-model/references/antigravity-routing.md)
 
 **Not verified on Antigravity.** The local runs are small: one lane of four
-closed tasks for the executor, four scenarios for the supervisor, one fixture
-for the review and 16 cases for the drift judge. Carbon in any role, Neon as
-executor, the research routes, a rework or an escalation on a real model,
+closed tasks for each executor, four scenarios for the supervisor, one fixture
+for the review and 16 cases for the drift judge. Carbon has three single runs
+and no gate. The research routes, a rework or an escalation on a real model,
 review recall on a real pull request and the right effort per role are
 unmeasured. The live check of the first Antigravity release through the real
 `agy` CLI ran once per case; the
