@@ -1,4 +1,4 @@
-status: active
+status: done
 base: 55d49dba91a26068456830ef8c7dd94cfbc01215
 
 # Antigravity host and Gemini 4 models
