@@ -8,6 +8,7 @@ import { chmodSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 
 import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { ANTIGRAVITY_EFFORTS, ANTIGRAVITY_MODELS } from './antigravity-models.mjs'
+import { guardChild } from './child-guard.mjs'
 
 export const ROLES = ['research', 'judge', 'exec']
 export const MAX_PROMPT_BYTES = 200000
@@ -113,13 +114,16 @@ export async function runChild({ agy = 'agy', role, prompt, model, effort, cwd, 
       resolveRun(error.code || 'spawn'); return
     }
     let timer
+    // agy leads its own process group: a caller that dies must not leave it running.
+    const unguard = guardChild(child.pid)
     const killGroup = () => { try { process.kill(-child.pid, 'SIGKILL') } catch {} }
     child.stdout.on('data', chunk => stdoutChunks.push(chunk))
     child.stderr.on('data', chunk => stderrChunks.push(chunk))
-    child.once('error', error => { clearTimeout(timer); resolveRun(error.code || 'spawn') })
+    child.once('error', error => { clearTimeout(timer); unguard(); resolveRun(error.code || 'spawn') })
     child.once('close', (code, signal) => {
       clearTimeout(timer)
       killGroup()
+      unguard()
       writePrivate(outPrefix + '.result.json', Buffer.concat(stdoutChunks))
       writePrivate(outPrefix + '.stderr', Buffer.concat(stderrChunks))
       resolveRun(code ?? signal)

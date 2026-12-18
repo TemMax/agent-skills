@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, realpathSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -46,6 +46,7 @@ const judge=argv.includes('--json-schema'), conversation=at('--conversation')||'
 const turns=1+seen.filter(c=>c.argv.includes('--conversation')?c.argv[c.argv.indexOf('--conversation')+1]===conversation:false).length+(at('--conversation')?1:0);
 const u=judge?{input_tokens:1,cache_read_tokens:10,output_tokens:5,thinking_tokens:1}:{input_tokens:2,cache_read_tokens:50,output_tokens:3,thinking_tokens:4};
 const usage=Object.fromEntries(Object.entries(u).map(([k,v])=>[k,v*(judge?1:turns)]));
+if(mode==='hang'){writeFileSync(process.env.AGY_TEST_CALLS+'.pid',String(process.pid));await new Promise(()=>setInterval(()=>{},1000))}
 if(mode==='timeout'){console.log(JSON.stringify({status:'SUCCESS',finished_reason:'print_timeout',conversation_id:conversation,usage}));process.exit(3)}
 if(!judge){
  if(mode!=='nochange'){mkdirSync('src',{recursive:true});writeFileSync('src/one.txt','done '+seen.length)}
@@ -203,4 +204,47 @@ test('child records use exec/judge roles and usage totals count a resumed call a
   // call reports the conversation total (twice the first) and counts once.
   assert.deepEqual(r.summary.children[2].usage, { input: 2, cacheRead: 50, output: 3, thinking: 4 })
   assert.deepEqual(r.summary.usage, { input: 6, cacheCreation: 0, cacheRead: 120, output: 26 })
+})
+
+// A runner that dies must stop the children it started in their own process groups.
+const pidAlive = pid => { try { process.kill(pid, 0); return true } catch { return false } }
+async function waitFor(check, ms = 20000) {
+  const end = Date.now() + ms
+  while (Date.now() < end) { if (check()) return true; await new Promise(r => setTimeout(r, 50)) }
+  return check()
+}
+const readPid = path => { try { const pid = Number(readFileSync(path, 'utf8').trim()); return pid > 1 ? pid : 0 } catch { return 0 } }
+function start(f, mode, extra = []) {
+  const child = spawn(process.execPath, [runner, '--plan', f.plan, '--wave', '1', '--repo', f.repo,
+    '--base', f.base, '--default-branch', 'main', '--agy', f.cli, '--out', f.out, ...extra],
+  { stdio: 'ignore', env: { ...process.env, AGY_TEST_CALLS: f.calls, AGY_TEST_MODE: mode || '' } })
+  return { child, exited: new Promise(r => child.once('exit', (code, signal) => r({ code, signal }))) }
+}
+
+for (const signal of ['SIGKILL', 'SIGTERM']) {
+  test('a runner killed with ' + signal + ' stops the agy child it started', async t => {
+    const f = fixture(t); const r = start(f, 'hang', ['--preflight', 'off'])
+    let pid = 0
+    t.after(() => { try { r.child.kill('SIGKILL') } catch {} if (pid) { try { process.kill(-pid, 'SIGKILL') } catch {} } })
+    assert.ok(await waitFor(() => (pid = readPid(f.calls + '.pid')) > 0), 'the executor stub started')
+    assert.ok(pidAlive(pid))
+    r.child.kill(signal)
+    assert.equal((await r.exited).signal, signal)
+    assert.ok(await waitFor(() => !pidAlive(pid)), 'the agy child outlived its runner')
+    assert.equal(existsSync(join(f.out, 'summary.json')), false)
+  })
+}
+
+test('a killed runner stops a running check, which has a process group of its own', async t => {
+  const f = fixture(t)
+  const pidFile = join(f.root, 'check.pid')
+  writeFileSync(f.plan, readFileSync(f.plan, 'utf8').replace('test -f src/one.txt', () => 'echo $$ > ' + pidFile + '; sleep 300'))
+  const r = start(f, '', ['--preflight', 'on'])
+  let pid = 0
+  t.after(() => { try { r.child.kill('SIGKILL') } catch {} if (pid) { try { process.kill(pid, 'SIGKILL') } catch {} } })
+  assert.ok(await waitFor(() => (pid = readPid(pidFile)) > 0), 'the preflight check started')
+  assert.ok(pidAlive(pid))
+  r.child.kill('SIGKILL')
+  await r.exited
+  assert.ok(await waitFor(() => !pidAlive(pid)), 'the check outlived its runner')
 })

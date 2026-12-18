@@ -51,6 +51,7 @@ import { seedBuildDirs, shareBuildDirs, toolCacheDirs } from './build-dirs.mjs'
 import { recoveryScope, readRecovery, makeRecoveryReceipt, claimRecovery, recoveredReport, candidate,
   planContinuation, continuationCounts, continuationRecord } from './candidate-recovery.mjs'
 import { createProgress, formatElapsed, verdictNote } from './wave-progress.mjs'
+import { guardChild } from './child-guard.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const HELPER = join(here, 'codex-wave-state.mjs')
@@ -388,6 +389,8 @@ async function runCodexChild({ semaphore, codexBin, args, prompt, eventsPath, st
         })
         return
       }
+      // The child leads its own process group: a runner that dies must not leave it running.
+      const unguard = guardChild(child.pid)
       const outChunks = []
       const errChunks = []
       let timedOut = false
@@ -405,6 +408,7 @@ async function runCodexChild({ semaphore, codexBin, args, prompt, eventsPath, st
         if (settled) return
         settled = true
         clearTimeout(timer)
+        unguard()
         resolve_({
           exitCode, timedOut, wallSeconds: (Date.now() - start) / 1000,
           stdout: Buffer.concat(outChunks), stderr: Buffer.concat(errChunks),
@@ -1144,11 +1148,13 @@ async function main() {
     try {
       return await new Promise((resolve_) => {
         const chunks = []
+        let unguard = () => {}
         let settled = false, timer = null
         const finish = (status) => {
           if (settled) return
           settled = true
           clearTimeout(timer)
+          unguard()
           const output = Buffer.concat(chunks).toString('utf8')
           try {
             const logDir = join(config.outPath, taskId)
@@ -1163,6 +1169,7 @@ async function main() {
           child = spawn(config.codexBin, preflightSandboxArgs({ writableRoots, networkOn: config.executorNetworkOn, cmd }),
             { cwd: worktree, env: reproductionEnv(), detached: true, stdio: ['ignore', 'pipe', 'pipe'] })
         } catch { finish(null); return }
+        unguard = guardChild(child.pid)
         child.stdout.on('data', (chunk) => chunks.push(chunk))
         child.stderr.on('data', (chunk) => chunks.push(chunk))
         timer = setTimeout(() => {

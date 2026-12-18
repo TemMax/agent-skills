@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -37,6 +37,7 @@ import { spawnSync } from 'node:child_process';
 const argv=process.argv.slice(2), prompt=readFileSync(0,'utf8');
 appendFileSync(process.env.NATIVE_TEST_CALLS,JSON.stringify({argv,prompt})+'\\n');
 if(process.env.NATIVE_TEST_MODE==='bad'){console.log('not json');process.exit(0)}
+if(process.env.NATIVE_TEST_MODE==='hang'){writeFileSync(process.env.NATIVE_TEST_CALLS+'.pid',String(process.pid));await new Promise(()=>setInterval(()=>{},1000))}
 const seen=readFileSync(process.env.NATIVE_TEST_CALLS,'utf8').trim().split('\\n').map(l=>JSON.parse(l));
 if(argv.includes('--resume')&&process.env.NATIVE_TEST_MODE==='resume-exit')process.exit(1);
 if(argv.includes('--resume')&&process.env.NATIVE_TEST_MODE==='resume-bad-json'){console.log('not json');process.exit(0)}
@@ -415,4 +416,47 @@ test('a continuation executor that dies is launched once, ends as an error and i
   assert.equal(second.summary.children.filter(c => c.role === 'exec').length, 3, 'one launch, no relaunch')
   assert.equal(second.summary.children.filter(c => c.role === 'judge').length, 2, 'no review of a missing report')
   assert.ok(!('continuations' in second.summary.recovery.tasks.one))
+})
+
+// A runner that dies must stop the children it started in their own process groups.
+const pidAlive = pid => { try { process.kill(pid, 0); return true } catch { return false } }
+async function waitFor(check, ms = 20000) {
+  const end = Date.now() + ms
+  while (Date.now() < end) { if (check()) return true; await new Promise(r => setTimeout(r, 50)) }
+  return check()
+}
+const readPid = path => { try { const pid = Number(readFileSync(path, 'utf8').trim()); return pid > 1 ? pid : 0 } catch { return 0 } }
+function start(f, mode, extra = []) {
+  const child = spawn(process.execPath, [runner, '--plan', f.plan, '--wave', '1', '--repo', f.repo,
+    '--base', f.base, '--default-branch', 'main', '--claude', f.cli, '--out', f.out, ...extra],
+  { stdio: 'ignore', env: { ...process.env, NATIVE_TEST_CALLS: f.calls, NATIVE_TEST_MODE: mode || '' } })
+  return { child, exited: new Promise(r => child.once('exit', (code, signal) => r({ code, signal }))) }
+}
+
+for (const signal of ['SIGKILL', 'SIGTERM']) {
+  test('a runner killed with ' + signal + ' stops the model child it started', async t => {
+    const f = fixture(t); const r = start(f, 'hang', ['--preflight', 'off'])
+    let pid = 0
+    t.after(() => { try { r.child.kill('SIGKILL') } catch {} if (pid) { try { process.kill(-pid, 'SIGKILL') } catch {} } })
+    assert.ok(await waitFor(() => (pid = readPid(f.calls + '.pid')) > 0), 'the executor stub started')
+    assert.ok(pidAlive(pid))
+    r.child.kill(signal)
+    assert.equal((await r.exited).signal, signal)
+    assert.ok(await waitFor(() => !pidAlive(pid)), 'the model child outlived its runner')
+    assert.equal(existsSync(join(f.out, 'summary.json')), false)
+  })
+}
+
+test('a killed runner stops a running check, which has a process group of its own', async t => {
+  const f = fixture(t)
+  const pidFile = join(f.root, 'check.pid')
+  writeFileSync(f.plan, readFileSync(f.plan, 'utf8').replace('test -f src/one.txt', () => 'echo $$ > ' + pidFile + '; sleep 300'))
+  const r = start(f, '', ['--preflight', 'on'])
+  let pid = 0
+  t.after(() => { try { r.child.kill('SIGKILL') } catch {} if (pid) { try { process.kill(pid, 'SIGKILL') } catch {} } })
+  assert.ok(await waitFor(() => (pid = readPid(pidFile)) > 0), 'the preflight check started')
+  assert.ok(pidAlive(pid))
+  r.child.kill('SIGKILL')
+  await r.exited
+  assert.ok(await waitFor(() => !pidAlive(pid)), 'the check outlived its runner')
 })
