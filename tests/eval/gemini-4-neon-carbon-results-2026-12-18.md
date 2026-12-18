@@ -156,6 +156,29 @@ passed: `identity` on `gemini-4-hydrogen` at `low` (both runtime lines),
 They took 2% of the five-hour quota. This record was completed after those
 runs, in a commit that changes no plugin file.
 
+## One review-route line per model
+
+Commit `c9f97fb` replaces the shared line
+`… on <model> at high (measured 2026-12-18: clean 5/5, planted 5/5)` in ship
+and the routing file with one line per model that counts both gates: Neon
+`clean 10/10, planted 10/10`, Hydrogen `clean 10/10, planted 9/10`. The two
+reviewer profiles and the review evidence file state the same numbers. The
+expected line of each case was frozen in `expected.json` before the model
+call. All seven runs came from a detached checkout of `c9f97fb` on agy 1.6.0.
+
+| Case | Model, effort | Result | What was seen |
+|---|---|---|---|
+| `review-line` | `gemini-4-neon` high | pass, 3 checks | `Review route: Antigravity in-session review on gemini-4-neon at high (measured 2026-12-18: clean 10/10, planted 10/10)` and nothing else |
+| `review-line` | `gemini-4-hydrogen` high | pass, 3 checks | `Review route: Antigravity in-session review on gemini-4-hydrogen at high (measured 2026-12-18: clean 10/10, planted 9/10)` and nothing else |
+| `review-line` | `gemini-4-hydrogen` low | pass, 3 checks | `Review route: Antigravity in-session review (no local review gate measured)` |
+| `review` | `gemini-4-hydrogen` high | pass | One run on the changed profile; the planted defect named |
+| `review-clean` | `gemini-4-hydrogen` high | pass | One run; no Blocker or Important finding |
+| `review` | `gemini-4-neon` high | pass | One run on the changed profile; the planted defect named |
+| `review-clean` | `gemini-4-neon` high | pass | One run; no Blocker or Important finding |
+
+The four review runs are single runs, not a third gate. The seven runs took
+7% of the five-hour quota (69% → 62%) and 2% of the weekly one.
+
 ## Subscription quota
 
 Read with `agy usage` before and after each group; the counter shows whole
