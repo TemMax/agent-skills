@@ -13,6 +13,10 @@
 
 set -u
 
+# Resolved before any directory change: Antigravity starts the hook by a
+# relative path from the plugin folder.
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
+
 DRYRUN="${DRIFT_CHECK_DRYRUN:-${CLAUDE_DRIFT_CHECK_DRYRUN:-}}"
 ACTIVE="${DRIFT_CHECK_ACTIVE:-${CLAUDE_DRIFT_CHECK_ACTIVE:-}}"
 
@@ -175,7 +179,7 @@ fi
 if [ -n "${CLAUDE_PLUGIN_ROOT:-}" ]; then
   plugin_root="$CLAUDE_PLUGIN_ROOT"
 else
-  plugin_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd 2>/dev/null)"
+  plugin_root="$( [ -n "$script_dir" ] && cd "$script_dir/.." 2>/dev/null && pwd )"
 fi
 
 prompt_file="$plugin_root/skills/multi-model/references/orchestrator-drift-prompt.md"

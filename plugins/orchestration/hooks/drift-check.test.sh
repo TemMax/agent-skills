@@ -656,6 +656,11 @@ mkdir -p "$WORK/elsewhere"
 expect "Antigravity finds the plan through the payload's cwd from another directory" \
   "would-call: host=antigravity judge=gemini-4-hydrogen effort=low" \
   "$( cd "$WORK/elsewhere" && printf '{"hookEventName":"Stop","modelName":"gemini-4-neon-high","conversationId":"agy-cwd","transcriptPath":"%s","continuationActive":false,"cwd":"%s"}' "$AGY_TRANSCRIPT" "$WORK/repo" | env -u CLAUDE_PLUGIN_ROOT DRIFT_CHECK_DRYRUN=1 "$HOOK" )"
+# Antigravity starts the hook as ./hooks/drift-check from the plugin folder:
+# the hook still finds its own files after moving to the payload's cwd.
+expect "Antigravity hook started by a relative path keeps its plugin folder" \
+  "would-call: host=antigravity judge=gemini-4-hydrogen effort=low" \
+  "$( cd "$PLUGIN_ROOT" && printf '{"hookEventName":"Stop","modelName":"gemini-4-neon-high","conversationId":"agy-rel","transcriptPath":"%s","continuationActive":false,"cwd":"%s"}' "$AGY_TRANSCRIPT" "$WORK/repo" | env -u CLAUDE_PLUGIN_ROOT DRIFT_CHECK_DRYRUN=1 ./hooks/drift-check )"
 expect "Antigravity without a payload cwd stays in the hook's directory" "silent: no-active-plan" \
   "$( cd "$WORK/elsewhere" && agy_payload agy-nocwd false | env -u CLAUDE_PLUGIN_ROOT DRIFT_CHECK_DRYRUN=1 "$HOOK" )"
 AGY_OLD_TURN="$WORK/agy-old-turn.jsonl"
