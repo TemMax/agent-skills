@@ -44,7 +44,9 @@ and the earlier "no local review gate measured" line otherwise.
 show that a route works there, not a rate in real work. The reviewer profiles
 of code-review 1.25.0 were not changed and still say that no review gate has
 been measured for Neon and Hydrogen. Token totals of waves recorded before
-this release keep the doubled thinking share.
+this release keep the doubled thinking share. The
+[results record](tests/eval/antigravity-usage-review-line-results-2026-12-18.md)
+has the runs.
 
 ## 4.28.1
 

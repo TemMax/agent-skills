@@ -100,7 +100,7 @@
       "33e5476bff6c92e50ed257563352aec535d7a496a390e0e7a181d73dc2dbee67",
       "04dac49c34add0723364c9d5956f42190238d67d0143716a4f9edc282be81e48",
       "fb427d5fc758121eec348790132cbf0c0da5e0737c1a28f03fd44d3830d8805e",
-      "b0b1cee0ecb1418c993f03789b93973606d824bb84bd113a7db848b6037fd3aa",
+      "1088464338067c43ea0813c785df4240738788417bb1ff662d83adf8647534bf",
       "166a972b26b78d526948781d2ceda0751c90548a240f3076f73c61ebb3198932",
       "77aba1f771f7e374e20f467ae03ef3edc6715807e5a38b9b13e3630197ea9417",
       "639853de25222b6cd444869b661d39ccc7d6959b7f5c6b084aae093aa6696a2d",
@@ -1445,6 +1445,14 @@
       "old": "f2475adfefb4df222c739c8fbded6c7360d05393ed6caabd9d37ccc469ed070d",
       "new": "fd6d54b48959f61393526e2eecdfd8ac759a3b8496b35ba5ac10be79c7764623",
       "reason": "Fix-route paragraph: the premium list names Gemini 4 Carbon beside Fable 5.2 and GPT-6.3 Astra; other sentences unchanged."
+    }
+  ],
+  "antigravity_review_gate_amendment": [
+    {
+      "path": "plugins/orchestration/skills/ship/SKILL.md",
+      "old": "b0b1cee0ecb1418c993f03789b93973606d824bb84bd113a7db848b6037fd3aa",
+      "new": "1088464338067c43ea0813c785df4240738788417bb1ff662d83adf8647534bf",
+      "reason": "Step 2 PR body: the Antigravity review-route line now depends on the session's model and effort. `gemini-4-neon` or `gemini-4-hydrogen` with `effort=high` gets the line with the local gate of 2026-12-18; any other model or effort keeps the earlier unmeasured line. Other sentences unchanged."
     }
   ]
 }

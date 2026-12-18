@@ -24,7 +24,7 @@ const stub = join(root, 'agy')
 writeFileSync(stub, `#!/bin/sh\nexec "${process.execPath}" "${stubScript}" "$@"\n`)
 chmodSync(stub, 0o755)
 
-const envelope = fields => JSON.stringify({ conversation_id: 'conv-1', status: 'SUCCESS', usage: { input_tokens: 10, output_tokens: 3, thinking_tokens: 2, cache_read_tokens: 7, total_tokens: 22 }, ...fields })
+const envelope = fields => JSON.stringify({ conversation_id: 'conv-1', status: 'SUCCESS', usage: { input_tokens: 10, output_tokens: 3, thinking_tokens: 2, cache_read_tokens: 7, total_tokens: 13 }, ...fields })
 let runs = 0
 async function run({ stubEnvelope, stubExit = 0, parentEnv = {}, ...options }) {
   const dir = join(root, 'run-' + ++runs)
