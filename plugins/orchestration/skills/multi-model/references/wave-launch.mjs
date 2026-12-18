@@ -17,6 +17,7 @@ import { dirname, join, isAbsolute, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { TASK_HEADING_SOURCE, effectivePlan, checkDependsOn, resolveWorktreeEnv, excludeFromGit } from './worktree-env.mjs'
+import { isAntigravity } from './antigravity-models.mjs'
 
 const USAGE = 'usage: node wave-launch.mjs <plan-file> --wave <n> --base <40-hex sha>'
   + ' --repo <absolute repo path> --default-branch <branch>'
@@ -131,7 +132,9 @@ const tasks = (Array.isArray(wave.tasks) ? wave.tasks : []).map((t) => {
 })
 let supervisorPromptText
 try { supervisorPromptText = readFileSync(SUPERVISOR_PROMPT, 'utf8') } catch (e) { die('cannot read supervisor-prompt.md: ' + e.message) }
-const input = { base, defaultBranch, repoPath, supervisorPromptText, supervisor: wave.supervisor }
+// A Claude wave carries no provider key; the runner defaults to Claude.
+const provider = wave.supervisor && isAntigravity(wave.supervisor.model) ? { provider: 'antigravity' } : {}
+const input = { ...provider, base, defaultBranch, repoPath, supervisorPromptText, supervisor: wave.supervisor }
 if (wave.limits !== undefined) input.limits = wave.limits
 if (verifier) input.verifier = verifier
 const env = resolveWorktreeEnv(repoPath, plan)
