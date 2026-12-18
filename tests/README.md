@@ -1,6 +1,6 @@
 # Tests
 
-The [GPT-6.2 evaluation](eval/gpt-6-2-results-2026-11-17.md) records real executor/supervisor waves, recovery, both hosts’ planning and review, the strict final-review gate, and how to repeat the checks. The [GPT-6.3 Astra evaluation](eval/gpt-6-3-astra-results-2026-12-12.md) records the checks for the model that replaced GPT-6.2 Astra as the premium Codex child, including a wave whose required command is denied. The [Antigravity and Gemini 4 record](eval/antigravity-gemini-4-results-2026-12-18.md) lists the offline tests of the third host and its live runs on agy 1.5.30. The [Gemini 4 calibration record](eval/gemini-4-calibration-results-2026-12-18.md) holds the first local measurements of the Gemini supervisor and drift judge. The [killed-runner record](eval/runner-kill-results-2026-12-18.md) holds the checks that a wave runner killed mid-call leaves no process running, on all three hosts.
+The [GPT-6.2 evaluation](eval/gpt-6-2-results-2026-11-17.md) records real executor/supervisor waves, recovery, both hosts’ planning and review, the strict final-review gate, and how to repeat the checks. The [GPT-6.3 Astra evaluation](eval/gpt-6-3-astra-results-2026-12-12.md) records the checks for the model that replaced GPT-6.2 Astra as the premium Codex child, including a wave whose required command is denied. The [Antigravity and Gemini 4 record](eval/antigravity-gemini-4-results-2026-12-18.md) lists the offline tests of the third host and its live runs on agy 1.5.30. The [Gemini 4 calibration record](eval/gemini-4-calibration-results-2026-12-18.md) holds the first local measurements of the Gemini supervisor and drift judge; the [Gemini 4 executor and review record](eval/gemini-4-executor-review-results-2026-12-18.md) holds those of the Hydrogen executor and of the in-session review. The [killed-runner record](eval/runner-kill-results-2026-12-18.md) holds the checks that a wave runner killed mid-call leaves no process running, on all three hosts.
 
 ## Required live validation
 
@@ -478,7 +478,8 @@ the flat triple.
 `tests/eval/executor-lane.py` is a by-hand live driver that measures an
 executor model: one real wave of four small closed tasks (`duration`,
 `paginate`, `slug`, `report`; each is a single module `lane/<id>.py` with a
-frozen test) run through the candidate native Claude runner. It measures; it
+frozen test) run through the candidate native runner of one host: Claude Code
+by default, Antigravity with `--host antigravity`. It measures; it
 does not decide whether the model is good enough. The runner and plugin are
 taken from a snapshot of this checkout's `plugins/orchestration`, copied when
 the run starts with any uncommitted changes in it (`meta.json` records whether
@@ -487,13 +488,24 @@ installed copy is never used.
 
 ```bash
 python3 tests/eval/executor-lane.py --executor claude-haiku-5-5 --out /tmp/lane-haiku
+python3 tests/eval/executor-lane.py --host antigravity --executor gemini-4-hydrogen --effort high --out /tmp/lane-hydrogen
 ```
 
 `--executor` and `--out` are required; `--out` must be new or empty. Optional:
-`--effort` (default `medium`), `--supervisor` (`claude-opus-5-5`),
+`--host claude|antigravity` (`claude`), `--effort` (default `medium`),
+`--supervisor` (`claude-opus-5-5`; on Antigravity `gemini-4-neon`),
 `--supervision mechanical|model` (`mechanical`), `--max-attempts` (2),
 `--jobs` (4), `--timeout-min` (20), `--claude` (the CLI, default `claude`),
-`--user-settings` and `--prepare-only`.
+`--agy` (the Antigravity CLI, default `agy`), `--user-settings`,
+`--keep-conversations` and `--prepare-only`.
+
+With `--host antigravity` the wave runs through `antigravity-wave-runner.mjs`
+and the real `agy`. Every child loads the user's global agy skills and hooks,
+since no flag turns them off, so there is no wrapper and `meta.json` records
+`user_settings: true`. Each child leaves a conversation in agy's store; the
+driver deletes the ones the runner recorded unless `--keep-conversations`, and
+writes their IDs to `outcomes.json`. A run spends the signed-in account's
+Gemini quota.
 
 `--prepare-only` makes no model call. It freezes the inputs and stops: the
 plugin snapshot with a SHA-256 per file, the metadata, the fixture repository
@@ -507,13 +519,15 @@ models, supervision mode, whether user settings were loaded, CLI version, start
 time), `repo/` and `origin.git/`,
 `plan.md`, `expected.json` (base commit and the per-task expectations),
 `lint.log` (only when the plan fails the linter); after a full run also
-`claude-wrapper.sh` (unless `--user-settings`), `run/` (the runner's output
+`claude-wrapper.sh` (Claude host, unless `--user-settings`), `run/` (the runner's output
 including `summary.json`), `runner.stdout`, `runner.stderr`, `runner.json`
 (exit code and wall seconds) and `outcomes.json` (per task: status, executor
 and judge calls, an independent re-run of `must_run` in a fresh worktree, a check
 that the branch changed only its own module, and first-attempt success, which
-counts only when both of those checks pass; plus
-usage, reported cost, whether the snapshot stayed unchanged, and totals).
+counts only when both of those checks pass; plus the host,
+usage, reported cost (none on Antigravity), `failed_children` (each child the
+runner did not accept, with its reason), on Antigravity `conversations`,
+whether the snapshot stayed unchanged, and totals).
 
 Exit codes: 0 measured (task statuses may be anything; a failed task is a
 measurement), 1 blocked (the runner left no readable `summary.json`, or the
@@ -531,9 +545,13 @@ Offline test, no model and no network: `python3 -B tests/eval/executor-lane.test
 checks that every task is red at the base and green with its reference
 solution, the `--prepare-only` files, the plan shapes, exit 73, first-attempt
 success with a stub CLI, a wrong solution being a measurement, the wrapper
-with and without `--user-settings`, and a blocked run without a summary. The
+with and without `--user-settings`, a blocked run without a summary, and the
+Antigravity host against a stub `agy` (its own runner, both supervision modes,
+the conversation cleanup). The
 2026-10-08 live runs are in
-[haiku-5-5-results-2026-10-08.md](eval/haiku-5-5-results-2026-10-08.md).
+[haiku-5-5-results-2026-10-08.md](eval/haiku-5-5-results-2026-10-08.md); the
+Antigravity runs are in the
+[Gemini 4 executor and review record](eval/gemini-4-executor-review-results-2026-12-18.md).
 
 ## ship-smoke
 
