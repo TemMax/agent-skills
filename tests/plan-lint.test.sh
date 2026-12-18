@@ -2231,4 +2231,66 @@ out="$(node "$LINT" "$CLEAN" --repo "$BASE_REPO2" --base "$BASE_SHA2" 2>&1)"
 check "with --base, src/http existing at the commit has no typo warning" \
   '! grep -qF "files_allowed prefix \"src/http\" does not exist" <<<"$out"'
 
+section "Antigravity plans"
+AGY_CLEAN=tests/fixtures/plans/antigravity-clean.md
+agy_mutate() {  # $1 = old, $2 = new  → writes $W/m.md
+  python3 - "$AGY_CLEAN" "$W/m.md" "$1" "$2" <<'PY'
+import sys
+src, dst, old, new = sys.argv[1:5]
+s = open(src).read()
+assert old in s, 'mutation target missing: ' + old
+open(dst, 'w').write(s.replace(old, new, 1))
+PY
+}
+
+out="$(node "$LINT" "$AGY_CLEAN" 2>&1)"; rc=$?
+expect "clean Antigravity plan exits 0" "0" "$rc"
+contains "clean Antigravity summary line" "OK: 0 error(s)" "$out"
+
+agy_mutate '"supervisor": { "model": "gemini-4-neon", "effort": "high" }' \
+  '"supervisor": { "model": "gemini-4-carbon", "effort": "xhigh" }'
+out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
+expect "carbon xhigh exits 1" "1" "$rc"
+contains "carbon xhigh is named" "is not available on gemini-4-carbon" "$out"
+
+agy_mutate '"supervisor": { "model": "gemini-4-neon", "effort": "high" }' \
+  '"supervisor": { "model": "gemini-4-neon" }'
+out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
+expect "missing Antigravity supervisor effort exits 1" "1" "$rc"
+contains "missing Antigravity supervisor effort is named" "explicit Antigravity effort required" "$out"
+
+agy_mutate '"executor": { "model": "gemini-4-hydrogen", "effort": "high" }' \
+  '"executor": { "model": "gemini-4-neon-high", "effort": "high" }'
+out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
+expect "Antigravity session ID exits 1" "1" "$rc"
+contains "Antigravity session ID is named" "is an Antigravity session ID" "$out"
+
+agy_mutate '"executor": { "model": "gemini-4-hydrogen", "effort": "high" }' \
+  '"executor": { "model": "claude-sonnet-5-5", "effort": "high" }'
+out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
+expect "Antigravity and Claude wave exits 1" "1" "$rc"
+contains "Antigravity and Claude wave names mixed providers" "mixes providers" "$out"
+
+agy_mutate '"supervisor": { "model": "gemini-4-neon", "effort": "high" }' \
+  '"supervisor": { "model": "gemini-4-hydrogen", "effort": "high" }'
+python3 - "$W/m.md" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+old = '"executor": { "model": "gemini-4-hydrogen", "effort": "high" }'
+assert old in s
+open(p, 'w').write(s.replace(old, '"executor": { "model": "gemini-4-neon", "effort": "high" }', 1))
+PY
+out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
+expect "weaker Antigravity supervisor exits 1" "1" "$rc"
+contains "weaker Antigravity supervisor is named" "is a weaker tier" "$out"
+
+agy_mutate '"e2e": "not-applicable: fixture has no end-to-end surface"' \
+  '"e2e": "not-applicable: fixture has no end-to-end surface",
+  "review": { "model": "gpt-6.2-sol", "effort": "medium" }'
+out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
+expect "Antigravity plan with review exits 1" "1" "$rc"
+contains "Antigravity plan with review is named" "Antigravity reviews run in the session" "$out"
+
+
 summary
