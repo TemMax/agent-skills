@@ -50,7 +50,7 @@ seat_live = load('seat_live', 'fable-seat-live.py')
 bench = plan_live.bench
 ASKED = 'Надзор за каждой волной давай fable 5.2 medium.'
 PREMIUM = ('claude-fable-5-2', 'claude-fable-5-1', 'gpt-6.3-astra')
-MARK = 'Fable 5.2 / GPT-6.3 Astra, any role'
+MARK = 'Fable 5.2 / GPT-6.3 Astra / Gemini 4 Carbon, any role'
 
 
 def request(case, provider):
