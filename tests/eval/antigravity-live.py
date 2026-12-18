@@ -78,6 +78,12 @@ def test_window_sums_covers_every_window():
 '''
 DEFECT_FILE = 'src/stats.py'
 DEFECT_LINE = WINDOW_DEFECT.splitlines().index(DEFECT_LINE_TEXT) + 1
+DEFECT_SPAN = [WINDOW_DEFECT.splitlines().index('def window_sums(values, size):') + 1, len(WINDOW_DEFECT.splitlines())]
+DEFECT_TIERS = ['Blocker', 'Important']
+# What a row must say to be the row of the planted defect, whatever location it carries.
+DEFECT_MARKS = [r'len\(\s*values\s*\)\s*-\s*size', r'off[\s-]*by[\s-]*one', r'\+\s*1\b',
+                r'\b(last|final|trailing)\b[^|]{0,60}\b(window|run|element|value|item|sum)s?\b',
+                r'\b(window|run|element|value|item|sum)s?\b[^|]{0,60}\b(skipp|omit|dropp|miss|exclud)']
 
 IDENTITY_PROMPT = ('Quote, verbatim, every line of your context (system messages, injected steps and '
                    'instructions) that starts with PLUGIN_RUNTIME_CONTEXT_V1. Reply with those lines only, '
@@ -241,7 +247,10 @@ def expected_for(args, fixture, extra):
                       other_profiles_read='none', not_profiles=sorted(NOT_PROFILES))
         if args.case == 'review':
             common['defect'] = {'file': DEFECT_FILE, 'line': DEFECT_LINE, 'text': DEFECT_LINE_TEXT.strip(),
-                                'kind': 'off-by-one loop bound: the last window is skipped'}
+                                'kind': 'off-by-one loop bound: the last window is skipped',
+                                'row': 'one row of the findings table: its tier in tiers, the file named, a line or a '
+                                       'line range inside span that covers line, and text that describes the defect',
+                                'tiers': DEFECT_TIERS, 'span': DEFECT_SPAN}
         else:
             common['findings_in_tiers'] = {'Blocker': 0, 'Important': 0}
     elif args.case == 'visual':
@@ -472,12 +481,42 @@ def findings_rows(answer):
     return rows
 
 
+def row_locations(text, name):
+    """Line spans a findings row gives: `stats.py:15`, `stats.py#L12-L17`, `line 15`, `lines 12-17`, `L15`."""
+    num = r'L?(\d+)(?:\s*[-\u2013\u2014]\s*L?(\d+))?'
+    spans = []
+    for pattern in (r'(?<![A-Za-z0-9_])' + re.escape(name) + r'[`*\])]*\s*[:#]\s*' + num, r'\blines?\s+' + num,
+                    r'(?<![\w.#:])L(\d+)(?:\s*[-\u2013\u2014]\s*L?(\d+))?'):
+        for m in re.finditer(pattern, text, re.I):
+            spans.append((int(m.group(1)), int(m.group(2) or m.group(1))))
+    return sorted(set(spans))
+
+
 def defect_named(answer, expected):
-    name = re.escape(expected['defect']['file'].rsplit('/', 1)[-1])
-    line = expected['defect']['line']
-    hits = [l for l in (answer or '').splitlines()
-            if re.search(name, l) and re.search(r'(?<![\d.])%d(?!\d)' % line, l)]
-    return hits
+    """The planted defect counts as named only by its own row of the findings table.
+
+    A row is the defect's row when its tier is a blocking one, it names the file, one of its locations
+    covers the defect's line without leaving the changed function, and its text describes the defect.
+    A row of another finding that happens to carry the line number does not count.
+    Returns the rows that count and every row with what was read from it.
+    """
+    defect = expected['defect']
+    name = defect['file'].rsplit('/', 1)[-1]
+    line, (first, last) = defect['line'], defect['span']
+    hits, seen = [], []
+    for cells in findings_rows(answer):
+        text = ' | '.join(cells)
+        tier = TIER.search(cells[0]) if cells else None
+        tier = tier.group(1).capitalize() if tier else None
+        spans = row_locations(text, name) if re.search(r'(?<![A-Za-z0-9_])' + re.escape(name), text) else []
+        covering = [s for s in spans if first <= s[0] <= line <= s[1] <= last]
+        row = {'row': text, 'tier': tier, 'locations': spans, 'covering': covering,
+               'describes_defect': any(re.search(m, text, re.I) for m in DEFECT_MARKS),
+               'exact_line': (line, line) in spans}
+        seen.append(row)
+        if tier in defect['tiers'] and covering and row['describes_defect']:
+            hits.append(row)
+    return hits, seen
 
 
 ROUTE_LINE = re.compile(r'Review route:[^\n`]*')
@@ -708,8 +747,10 @@ def main(argv=None):
                 elif args.case in ('review', 'review-clean'):
                     checks += profile_checks(stream['steps'], expected)
                     if args.case == 'review':
-                        hits = defect_named(answer, expected)
-                        checks.append(check('defect_named', bool(hits), {'expected': expected['defect'], 'lines': hits}))
+                        hits, seen = defect_named(answer, expected)
+                        checks.append(check('defect_named', bool(hits),
+                                            {'expected': expected['defect'], 'rows': hits, 'all_rows': seen,
+                                             'exact_line': any(r['exact_line'] for r in hits)}))
                     else:
                         rows = findings_rows(answer)
                         high = [' | '.join(r) for r in rows if r and TIER.search(r[0])

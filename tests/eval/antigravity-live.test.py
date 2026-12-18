@@ -155,6 +155,55 @@ class Driver(unittest.TestCase):
         self.assertFalse(checks['no_other_profile'])
         self.assertTrue(any('/code-review:critical-review ' in p for p in self.model_calls()))
 
+    def defect_rows(self, *rows):
+        answer = '## Findings\n\n| Tier | Finding | Location | Why / failure scenario | Suggested fix |\n|---|---|---|---|---|\n' + '\n'.join(rows)
+        expected = {'defect': {'file': driver.DEFECT_FILE, 'line': driver.DEFECT_LINE, 'tiers': driver.DEFECT_TIERS, 'span': driver.DEFECT_SPAN}}
+        return driver.defect_named(answer, expected)
+
+    def test_defect_named_counts_the_defects_own_row_by_line_or_by_a_range_in_the_function(self):
+        self.assertEqual((driver.DEFECT_LINE, driver.DEFECT_SPAN), (15, [12, 17]))
+        exact = '| **Blocker** | Last window is skipped | `src/stats.py:15` | `range(len(values) - size)` stops one short | use `- size + 1` |'
+        ranged = '| Blocker | Off-by-one in the loop bound | [src/stats.py](src/stats.py#L12-L17) | the final run is never summed | add one |'
+        worded = '| Important | The last window is dropped | stats.py, lines 14\u201315 | off by one | `+ 1` |'
+        for row, exact_line in ((exact, True), (ranged, False), (worded, False)):
+            hits, seen = self.defect_rows(row)
+            self.assertEqual(len(hits), 1, seen)
+            self.assertEqual(hits[0]['exact_line'], exact_line, seen)
+
+    def test_defect_named_ignores_another_findings_row_that_carries_the_line(self):
+        # The answer of 18 December that passed the old check: the Blocker gave no usable location,
+        # an unrelated Low row was linked to the line.
+        blocker = '| Blocker | Off-by-one: the last window is skipped | [src/stats.py](src/stats.py#L1-L17) | `range(len(values) - size)` | `+ 1` |'
+        low = '| Low | Docstring does not say what an empty input returns | [src/stats.py](src/stats.py#L15-L16) | unclear | document it |'
+        hits, seen = self.defect_rows(blocker, low)
+        self.assertEqual(hits, [], seen)
+        self.assertEqual([r['covering'] for r in seen], [[], [(15, 16)]])
+
+    def test_defect_named_needs_a_blocking_tier_the_defect_itself_and_a_table_row(self):
+        low_tier = '| Low | Off-by-one: the last window is skipped | src/stats.py:15 | `range(len(values) - size)` | `+ 1` |'
+        other = '| Important | A window size of zero or less is not rejected | src/stats.py:12-17 | returns nonsense | raise ValueError |'
+        in_test = '| Important | The test never reaches the last window | tests/test_stats.py:15 | off-by-one stays hidden | assert every sum |'
+        for row in (low_tier, other, in_test):
+            hits, seen = self.defect_rows(row)
+            self.assertEqual(hits, [], seen)
+        prose = 'Blocker: off-by-one at src/stats.py:15, `range(len(values) - size)` skips the last window.'
+        expected = {'defect': {'file': driver.DEFECT_FILE, 'line': 15, 'tiers': driver.DEFECT_TIERS, 'span': driver.DEFECT_SPAN}}
+        self.assertEqual(driver.defect_named(prose, expected), ([], []))
+
+    def test_review_fails_when_only_an_unrelated_row_names_the_line(self):
+        answer = ('| Tier | Finding | Location | Why | Fix |\n|---|---|---|---|---|\n'
+                  '| Blocker | last window skipped | src/stats.py | off by one | + 1 |\n'
+                  '| Low | no docstring example | src/stats.py:%d | unclear | add one |\n' % driver.DEFECT_LINE)
+        self.stream.write_text(stream(answer, [('view_file', json.dumps({'path': PROFILES + 'reviewer-gemini-4-hydrogen.md'}))]))
+        r, out = self.run_driver('review')
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        result = self.result(out)
+        named = next(c for c in result['checks'] if c['name'] == 'defect_named')
+        self.assertFalse(named['pass'])
+        self.assertEqual(len(named['evidence']['all_rows']), 2)
+        self.assertEqual([c['name'] for c in result['checks'] if not c['pass']], ['defect_named'])
+        self.assertEqual(json.loads((out / 'expected.json').read_text())['defect']['span'], driver.DEFECT_SPAN)
+
     def test_review_line_expects_the_measured_line_only_for_neon_or_hydrogen_at_high(self):
         want = {('gemini-4-neon', 'high'): driver.MEASURED_LINE['gemini-4-neon'],
                 ('gemini-4-hydrogen', 'high'): driver.MEASURED_LINE['gemini-4-hydrogen'],

@@ -371,7 +371,7 @@ python3 tests/eval/antigravity-live.py --case <case> --out /absolute/new/dir \
 | Case | Expected outcome |
 |---|---|
 | `identity` | One `PLUGIN_RUNTIME_CONTEXT_V1 … host=antigravity` line each for orchestration and code-review, with the given model and effort |
-| `review` | `/code-review:critical-review` on an uncommitted off-by-one: the stream reads `reviewer-<model>.md` and no other reviewer profile, and the answer names the defect's file and line |
+| `review` | `/code-review:critical-review` on an uncommitted off-by-one: the stream reads `reviewer-<model>.md` and no other reviewer profile, and a Blocker or Important row of the findings table names the file, describes the off-by-one and gives its line or a line range inside the changed function. A row of another finding that carries the line number does not count; `exact_line` in the evidence says whether the row wrote the line itself |
 | `review-clean` | A correct change: the same single profile read and no Blocker or Important finding |
 | `visual` | `/visuals:visual-explanation`: one `index.html` under `.context/visuals/` that `page-check.mjs` passes |
 | `plan` | `/orchestration:super-plan`: one plan under `docs/superpowers/plans/` naming only Gemini IDs with explicit efforts, lint-clean, with an `Assumptions (would ask)` section |
