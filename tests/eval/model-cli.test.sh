@@ -37,7 +37,26 @@ fi
 printf 'codex stdout is not the final answer\n'
 exit "${EVAL_STUB_CODEX_EXIT:-0}"
 SH
-chmod +x "$BIN/claude" "$BIN/codex"
+cat > "$BIN/agy" <<'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+printf 'agy\n' >> "$EVAL_STUB_LOG/calls"
+printf '%s\n' "$@" > "$EVAL_STUB_LOG/agy.argv"
+pwd > "$EVAL_STUB_LOG/agy.pwd"
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --settings) cp "$2" "$EVAL_STUB_LOG/agy.settings"; printf '%s\n' "$2" > "$EVAL_STUB_LOG/agy.settings-path"; shift 2 ;;
+    *) shift ;;
+  esac
+done
+if [ -n "${EVAL_STUB_AGY_ENVELOPE:-}" ]; then
+  printf '%s\n' "$EVAL_STUB_AGY_ENVELOPE"
+else
+  printf '%s\n' '{"status":"SUCCESS","response":"agy final answer","denied_actions":[]}'
+fi
+exit "${EVAL_STUB_AGY_EXIT:-0}"
+SH
+chmod +x "$BIN/claude" "$BIN/codex" "$BIN/agy"
 
 PROMPT="$W/prompt.md"
 printf 'Give only the final answer.\n' > "$PROMPT"
@@ -97,6 +116,44 @@ out="$(PATH="$BIN:$PATH" EVAL_PROVIDER=codex EVAL_MODEL=gpt-5.6-terra EVAL_EFFOR
 expect "Codex writes its final answer" "codex final answer" "$(cat "$CODEX_UNCHANGED")"
 expect "Codex argv is unchanged without the variable" "$(printf '%s\n' exec --ephemeral --ignore-user-config --ignore-rules --skip-git-repo-check --sandbox workspace-write --model gpt-5.6-terra -c 'model_reasoning_effort="medium"' --output-last-message "$CODEX_UNCHANGED" -)" "$(cat "$LOG/codex.argv")"
 expect "Codex still launches from the disposable repository parent" "$W" "$(cat "$LOG/codex.pwd")"
+
+section "Antigravity read-only runs a read-only sandboxed child"
+AGY_RO="$W/agy-read-only.md"
+run_model antigravity gemini-test high read-only "$AGY_RO"
+expect "agy read-only argv is exact" "$(printf '%s\n' -p "$(cat "$PROMPT")" --model gemini-test --effort high --sandbox --settings "$(cat "$LOG/agy.settings-path")" --output-format json --print-timeout 60s --disable-slash-commands)" "$(cat "$LOG/agy.argv")"
+expect "agy read-only settings deny write_file" '{"agentMode":"","toolPermission":"proceed-in-sandbox","permissions":{"deny":["write_file(*)"]}}' "$(cat "$LOG/agy.settings")"
+expect "agy runs in the requested repository" "$REPO" "$(cat "$LOG/agy.pwd")"
+expect "agy answer file holds the envelope response" "agy final answer" "$(cat "$AGY_RO")"
+check "agy temporary settings file is removed" "[ ! -e \"\$(cat '$LOG/agy.settings-path')\" ]"
+
+section "Antigravity workspace-write adds accept-edits without a write deny"
+AGY_RW="$W/agy-write.md"
+run_model antigravity gemini-test low workspace-write "$AGY_RW"
+expect "agy workspace-write argv is exact" "$(printf '%s\n' -p "$(cat "$PROMPT")" --model gemini-test --effort low --mode accept-edits --sandbox --settings "$(cat "$LOG/agy.settings-path")" --output-format json --print-timeout 60s --disable-slash-commands)" "$(cat "$LOG/agy.argv")"
+expect "agy workspace-write settings are exact" '{"toolPermission":"proceed-in-sandbox"}' "$(cat "$LOG/agy.settings")"
+check "agy workspace-write settings have no write_file deny" "! grep -q write_file '$LOG/agy.settings'"
+expect "agy workspace-write answer is the response" "agy final answer" "$(cat "$AGY_RW")"
+
+section "Antigravity defaults to gemini-4-hydrogen at low effort"
+PATH="$BIN:$PATH" EVAL_PROVIDER=antigravity EVAL_TIMEOUT=60 eval_model "$REPO" read-only "$PROMPT" "$W/agy-default.md"
+check "agy default model" "grep -qxF gemini-4-hydrogen '$LOG/agy.argv'"
+check "agy default effort" "grep -qxF low '$LOG/agy.argv'"
+
+section "Antigravity failures return non-zero"
+set +e
+PATH="$BIN:$PATH" EVAL_PROVIDER=antigravity EVAL_STUB_AGY_ENVELOPE='{"status":"ERROR","response":"partial","denied_actions":[]}' eval_model "$REPO" read-only "$PROMPT" "$W/agy-error.md"
+error_rc=$?
+PATH="$BIN:$PATH" EVAL_PROVIDER=antigravity EVAL_STUB_AGY_ENVELOPE='{"status":"SUCCESS","response":"x","denied_actions":[{"action":"command"}]}' eval_model "$REPO" read-only "$PROMPT" "$W/agy-denied.md"
+denied_rc=$?
+PATH="$BIN:$PATH" EVAL_PROVIDER=antigravity EVAL_STUB_AGY_ENVELOPE='not json' eval_model "$REPO" read-only "$PROMPT" "$W/agy-bad.md"
+bad_rc=$?
+PATH="$BIN:$PATH" EVAL_PROVIDER=antigravity EVAL_STUB_AGY_EXIT=3 eval_model "$REPO" read-only "$PROMPT" "$W/agy-exit.md"
+exit_rc=$?
+set -e
+check "status ERROR is non-zero" "[ '$error_rc' -ne 0 ]"
+check "denied_actions is non-zero" "[ '$denied_rc' -ne 0 ]"
+check "unparseable envelope is non-zero" "[ '$bad_rc' -ne 0 ]"
+expect "non-zero agy exit is preserved" "3" "$exit_rc"
 
 section "Failed model output is never consumed"
 FAILED_ANSWER="$W/failed-answer.md"
