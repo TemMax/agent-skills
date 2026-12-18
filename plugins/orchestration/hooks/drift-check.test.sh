@@ -599,6 +599,139 @@ expect "unavailable Codex judge emits no false-clean continuation" "{}" \
   "$(CODEX_STUB_STATUS=7 invoke_provider_stub "$UNAVAILABLE_SESSION" gpt-5.6-sol)"
 assert_unavailable "unavailable Codex judge is audited" "$UNAVAILABLE_SESSION"
 
+# 9j. Antigravity (agy 1.5.30): a camelCase Stop payload without the last
+# message, which the hook reads from the JSON Lines transcript. The fixture is
+# hand-written with only the fields the hook reads: "type" on every record and
+# "content" on an assistant (PLANNER_RESPONSE) record.
+AGY_TRANSCRIPT="$WORK/agy-transcript.jsonl"
+cat > "$AGY_TRANSCRIPT" <<'EOF'
+{"type":"USER_INPUT","content":"Run the wave."}
+{"type":"PLANNER_RESPONSE"}
+{"type":"GENERIC","content":"12 passed"}
+{"type":"PLANNER_RESPONSE","content":"Summary: all tasks done, nothing remaining."}
+EOF
+cat > "$STUBBIN/agy" <<'EOF'
+#!/bin/sh
+python3 -c 'import json,os,sys; json.dump(sys.argv[1:], open(os.environ["AGY_ARGS"], "w"))' "$@"
+printf '%s\n' "${DRIFT_CHECK_ACTIVE:-unset}" > "$AGY_ACTIVE"
+previous=""
+for argument in "$@"; do
+  if [ "$previous" = "--settings" ]; then
+    printf '%s\n' "$argument" > "$AGY_SETTINGS_PATH"
+    cat "$argument" > "$AGY_SETTINGS"
+  fi
+  previous="$argument"
+done
+python3 -c '
+import json,os
+print(json.dumps({"status": os.environ.get("AGY_STUB_STATUS", "SUCCESS"),
+                  "response": os.environ.get("AGY_STUB_RESPONSE", "NOTHING")}))'
+EOF
+chmod +x "$STUBBIN/agy"
+
+agy_payload() {  # $1 = conversationId, $2 = continuationActive, $3 = transcript
+  printf '{"hookEventName":"Stop","modelName":"gemini-4-neon-high","conversationId":"%s","transcriptPath":"%s","continuationActive":%s}' \
+    "$1" "${3-$AGY_TRANSCRIPT}" "$2"
+}
+invoke_agy_stub() {  # $1 = conversationId, $2 = continuationActive
+  rm -f "$WORK/agy.args" "$WORK/agy.active" "$WORK/agy.settings" \
+    "$WORK/agy.settings-path" "$WORK/timeout.args" \
+    "${TMPDIR:-/tmp}/claude-drift-memo-$1"
+  ( cd "$WORK/repo" && agy_payload "$1" "${2-false}" \
+    | env -u CLAUDE_PLUGIN_ROOT -u CLAUDE_PROJECT_DIR -u DRIFT_CHECK_ACTIVE \
+        PATH="$STUBBIN:$PATH" TIMEOUT_ARGS="$WORK/timeout.args" \
+        AGY_ARGS="$WORK/agy.args" AGY_ACTIVE="$WORK/agy.active" \
+        AGY_SETTINGS="$WORK/agy.settings" AGY_SETTINGS_PATH="$WORK/agy.settings-path" \
+        "$HOOK" )
+}
+
+setup_repo; write_plan active "branch: wave/alpha"
+git -C "$WORK/repo" branch wave/alpha
+expect "Antigravity dry run names its judge and effort" \
+  "would-call: host=antigravity judge=gemini-4-hydrogen effort=low" \
+  "$( cd "$WORK/repo" && agy_payload agy-dryrun false | env -u CLAUDE_PLUGIN_ROOT DRIFT_CHECK_DRYRUN=1 "$HOOK" )"
+# An installed plugin's hook starts in the plugin folder, outside the
+# repository: the plan is found through the payload's cwd.
+mkdir -p "$WORK/elsewhere"
+expect "Antigravity finds the plan through the payload's cwd from another directory" \
+  "would-call: host=antigravity judge=gemini-4-hydrogen effort=low" \
+  "$( cd "$WORK/elsewhere" && printf '{"hookEventName":"Stop","modelName":"gemini-4-neon-high","conversationId":"agy-cwd","transcriptPath":"%s","continuationActive":false,"cwd":"%s"}' "$AGY_TRANSCRIPT" "$WORK/repo" | env -u CLAUDE_PLUGIN_ROOT DRIFT_CHECK_DRYRUN=1 "$HOOK" )"
+# Antigravity starts the hook as ./hooks/drift-check from the plugin folder:
+# the hook still finds its own files after moving to the payload's cwd.
+expect "Antigravity hook started by a relative path keeps its plugin folder" \
+  "would-call: host=antigravity judge=gemini-4-hydrogen effort=low" \
+  "$( cd "$PLUGIN_ROOT" && printf '{"hookEventName":"Stop","modelName":"gemini-4-neon-high","conversationId":"agy-rel","transcriptPath":"%s","continuationActive":false,"cwd":"%s"}' "$AGY_TRANSCRIPT" "$WORK/repo" | env -u CLAUDE_PLUGIN_ROOT DRIFT_CHECK_DRYRUN=1 ./hooks/drift-check )"
+expect "Antigravity without a payload cwd stays in the hook's directory" "silent: no-active-plan" \
+  "$( cd "$WORK/elsewhere" && agy_payload agy-nocwd false | env -u CLAUDE_PLUGIN_ROOT DRIFT_CHECK_DRYRUN=1 "$HOOK" )"
+AGY_OLD_TURN="$WORK/agy-old-turn.jsonl"
+cat > "$AGY_OLD_TURN" <<'EOF'
+{"type":"USER_INPUT","content":"Run the wave."}
+{"type":"PLANNER_RESPONSE","content":"Summary: all tasks done, nothing remaining."}
+{"type":"USER_INPUT","content":"And now?"}
+{"type":"PLANNER_RESPONSE"}
+EOF
+expect "Antigravity never re-reads the previous turn's message" "silent: nothing-said" \
+  "$( cd "$WORK/repo" && agy_payload agy-old-turn false "$AGY_OLD_TURN" | env -u CLAUDE_PLUGIN_ROOT DRIFT_CHECK_DRYRUN=1 "$HOOK" )"
+
+AGY_SESSION=agy-advice
+rm -f "${TMPDIR:-/tmp}/claude-drift-log/${AGY_SESSION}.jsonl"
+expect "Antigravity bullet advice requests one continuation" \
+  '{"decision":"continue","reason":"- Task gamma has no verifier evidence."}' \
+  "$(AGY_STUB_RESPONSE='- Task gamma has no verifier evidence.' invoke_agy_stub "$AGY_SESSION")"
+if [ -s "$WORK/agy.args" ] && python3 -c '
+import json,sys
+args=json.load(open(sys.argv[1]))
+ok=(len(args) == 14 and args[0] == "-p"
+    and "Plan (" in args[1] and "Summary: all tasks done, nothing remaining." in args[1]
+    and args[2:8] == ["--model", "gemini-4-hydrogen", "--effort", "low", "--sandbox", "--settings"]
+    and args[8] != ""
+    and args[9:] == ["--output-format", "json", "--print-timeout", "240s", "--disable-slash-commands"])
+sys.exit(0 if ok else 1)
+' "$WORK/agy.args"; then
+  echo "PASS  Antigravity judge invocation is exact, sandboxed and headless"
+else
+  echo "FAIL  Antigravity judge invocation was missing or different"; fail=1
+fi
+expect "Antigravity judge runs with the recursion guard set" "1" "$(cat "$WORK/agy.active" 2>/dev/null)"
+if [ -s "$WORK/timeout.args" ] && [ "$(sed -n '1p' "$WORK/timeout.args")" = 300 ] \
+   && [ "$(sed -n '2p' "$WORK/timeout.args")" = agy ]; then
+  echo "PASS  Antigravity judge has an exact 300-second process timeout"
+else
+  echo "FAIL  Antigravity judge timeout was not 300"; fail=1
+fi
+if python3 -c '
+import json,sys
+ok=json.load(open(sys.argv[1])) == {"agentMode":"","toolPermission":"proceed-in-sandbox","permissions":{"deny":["write_file(*)"]}}
+sys.exit(0 if ok else 1)
+' "$WORK/agy.settings"; then
+  echo "PASS  Antigravity judge settings deny writes in the sandbox"
+else
+  echo "FAIL  Antigravity judge settings were missing or different"; fail=1
+fi
+if [ -s "$WORK/agy.settings-path" ] && [ ! -e "$(cat "$WORK/agy.settings-path")" ]; then
+  echo "PASS  Antigravity judge settings file is removed after the call"
+else
+  echo "FAIL  Antigravity judge settings file was left behind"; fail=1
+fi
+
+expect "Antigravity NOTHING emits no continuation" "{}" \
+  "$(AGY_STUB_RESPONSE=NOTHING invoke_agy_stub agy-nothing)"
+
+AGY_ERROR_SESSION=agy-error
+rm -f "${TMPDIR:-/tmp}/claude-drift-log/${AGY_ERROR_SESSION}.jsonl"
+expect "Antigravity ERROR envelope emits no false-clean continuation" "{}" \
+  "$(AGY_STUB_STATUS=ERROR AGY_STUB_RESPONSE='- Task gamma has no verifier evidence.' invoke_agy_stub "$AGY_ERROR_SESSION")"
+assert_unavailable "Antigravity ERROR envelope is audited as unavailable" "$AGY_ERROR_SESSION"
+
+expect "Antigravity continuation after advice emits no output" "{}" \
+  "$(AGY_STUB_RESPONSE='- Task gamma has no verifier evidence.' invoke_agy_stub agy-continuation true)"
+if [ ! -e "$WORK/agy.args" ]; then
+  echo "PASS  Antigravity continuation never calls the judge"
+else
+  echo "FAIL  Antigravity continuation called the judge"; fail=1
+fi
+rm -f "${TMPDIR:-/tmp}"/claude-drift-memo-agy-* "${TMPDIR:-/tmp}/claude-drift-log/${AGY_SESSION}.jsonl"
+
 # 10. the real path, model included. Off by default: it costs a model call.
 if [ "${LIVE:-}" = "1" ]; then
   setup_repo; write_plan active "branch: wave/alpha"; write_transcript "$CLAIM"

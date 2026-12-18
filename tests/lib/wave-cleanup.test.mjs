@@ -401,6 +401,27 @@ test('--records removes only the run records of the given plans', () => {
   assert.equal(entry(r.json.kept, 'branch', 'task', 'b').reason, 'not integrated into HEAD')
 })
 
+test('an antigravity-runner record is found and removed like a claude-runner one', () => {
+  for (const runner of ['claude-runner', 'antigravity-runner']) {
+    const { root, repo, base } = makeRepo()
+    const plan = writePlan(root, 'plan.md', [[1, ['a']]])
+    const tip = addTask(repo, 'a', base)
+    merge(repo, 'a')
+    const record = writeRecord(repo, runner, '1-abc', ['a'], 'ok')
+
+    const r = cleanup('--repo', repo, '--plan', plan, '--records')
+    assert.equal(r.status, 0, r.stderr)
+    assert.deepEqual(r.json.removed, [
+      { kind: 'worktree', task: 'a', path: worktreePath(repo, 'a') },
+      { kind: 'branch', task: 'a', branch: 'wave/a', tip },
+      { kind: 'record', path: record },
+    ], runner)
+    assert.deepEqual(r.json.kept, [], runner)
+    assert.equal(existsSync(record), false, runner)
+    assert.equal(branchExists(repo, 'wave/a'), false, runner)
+  }
+})
+
 test('--records removes the emptied parent directories, .worktrees included', () => {
   const { root, repo, base } = makeRepo()
   const plan = writePlan(root, 'plan.md', [[1, ['a']]])

@@ -42,6 +42,12 @@ effort: 'medium' })`. That is not a wave script. When a new Claude model ships,
 re-probe (spawn one agent per alias and read which model the run was billed to)
 and update this table before routing through an alias.
 
+On Antigravity the plan IDs are `gemini-4-carbon`, `gemini-4-neon` and
+`gemini-4-hydrogen`. An agy session ID carries an effort suffix
+(`gemini-4-neon-high`) and is never a plan ID: a plan names the base ID and the
+effort as separate fields. The Antigravity rules and routes are in
+`references/antigravity-routing.md`.
+
 ### GPT calibration evidence and Codex routing
 
 For Codex plan authoring, load [codex-routing.md](references/codex-routing.md).
@@ -121,7 +127,7 @@ English does not mean English replies.
    Never a time or cost estimate — not in the table, a progress update or the
    completion summary (super-plan: "No time or cost estimates"). Premium
    models are never the subject of a question. A premium model (Fable 5.2 /
-   GPT-6.3 Astra, any role) is used only when the user said so: in this
+   GPT-6.3 Astra / Gemini 4 Carbon, any role) is used only when the user said so: in this
    session, or through a standing authorization written in the user's or the
    repository's
    instruction files (`AGENTS.md`, `CLAUDE.md`), which counts as the user's
@@ -332,6 +338,9 @@ orchestrator's own round trips instead of on the work it is waiting for.
 | Untrusted content whose compromise would reach secrets or irreversible actions (content known hostile, an agent that can act) | Opus 5.5 executor (`claude-opus-5-5`), content by path, with platform safeguards — not Fable 5.2 | Fable 5.2 is weaker here than Opus 5.5: Gray Swan IPI 0.30% at k=1 / 4.09% at k=15 against 0.07 / 0.96, because 53% of the attacks against it were served by the Opus 4.8 fallback; in adaptive coding attacks 89.82% succeeded against 54.61% (Fable 5.2 card pp. 85, 87). The deprecated Fable 5.1 route is not carried over |
 | Reverse-engineering / vulnerability discovery in compiled binaries | Opus 4.8 executor (`claude-opus-4-8`) | Opus 5.5's, Opus 5's, Fable 5.2's and Fable 5.1's cyber classifiers block binaries (Opus 5.5 card pp. 48, 55; Fable 5.2 card pp. 47, 53; Fable 5.1 card p. 52); Opus 4.8 is where the fallback lands anyway (Opus 5.5 card pp. 12–13) — choose it, don't fall into it |
 
+On an Antigravity host this table is replaced by the Model Routing table of
+`references/antigravity-routing.md`.
+
 Torn between Haiku and Sonnet → Sonnet 5.5. Torn between Sonnet and Opus → improve the
 task spec first, then upgrade the model. Sonnet 5.5 (`claude-sonnet-5-5`) is the
 default executor for closed implementation; Opus 5.5 (`claude-opus-5-5`) is the
@@ -373,6 +382,9 @@ rates. Never spawn a research agent without naming its model.
 | Open research sub-question: how a subsystem works, what depends on what, why it is shaped this way | Opus 5.5 (`claude-opus-5-5`), medium/high | Cheaper than Opus 5 ($4 / $20 vs $5 / $25 per million tokens, p. 180) at DRACO parity (87.4 vs 88.3, p. 187) |
 | A report the orchestrator will trust without re-verification | Opus 5.5 (`claude-opus-5-5`), medium/high | Strongest tested model or tied on most honesty metrics of the dossier's automated-behavioral-audit comparison (Opus 5.5 card pp. 106–114, p. 110); its MASK honesty-under-pressure rate is below Opus 5's and Sonnet 5's (p. 130), so a report it produces under user pressure still gets spot-checked |
 | Reasoning over a near-1M-token surface | Opus 4.8 (`claude-opus-4-8`) | The only measured long-context reasoning result in the comparison set (GraphWalks 1M 68.1) |
+
+On an Antigravity host this table is replaced by the Research Routing section of
+`references/antigravity-routing.md`.
 
 Torn between Haiku and Sonnet → Sonnet 5.5, as always. The route comes from this
 table, never from inheritance: on an Opus 5.5 seat the open-research route
@@ -769,6 +781,9 @@ supervised wave, stop before publication rather than push around the gate.
   nested-sandbox reason. An Astra executor needs both `astra_executor_reason`
   and `approvals.premium` — one records the reason, the other is the
   approval.
+- Antigravity-only wave (Gemini 4 executors and supervisor): read and follow
+  `references/antigravity-wave-adapter.md`; do not use the Claude Workflow
+  tool.
 - Mixed or unknown-provider wave: stop before spawning and return the linter or
   identity error.
 

@@ -100,6 +100,26 @@ assert_case_env() { # $1 = label, $2 = payload, $3 = env assignment, $4 = event,
   done
 }
 
+expected_agy() { # $1 = plugin, $2 = model, $3 = effort; empty $2 = policy sentence only
+  python3 - "$1" "$2" "$3" <<'PY'
+import json,sys
+plugin,model,effort=sys.argv[1:4]
+policy="User-facing updates state the task, checks and results. Do not announce skills, instruction/profile filenames or loading, runtime model/effort or selection metadata."
+text=policy if not model else f"PLUGIN_RUNTIME_CONTEXT_V1 plugin={plugin} host=antigravity model={model} effort={effort}\n"+policy
+print(json.dumps({"injectSteps":[{"systemMessage":{"systemMessage":text}}]},separators=(",",":")))
+PY
+}
+
+assert_agy() { # $1 = label, $2 = payload, $3 = model ("" = policy only), $4 = effort, $5 = optional env assignment
+  local label="$1" payload="$2" model="$3" effort="$4" env_assign="${5:-X_UNUSED=1}" handler plugin actual want
+  for handler in "${HANDLERS[@]}"; do
+    plugin="$(basename "$(dirname "$(dirname "$handler")")")"
+    actual="$(env $env_assign bash -c 'printf "%s" "$1" | "$2"' _ "$payload" "$handler")"
+    want="$(expected_agy "$plugin" "$model" "$effort")"
+    expect "$label: $plugin" "$want" "$actual"
+  done
+}
+
 CASES=(
   'SessionStart preserves active Astra id|{"hook_event_name":"SessionStart","model":"gpt-6.3-astra"}|context|SessionStart|gpt-6.3-astra|codex|unknown'
   'SubagentStart preserves Astra supervisor id|{"hook_event_name":"SubagentStart","model":"gpt-6.3-astra"}|context|SubagentStart|gpt-6.3-astra|codex|unknown'
@@ -222,5 +242,37 @@ assert_case_env "Claude SessionStart ignores CLAUDE_EFFORT and any transcript co
 
 assert_empty "Claude UserPromptSubmit always emits no context" \
   '{"hook_event_name":"UserPromptSubmit","model":"claude-opus-5-5"}'
+
+section "Antigravity payloads use hookEventName and answer with injectSteps"
+
+assert_agy "agy SessionStart gemini-4-neon-high" \
+  '{"hookEventName":"SessionStart","modelName":"gemini-4-neon-high"}' "gemini-4-neon" "high"
+assert_agy "agy SessionStart gemini-4-carbon-medium" \
+  '{"hookEventName":"SessionStart","modelName":"gemini-4-carbon-medium"}' "gemini-4-carbon" "medium"
+assert_agy "agy SessionStart claude-opus-5-5-low is still host antigravity" \
+  '{"hookEventName":"SessionStart","modelName":"claude-opus-5-5-low"}' "claude-opus-5-5" "low"
+assert_agy "agy SessionStart name without an effort suffix" \
+  '{"hookEventName":"SessionStart","modelName":"gemini-pro-orchestrator"}' "gemini-pro-orchestrator" "unknown"
+assert_agy "agy SessionStart without modelName injects the policy only" \
+  '{"hookEventName":"SessionStart"}' "" ""
+assert_agy "agy ignores CLAUDECODE and CLAUDE_EFFORT in the environment" \
+  '{"hookEventName":"SessionStart","modelName":"gemini-4-hydrogen-low"}' "gemini-4-hydrogen" "low" "CLAUDECODE=1 CLAUDE_EFFORT=xhigh"
+
+for plugin in orchestration code-review; do
+  line_neon="PLUGIN_RUNTIME_CONTEXT_V1 plugin=$plugin host=antigravity model=gemini-4-neon effort=high"
+  t="$(new_transcript "{\"text\":\"$line_neon\"}
+")"
+  actual="$(printf '%s' "{\"hookEventName\":\"PreInvocation\",\"invocationNum\":0,\"modelName\":\"gemini-4-neon-high\",\"transcriptPath\":\"$t\"}" | "plugins/$plugin/hooks/runtime-context")"
+  expect "agy PreInvocation with an unchanged transcript line prints {}: $plugin" '{}' "$actual"
+  actual="$(printf '%s' "{\"hookEventName\":\"PreInvocation\",\"invocationNum\":0,\"modelName\":\"gemini-4-neon-xhigh\",\"transcriptPath\":\"$t\"}" | "plugins/$plugin/hooks/runtime-context")"
+  expect "agy PreInvocation with a changed effort emits the new line: $plugin" "$(expected_agy "$plugin" gemini-4-neon xhigh)" "$actual"
+  actual="$(printf '%s' '{"hookEventName":"PreInvocation","invocationNum":0,"modelName":"gemini-4-neon-high","transcriptPath":"/no/such/agy-transcript.jsonl"}' | "plugins/$plugin/hooks/runtime-context")"
+  expect "agy PreInvocation without a transcript emits the line: $plugin" "$(expected_agy "$plugin" gemini-4-neon high)" "$actual"
+done
+
+assert_empty "agy PreInvocation with invocationNum 3 prints {}" \
+  '{"hookEventName":"PreInvocation","invocationNum":3,"modelName":"gemini-4-neon-high"}'
+assert_empty "agy Stop event prints {}" \
+  '{"hookEventName":"Stop","modelName":"gemini-4-neon-high"}'
 
 summary

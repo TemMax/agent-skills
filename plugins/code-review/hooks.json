@@ -1,0 +1,18 @@
+{
+  "code-review-runtime-context": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "./hooks/runtime-context",
+        "timeout": 30
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "./hooks/runtime-context",
+        "timeout": 30
+      }
+    ]
+  }
+}

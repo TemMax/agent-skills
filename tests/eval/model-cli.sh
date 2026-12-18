@@ -4,8 +4,14 @@
 eval_model() {
   local cwd="$1" sandbox="$2" prompt_file="$3" answer_file="$4"
   local provider="${EVAL_PROVIDER:-claude}"
-  local model="${EVAL_MODEL:-claude-haiku-5-5}"
-  local effort="${EVAL_EFFORT:-medium}"
+  local model effort
+  if [ "$provider" = antigravity ]; then
+    model="${EVAL_MODEL:-gemini-4-hydrogen}"
+    effort="${EVAL_EFFORT:-low}"
+  else
+    model="${EVAL_MODEL:-claude-haiku-5-5}"
+    effort="${EVAL_EFFORT:-medium}"
+  fi
   local limit="${EVAL_TIMEOUT:-600}"
 
   case "$sandbox" in
@@ -13,7 +19,7 @@ eval_model() {
     *) return 2 ;;
   esac
   case "$provider" in
-    claude|codex) ;;
+    claude|codex|antigravity) ;;
     *) return 2 ;;
   esac
 
@@ -68,6 +74,30 @@ eval_model() {
           ${dev_args[@]+"${dev_args[@]}"} \
           --output-last-message "$answer_file" - < "$prompt_file" >/dev/null)
       fi
+      ;;
+    antigravity)
+      local settings envelope rc=0 mode_args=()
+      settings="$(mktemp)" || return 1
+      envelope="$(mktemp)" || { rm -f "$settings"; return 1; }
+      if [ "$sandbox" = workspace-write ]; then
+        mode_args=(--mode accept-edits)
+        printf '%s\n' '{"toolPermission":"proceed-in-sandbox"}' > "$settings"
+      else
+        printf '%s\n' '{"agentMode":"","toolPermission":"proceed-in-sandbox","permissions":{"deny":["write_file(*)"]}}' > "$settings"
+      fi
+      (cd "$cwd" && timeout "$limit" agy -p "$(cat "$prompt_file")" --model "$model" --effort "$effort" \
+        ${mode_args[@]+"${mode_args[@]}"} --sandbox --settings "$settings" --output-format json \
+        --print-timeout "${limit}s" --disable-slash-commands > "$envelope") || rc=$?
+      if [ "$rc" -eq 0 ]; then
+        if jq -e '.status == "SUCCESS" and ((.denied_actions // []) | length == 0) and (.response | type == "string")' \
+          "$envelope" >/dev/null 2>&1; then
+          jq -j '.response' "$envelope" > "$answer_file" || rc=1
+        else
+          rc=1
+        fi
+      fi
+      rm -f "$settings" "$envelope"
+      return "$rc"
       ;;
   esac
 }

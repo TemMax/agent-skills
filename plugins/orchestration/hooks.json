@@ -1,0 +1,27 @@
+{
+  "orchestration-runtime-context": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "./hooks/runtime-context",
+        "timeout": 30
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "./hooks/runtime-context",
+        "timeout": 30
+      }
+    ]
+  },
+  "orchestration-drift-check": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "./hooks/drift-check",
+        "timeout": 360
+      }
+    ]
+  }
+}

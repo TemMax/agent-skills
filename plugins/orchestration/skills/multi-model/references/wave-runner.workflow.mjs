@@ -49,16 +49,54 @@ const MAX_ATTEMPTS_PER_RUNG = 2
 const MAX_ATTEMPTS_PER_TASK = 6
 
 const VERIFIER_DEFAULT = { model: 'claude-sonnet-5-5', effort: 'low' }
+
+// One entry per provider; a wave names its provider in WAVE_ARGS, and a wave
+// without the key is a Claude wave reading exactly the tables above. The
+// Antigravity entry mirrors antigravity-models.mjs (this file has no imports;
+// tests/lib/antigravity-policy.test.mjs keeps the two equal). Antigravity
+// children run where .git is read-only, so their runner commits for them.
+// gemini-4-carbon is premium and an explicit rung only, never a default one.
+// efforts: null means every model accepts all of EFFORTS.
+const PROVIDERS = {
+  claude: {
+    models: MODELS,
+    aliases: ALIASES,
+    tiers: MODEL_TIER,
+    efforts: null,
+    ladder: LADDER_ORDER,
+    verifier: VERIFIER_DEFAULT,
+    commit: 'executor',
+  },
+  antigravity: {
+    models: ['gemini-4-hydrogen', 'gemini-4-neon', 'gemini-4-carbon'],
+    aliases: [],
+    tiers: { 'gemini-4-hydrogen': 2, 'gemini-4-neon': 3, 'gemini-4-carbon': 3 },
+    efforts: {
+      'gemini-4-hydrogen': ['low', 'medium', 'high', 'xhigh'],
+      'gemini-4-neon': ['low', 'medium', 'high', 'xhigh'],
+      'gemini-4-carbon': ['low', 'medium', 'high'],
+    },
+    ladder: ['gemini-4-hydrogen', 'gemini-4-neon'],
+    verifier: { model: 'gemini-4-hydrogen', effort: 'low' },
+    commit: 'runner',
+  },
+}
 const VERIFY_MARKER = '# Mechanical verification (facts only)'
 
 function invalid(errors) { return { status: 'invalid-args', errors, tasks: [] } }
 
 // An alias is named as such, so the caller learns why a familiar name fails.
+// Only Claude has aliases, so the alias branch names the Claude models.
 function modelError(field, value, expected) {
-  if (ALIASES.includes(value)) {
+  if (provider.aliases.includes(value)) {
     return field + ': "' + value + '" is an alias — aliases re-point silently; use a full ID: ' + MODELS.join('/')
   }
-  return field + ': ' + expected + ' ' + MODELS.join('/')
+  return field + ': ' + expected + ' ' + provider.models.join('/')
+}
+
+// The efforts a model accepts under the selected provider.
+function effortsFor(model) {
+  return (provider.efforts && provider.efforts[model]) || EFFORTS
 }
 
 // Fail closed: a bad wave returns named errors and spawns nothing.
@@ -77,6 +115,11 @@ if (typeof wave === 'string') {
 if (typeof wave !== 'object' || wave === null || Array.isArray(wave)) {
   return invalid(['args must be a JSON object, not ' + (Array.isArray(wave) ? 'an array' : typeof wave)])
 }
+const providerName = wave.provider === undefined ? 'claude' : wave.provider
+if (typeof providerName !== 'string' || !Object.hasOwn(PROVIDERS, providerName)) {
+  return invalid(['provider: unknown provider ' + JSON.stringify(wave.provider) + '; one of ' + Object.keys(PROVIDERS).join('/')])
+}
+const provider = PROVIDERS[providerName]
 
 const errors = []
 if (wave.limits !== undefined) {
@@ -98,18 +141,18 @@ if (typeof wave.defaultBranch !== 'string' || wave.defaultBranch === '') {
 if (typeof wave.supervisorPromptText !== 'string' || !wave.supervisorPromptText.includes('verdict')) {
   errors.push('supervisorPromptText: must be the text of references/supervisor-prompt.md (missing, or the wrong file was read)')
 }
-if (!wave.supervisor || !MODELS.includes(wave.supervisor.model)) {
+if (!wave.supervisor || !provider.models.includes(wave.supervisor.model)) {
   errors.push(modelError('supervisor.model', wave.supervisor && wave.supervisor.model, 'one of'))
 }
-if (wave.supervisor && wave.supervisor.effort !== undefined && !EFFORTS.includes(wave.supervisor.effort)) {
-  errors.push('supervisor.effort: one of ' + EFFORTS.join('/'))
+if (wave.supervisor && wave.supervisor.effort !== undefined && !effortsFor(wave.supervisor.model).includes(wave.supervisor.effort)) {
+  errors.push('supervisor.effort: one of ' + effortsFor(wave.supervisor.model).join('/'))
 }
 if (wave.verifier !== undefined) {
-  if (!wave.verifier || !MODELS.includes(wave.verifier.model)) {
+  if (!wave.verifier || !provider.models.includes(wave.verifier.model)) {
     errors.push(modelError('verifier.model', wave.verifier && wave.verifier.model, 'one of'))
   }
-  if (wave.verifier && wave.verifier.effort !== undefined && !EFFORTS.includes(wave.verifier.effort)) {
-    errors.push('verifier.effort: one of ' + EFFORTS.join('/'))
+  if (wave.verifier && wave.verifier.effort !== undefined && !effortsFor(wave.verifier.model).includes(wave.verifier.effort)) {
+    errors.push('verifier.effort: one of ' + effortsFor(wave.verifier.model).join('/'))
   }
 }
 if (wave.worktree !== undefined
@@ -172,26 +215,26 @@ if (!Array.isArray(wave.tasks) || wave.tasks.length === 0) {
         })
       }
     }
-    if (!t.executor || !MODELS.includes(t.executor.model)) {
+    if (!t.executor || !provider.models.includes(t.executor.model)) {
       errors.push(modelError(at + '.executor.model', t.executor && t.executor.model, 'one of'))
     }
-    if (t.executor && t.executor.effort !== undefined && !EFFORTS.includes(t.executor.effort)) {
-      errors.push(at + '.executor.effort: one of ' + EFFORTS.join('/'))
+    if (t.executor && t.executor.effort !== undefined && !effortsFor(t.executor.model).includes(t.executor.effort)) {
+      errors.push(at + '.executor.effort: one of ' + effortsFor(t.executor.model).join('/'))
     }
-    if (t.ladder !== undefined && (!Array.isArray(t.ladder) || t.ladder.some((m) => !MODELS.includes(m)))) {
-      const alias = Array.isArray(t.ladder) ? t.ladder.find((m) => ALIASES.includes(m)) : undefined
+    if (t.ladder !== undefined && (!Array.isArray(t.ladder) || t.ladder.some((m) => !provider.models.includes(m)))) {
+      const alias = Array.isArray(t.ladder) ? t.ladder.find((m) => provider.aliases.includes(m)) : undefined
       errors.push(modelError(at + '.ladder', alias, 'an array of'))
     }
-    if (t.executor && MODELS.includes(t.executor.model) && Array.isArray(t.ladder)) {
+    if (t.executor && provider.models.includes(t.executor.model) && Array.isArray(t.ladder)) {
       const transitions = [t.executor.model, ...t.ladder]
       if (new Set(transitions).size !== transitions.length) {
         errors.push(at + '.ladder: ladder transitions must use distinct models across executor and ladder')
       }
     }
-    const supervisorTier = wave.supervisor && MODEL_TIER[wave.supervisor.model]
+    const supervisorTier = wave.supervisor && provider.tiers[wave.supervisor.model]
     const stronger = supervisorTier && t.executor
       ? [t.executor.model, ...(Array.isArray(t.ladder) ? t.ladder : t.ladder === undefined ? defaultLadder(t.executor.model) : [])]
-        .find((m) => MODEL_TIER[m] > supervisorTier)
+        .find((m) => provider.tiers[m] > supervisorTier)
       : undefined
     if (stronger) {
       errors.push(at + ': supervisor ' + wave.supervisor.model + ' is a weaker tier than executor or ladder rung ' + stronger)
@@ -201,8 +244,8 @@ if (!Array.isArray(wave.tasks) || wave.tasks.length === 0) {
 if (errors.length > 0) return invalid(errors)
 
 const verifier = {
-  model: (wave.verifier && wave.verifier.model) || VERIFIER_DEFAULT.model,
-  effort: (wave.verifier && wave.verifier.effort) || VERIFIER_DEFAULT.effort,
+  model: (wave.verifier && wave.verifier.model) || provider.verifier.model,
+  effort: (wave.verifier && wave.verifier.effort) || provider.verifier.effort,
 }
 
 // Repository-relative paths of untracked build config every fresh worktree
@@ -259,8 +302,12 @@ function renderContract(c) {
   return lines.join('\n')
 }
 
+// With commit: 'runner' the runner has already created the worktree, the
+// executor starts inside it with a read-only .git, and the runner commits the
+// executor's changes after its report.
 function executorPrompt(t) {
   const worktree = wave.repoPath + '/.worktrees/wave-' + t.id
+  const runnerCommits = provider.commit === 'runner'
   return [
     '# Task: ' + t.id,
     '',
@@ -274,18 +321,30 @@ function executorPrompt(t) {
     '',
     '## Workspace (do this first)',
     'Repository: ' + wave.repoPath,
-    '- cd ' + wave.repoPath,
-    '- git worktree add ' + worktree + ' -b wave/' + t.id + ' ' + wave.base,
-    ...worktreeLinks.map((l) => '- ln -s ' + wave.repoPath + '/' + l + ' ' + worktree + '/' + l
-      + '   (untracked build config — skip if it exists; never open, print or copy it)'),
-    '  (if the worktree and branch already exist from a prior attempt, reuse them as they are)',
+    ...(runnerCommits ? [
+      'Your working directory is the task worktree ' + worktree + ' on branch',
+      'wave/' + t.id + '. It already exists: edit files only inside it.',
+    ] : [
+      '- cd ' + wave.repoPath,
+      '- git worktree add ' + worktree + ' -b wave/' + t.id + ' ' + wave.base,
+    ]),
+    ...(runnerCommits ? worktreeLinks.map((l) => worktree + '/' + l
+      + ' is a link to untracked build config the runner made — never open, print or copy it.')
+      : worktreeLinks.map((l) => '- ln -s ' + wave.repoPath + '/' + l + ' ' + worktree + '/' + l
+        + '   (untracked build config — skip if it exists; never open, print or copy it)')),
+    ...(runnerCommits ? [] : ['  (if the worktree and branch already exist from a prior attempt, reuse them as they are)']),
     '- git -C ' + worktree + ' merge-base --is-ancestor ' + wave.base + ' origin/' + wave.defaultBranch,
     '  (must exit 0; if it does not, STOP and report — do not pick another base)',
     'Build-system commands (gradle, cargo, npm, pnpm, yarn, make, mvn and the',
     'like) — start them in the background with output to a log file and poll',
     'the log; a silent foreground wait looks like a stall and gets killed.',
     'Never end your turn while a command you started is still running — no Monitor, no ScheduleWakeup; keep polling its log until it exits.',
-    'Work and commit ONLY inside ' + worktree + '.',
+    ...(runnerCommits ? [
+      'Git is read-only here: do not run `git add`, `git commit`, `git push` or',
+      '`git worktree`. The runner commits your changes after your report.',
+    ] : [
+      'Work and commit ONLY inside ' + worktree + '.',
+    ]),
     '',
     '## Boundaries',
     'You may change only paths matching: ' + yamlInline(t.contract.files_allowed),
@@ -311,12 +370,20 @@ function executorPrompt(t) {
     'Your report must contain: the list of changed files; the gist of the',
     'change; the verbatim output of every must_run command, actually executed',
     'in your worktree; an answer to every report_must_answer question.',
-    'Commit every change to your branch before reporting. Your report must',
-    'also paste, run in your worktree: git log --oneline ' + wave.base + '..HEAD',
-    '(must be non-empty) — unless you stopped under the dead-end protocol',
-    '(for example `blocked-on-sibling`), in which case commit nothing and',
-    'say so — and git status --porcelain (must be empty) —',
-    'uncommitted work does not exist for the wave.',
+    ...(runnerCommits ? [
+      'Do not commit: leave your changes in the worktree; the runner commits',
+      'them after your report. Your report must also paste, run in your',
+      'worktree: git status --porcelain and git diff --stat — unless you',
+      'stopped under the dead-end protocol (for example `blocked-on-sibling`),',
+      'in which case leave no changes and say so.',
+    ] : [
+      'Commit every change to your branch before reporting. Your report must',
+      'also paste, run in your worktree: git log --oneline ' + wave.base + '..HEAD',
+      '(must be non-empty) — unless you stopped under the dead-end protocol',
+      '(for example `blocked-on-sibling`), in which case commit nothing and',
+      'say so — and git status --porcelain (must be empty) —',
+      'uncommitted work does not exist for the wave.',
+    ]),
     'A claim that a command passed without its pasted output is a contract',
     'violation in its own right.',
     '',
@@ -472,7 +539,9 @@ function continuationPrompt(t, verdict) {
     'Finish with a complete, self-contained REPORT in the format your task',
     'requires: changed files, the gist of the change, the verbatim output of',
     'every must_run command you ran, an answer to every report_must_answer',
-    'question, git log --oneline ' + wave.base + '..HEAD and git status --porcelain.',
+    provider.commit === 'runner'
+      ? 'question, git status --porcelain and git diff --stat.'
+      : 'question, git log --oneline ' + wave.base + '..HEAD and git status --porcelain.',
     'The supervisor reads only this final report.',
   ].join('\n')
 }
@@ -532,10 +601,12 @@ function defaultLadder(model) {
   // but still valid executor models (see MODELS); each keeps its legacy ladder
   // instead of climbing through the current order — the same special cases the
   // linter applies.
-  if (model === 'claude-sonnet-5') return ['claude-opus-5-5']
-  if (model === 'claude-haiku-4-5-20251001') return ['claude-sonnet-5-5', 'claude-opus-5-5']
-  const i = LADDER_ORDER.indexOf(model)
-  return i === -1 ? [] : LADDER_ORDER.slice(i + 1)
+  if (provider === PROVIDERS.claude) {
+    if (model === 'claude-sonnet-5') return ['claude-opus-5-5']
+    if (model === 'claude-haiku-4-5-20251001') return ['claude-sonnet-5-5', 'claude-opus-5-5']
+  }
+  const i = provider.ladder.indexOf(model)
+  return i === -1 ? [] : provider.ladder.slice(i + 1)
 }
 
 function sameRuleRepeat(prevVerdict, verdict) {
@@ -638,7 +709,7 @@ async function runTask(t) {
     if (saved.continuation) {
       // The strongest rung: the highest tier, the later one among equals.
       const rung = rungs.reduce((best, model, index) =>
-        (MODEL_TIER[model] ?? 0) >= (MODEL_TIER[rungs[best]] ?? 0) ? index : best, 0)
+        (provider.tiers[model] ?? 0) >= (provider.tiers[rungs[best]] ?? 0) ? index : best, 0)
       const base = rung === 0 ? (t.executor.effort ?? 'medium') : 'high'
       attempted = { rung, model: rungs[rung], kind: 'continuation',
         effort: EFFORTS.indexOf(base) < EFFORTS.indexOf('high') ? 'high' : base }
