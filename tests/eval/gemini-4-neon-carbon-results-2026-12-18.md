@@ -147,8 +147,14 @@ on the candidate commit.
 
 After the gate the routing file got one more paragraph (this record's result)
 and the changelog was written. No code-review file changed after `64a4c84`.
-The orchestration cases were run once more on the final commit; the pull
-request lists them.
+Five cases were then run once each on the release commit `1eb149a`, and all
+passed: `identity` on `gemini-4-hydrogen` at `low` (both runtime lines),
+`wave` on `gemini-4-hydrogen` at `high` with `gemini-4-neon` supervising,
+`review-line` on `gemini-4-neon` at `high` (the measured line) and on
+`gemini-4-hydrogen` at `low` (the unmeasured line), and `plan` on
+`gemini-4-hydrogen` at `high` (a lint-clean plan naming only Gemini IDs).
+They took 2% of the five-hour quota. This record was completed after those
+runs, in a commit that changes no plugin file.
 
 ## Subscription quota
 
