@@ -147,6 +147,13 @@ price does ($4 / $20 against $3 / $15 per 1M tokens). `gemini-4-carbon` is
 therefore premium: the linter demands `approvals.premium` for it in any role,
 and the default ladder ends at Neon.
 
+After the change, at commit `2cbaf61`, `gemini-4-hydrogen` at low: the `plan`
+case passed (the plan names Hydrogen at `high` as executor and Neon at `high`
+as supervisor, no Carbon, and passes the linter that now rejects an unapproved
+Carbon), and `identity` passed. No live session was asked to route to Carbon,
+so a model's own refusal to pick it without approval is not observed; the
+linter enforces it offline.
+
 Limits of this measurement: one run per model, one task shape, no Hydrogen
 run, and no evidence either way on whether Neon matches Carbon on the hardest
 tasks.
