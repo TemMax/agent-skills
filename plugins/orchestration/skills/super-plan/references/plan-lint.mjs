@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process'
 import { homedir } from 'node:os'
 import { TASK_HEADING_SOURCE, malformedTaskHeadings, effectivePlan, resolveWorktreeEnv, executionPolicyErrors } from '../../multi-model/references/worktree-env.mjs'
 import { ASTRA_MODELS, CODEX_MODELS, CODEX_TIERS, isAstra } from '../../multi-model/references/codex-models.mjs'
-import { ANTIGRAVITY_MODELS, ANTIGRAVITY_TIERS, ANTIGRAVITY_EFFORTS, isAntigravity, defaultAntigravityLadder } from '../../multi-model/references/antigravity-models.mjs'
+import { ANTIGRAVITY_MODELS, ANTIGRAVITY_TIERS, ANTIGRAVITY_EFFORTS, ANTIGRAVITY_PREMIUM, isAntigravity, defaultAntigravityLadder } from '../../multi-model/references/antigravity-models.mjs'
 import { limitsErrors, supervisionErrors } from '../../multi-model/references/mechanical-verify.mjs'
 
 // Claude plans name models by full ID only; aliases re-point silently when
@@ -86,7 +86,7 @@ const CONTRACT_KEYS = ['files_allowed', 'files_forbidden', 'must_run',
 // route to them. Retired routes are a softer nudge — warnings, never errors.
 // claude-fable-5-1 is deprecated (ADR 020): premium still, accepted for
 // approved plans, never chosen for new ones.
-const PREMIUM_MODELS = ['claude-fable-5-2', 'claude-fable-5-1', ...ASTRA_MODELS]
+const PREMIUM_MODELS = ['claude-fable-5-2', 'claude-fable-5-1', ...ASTRA_MODELS, ...ANTIGRAVITY_PREMIUM]
 const RETIRED_GPT56 = ['gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-5.6-luna']
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 

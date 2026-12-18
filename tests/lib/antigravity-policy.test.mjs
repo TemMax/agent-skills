@@ -126,8 +126,19 @@ test('an effort outside the model list is invalid-args', async () => {
   assert.ok(result.errors.includes('tasks[0].executor.effort: one of low/medium/high'), result.errors.join('\n'))
 })
 
-test('a rejecting judge climbs hydrogen → neon → carbon, later rungs at high', async () => {
+test('a rejecting judge climbs hydrogen → neon by default and never reaches premium carbon', async () => {
   const { result, calls } = await runWorkflow(SCRIPT, { args: agyWave(), agentStub: stub(REJECT) })
+  assert.equal(result.tasks[0].status, 'failed')
+  const execs = byRole(calls, 'exec').map((c) => c.opts.model + '/' + c.opts.effort)
+  assert.deepEqual(execs, [
+    'gemini-4-hydrogen/high', 'gemini-4-hydrogen/high',
+    'gemini-4-neon/high', 'gemini-4-neon/high',
+  ])
+})
+
+test('carbon is climbed to only when the task ladder names it', async () => {
+  const { result, calls } = await runWorkflow(SCRIPT, {
+    args: agyWave({ tasks: [task({ ladder: ['gemini-4-neon', 'gemini-4-carbon'] })] }), agentStub: stub(REJECT) })
   assert.equal(result.tasks[0].status, 'failed')
   const execs = byRole(calls, 'exec').map((c) => c.opts.model + '/' + c.opts.effort)
   assert.deepEqual(execs, [
@@ -168,6 +179,8 @@ test('the policy registry matches antigravity-models.mjs', () => {
   assert.deepEqual(entry.tiers, ANTIGRAVITY_TIERS)
   assert.deepEqual(entry.efforts, ANTIGRAVITY_EFFORTS)
   assert.deepEqual(entry.ladder, ANTIGRAVITY_LADDER_ORDER)
+  // The premium model is an explicit rung only.
+  assert.ok(!entry.ladder.includes('gemini-4-carbon'))
   assert.equal(entry.commit, 'runner')
 })
 

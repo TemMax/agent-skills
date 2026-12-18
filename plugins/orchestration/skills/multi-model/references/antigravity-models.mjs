@@ -8,7 +8,11 @@ export const ANTIGRAVITY_EFFORTS = {
   'gemini-4-neon': ['low', 'medium', 'high', 'xhigh'],
   'gemini-4-carbon': ['low', 'medium', 'high'],
 }
-export const ANTIGRAVITY_LADDER_ORDER = ['gemini-4-hydrogen', 'gemini-4-neon', 'gemini-4-carbon']
+// gemini-4-carbon is premium: one review at high took 9% of the five-hour
+// subscription quota against 1% on gemini-4-neon (2026-12-18). It is an
+// explicit rung only, never reached by default escalation.
+export const ANTIGRAVITY_PREMIUM = ['gemini-4-carbon']
+export const ANTIGRAVITY_LADDER_ORDER = ['gemini-4-hydrogen', 'gemini-4-neon']
 export const isAntigravity = model => ANTIGRAVITY_MODELS.includes(model)
 export const defaultAntigravityLadder = model => {
   const i = ANTIGRAVITY_LADDER_ORDER.indexOf(model)

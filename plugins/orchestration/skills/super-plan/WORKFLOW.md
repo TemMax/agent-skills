@@ -141,8 +141,8 @@ choosing children.
    GPT-6.2 Sol passed the supervisor fixture 9/9 and accepted a fresh
    executor's verified commit on 2026-11-17). Antigravity's standard route:
    `gemini-4-neon` at `high` supervises every wave, and executors are
-   `gemini-4-hydrogen` at `high` by default; no Gemini model is premium, and
-   an Antigravity plan carries no `review` key. A premium model (Fable 5.2 / GPT-6.3 Astra, any role) is used
+   `gemini-4-hydrogen` at `high` by default; `gemini-4-carbon` is premium, and
+   an Antigravity plan carries no `review` key. A premium model (Fable 5.2 / GPT-6.3 Astra / Gemini 4 Carbon, any role) is used
    only when the user said so in this session, or through a standing
    authorization written in the user's or the repository's instruction files
    (`AGENTS.md`, `CLAUDE.md`); record it in `approvals.premium` with the

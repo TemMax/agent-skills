@@ -48,8 +48,12 @@ check "every relative link resolves, the dossier link included" "relative_links_
 check "PR body review-route line is present verbatim" \
   "grep -qxF 'Review route: Antigravity in-session review (no local review gate measured)' '$ROUTING'"
 
-check "routing says no Gemini model is premium" \
-  "grep -qi 'no Gemini model is premium' '$ROUTING'"
+check "routing says Carbon is the premium Gemini model" \
+  "grep -q '\`gemini-4-carbon\` is the premium Gemini model' '$ROUTING'"
+check "routing records the quota measurement" \
+  "grep -q '9% of the five-hour quota on Carbon against 1% on Neon' '$ROUTING'"
+check "routing names the default ladder" \
+  "grep -q 'ladder is Hydrogen → Neon; Carbon follows Neon only when' '$ROUTING'"
 
 check "no line pairs gemini-4-carbon with xhigh" \
   "! grep -F 'gemini-4-carbon' '$ROUTING' | grep -qF 'xhigh'"

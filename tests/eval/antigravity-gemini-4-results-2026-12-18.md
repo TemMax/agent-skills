@@ -122,6 +122,35 @@ Antigravity files and the runner-commit branch of the executor prompt), candidat
 `claude-sonnet-5-5` at medium and Codex on `gpt-6.2-sol` at medium each passed
 all seven checks.
 
+## Subscription quota: Carbon against Neon
+
+The rule was fixed before the run: `gemini-4-carbon` becomes premium if it
+spends the subscription quota more than twice as fast as `gemini-4-neon` on
+the same task. The task was the `review` case (planted off-by-one) of
+`tests/eval/antigravity-live.py` at commit `2ec3dfc`, both models at `high`,
+one run each, with agy's `/usage` read before and after each run.
+
+| | `gemini-4-neon` high | `gemini-4-carbon` high |
+|---|---|---|
+| Five-hour quota used | 1% (100% → 99%) | 9% (99% → 90%) |
+| Weekly quota used | 1% (98% → 97%) | 2% (97% → 95%) |
+| Input / cached / output tokens | 58,769 / 391,244 / 11,042 | 59,641 / 372,850 / 23,649 |
+| Thinking tokens (inside output) | 7,136 | 18,362 |
+| Wall time | 2 min 30 s | about 5 min |
+| Case result | pass | pass |
+
+Carbon used about the same input and twice the output, and nine times the
+five-hour quota. The counter shows whole percent, so Neon's real use lies
+between 0.5% and 1.5% and the ratio between about 6 and 18; the threshold of
+two is passed either way. The subscription weighs Carbon more than its API
+price does ($4 / $20 against $3 / $15 per 1M tokens). `gemini-4-carbon` is
+therefore premium: the linter demands `approvals.premium` for it in any role,
+and the default ladder ends at Neon.
+
+Limits of this measurement: one run per model, one task shape, no Hydrogen
+run, and no evidence either way on whether Neon matches Carbon on the hardest
+tasks.
+
 Not run live: a wave whose supervisor rejects, rework through `--conversation`
 on a real model, a task whose check needs the network, `gemini-4-carbon` as
 executor or supervisor, `xhigh`, a multi-task wave, ship end to end on

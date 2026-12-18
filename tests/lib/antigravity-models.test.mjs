@@ -13,7 +13,9 @@ test('parseSessionModel leaves a name without a suffix unchanged', () => {
 })
 
 test('defaultAntigravityLadder lists the rungs after the model', () => {
-  assert.deepEqual(defaultAntigravityLadder('gemini-4-hydrogen'), ['gemini-4-neon', 'gemini-4-carbon'])
+  // gemini-4-carbon is premium: never reached by default escalation.
+  assert.deepEqual(defaultAntigravityLadder('gemini-4-hydrogen'), ['gemini-4-neon'])
+  assert.deepEqual(defaultAntigravityLadder('gemini-4-neon'), [])
   assert.deepEqual(defaultAntigravityLadder('gemini-4-carbon'), [])
   assert.deepEqual(defaultAntigravityLadder('nope'), [])
 })

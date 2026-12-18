@@ -55,6 +55,7 @@ const VERIFIER_DEFAULT = { model: 'claude-sonnet-5-5', effort: 'low' }
 // Antigravity entry mirrors antigravity-models.mjs (this file has no imports;
 // tests/lib/antigravity-policy.test.mjs keeps the two equal). Antigravity
 // children run where .git is read-only, so their runner commits for them.
+// gemini-4-carbon is premium and an explicit rung only, like claude-fable-5-2.
 // efforts: null means every model accepts all of EFFORTS.
 const PROVIDERS = {
   claude: {
@@ -75,7 +76,7 @@ const PROVIDERS = {
       'gemini-4-neon': ['low', 'medium', 'high', 'xhigh'],
       'gemini-4-carbon': ['low', 'medium', 'high'],
     },
-    ladder: ['gemini-4-hydrogen', 'gemini-4-neon', 'gemini-4-carbon'],
+    ladder: ['gemini-4-hydrogen', 'gemini-4-neon'],
     verifier: { model: 'gemini-4-hydrogen', effort: 'low' },
     commit: 'runner',
   },

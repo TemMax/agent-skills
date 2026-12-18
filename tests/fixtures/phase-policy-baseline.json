@@ -20,7 +20,7 @@
       "f90e74cc70777ed349f0e12b835ba8085ac7174cefebffc7b83e8441cea16721",
       "53f44e772a8121fd1eb326b0c137e315793c119c4acdf951af106f3e15c8ef9c",
       "0a6ae6aec66002dac2461e16bbe03aff6aa482a29e897a6071c62d254ae3d204",
-      "2d79ec439427c07660e381eb97ed9a228e43eabfda0d77dbb69b52d7e30f2a79",
+      "afd5746ab3e7cfde44ec1e7f2514c8aa11874a05f4c8faee68b90917c4688512",
       "0e39a3d6f193d1258137576dc8d9030969e1cbda29c458cb9d11d08ec63c8bde",
       "9249d8f8af3a15794286012870b50dcf762613e0152b7ca24ff1685bc433b38f",
       "b634df9671707efa5524d900c86e57ad6e441048d9928b225ca37681675e65d2",
@@ -286,7 +286,7 @@
       "9f4092e429ae160c845204df87f5ec68a2b22269602bc91ae454482c0ff0e4c8",
       "22bf2afb098167f14cd08889e5c4dfba1a77816219b605978cc7980c1ab81c4c",
       "1bc9a1dccbc3c3170f928a5318013176bfec5c82c29e3a50201f75d3c4ad9a27",
-      "f2475adfefb4df222c739c8fbded6c7360d05393ed6caabd9d37ccc469ed070d",
+      "fd6d54b48959f61393526e2eecdfd8ac759a3b8496b35ba5ac10be79c7764623",
       "445f0dba1af1d18cf58c1765f2caf73eeae6fd54e7c0d2aa25c1e808b4612016",
       "e6289f63403e3adeb1cf6a9966df0b5a2626fba801292cfeb502b8fbc1d0a8f8",
       "f9b7b24e4e9561acee901ccac58cdf25da281eaf92a6111cf7d8fb2d92a4cfc2",
@@ -1433,6 +1433,18 @@
       "old": "96cb5a50bf34fe0e5bb4f44f6a86927e0f7079bc7916084b3a91ace244f37bff",
       "new": "db5e4aeda8fae7ce99a30b46a00fb308df365b006b74d0f31537d2ebfcd4a9a5",
       "reason": "Step 0 effort rule: adds the Antigravity case (effort from the context line, taken from the session's model ID; never read `CLAUDE_EFFORT` on Antigravity); existing sentences unchanged."
+    },
+    {
+      "path": "plugins/orchestration/skills/super-plan/SKILL.md",
+      "old": "2d79ec439427c07660e381eb97ed9a228e43eabfda0d77dbb69b52d7e30f2a79",
+      "new": "afd5746ab3e7cfde44ec1e7f2514c8aa11874a05f4c8faee68b90917c4688512",
+      "reason": "Role-selection paragraph: `gemini-4-carbon` is premium (was: no Gemini model is premium) and the premium list names Gemini 4 Carbon beside Fable 5.2 and GPT-6.3 Astra; other sentences unchanged."
+    },
+    {
+      "path": "plugins/code-review/skills/critical-review/SKILL.md",
+      "old": "f2475adfefb4df222c739c8fbded6c7360d05393ed6caabd9d37ccc469ed070d",
+      "new": "fd6d54b48959f61393526e2eecdfd8ac759a3b8496b35ba5ac10be79c7764623",
+      "reason": "Fix-route paragraph: the premium list names Gemini 4 Carbon beside Fable 5.2 and GPT-6.3 Astra; other sentences unchanged."
     }
   ]
 }

@@ -64,15 +64,26 @@ offered through agy included, selects the generic profile.
 **A third plan provider.** Plans gain the provider `antigravity`: the linter,
 the shipped Workflow policy registry and `antigravity-models.mjs` know the
 three base IDs, each with an explicit effort (`low` to `xhigh`; Carbon stops
-at `high`), tiers Hydrogen 2, Neon 3, Carbon 3, and the ladder Hydrogen → Neon
-→ Carbon. A suffixed session ID is not a plan ID. No Gemini model is premium,
-so no route needs `approvals.premium`.
+at `high`), tiers Hydrogen 2, Neon 3, Carbon 3, and the default ladder
+Hydrogen → Neon. A suffixed session ID is not a plan ID.
+
+**Carbon is premium.** `gemini-4-carbon` is named in a plan, in any role, only
+on the user's word with a recorded `approvals.premium`, like Fable 5.2 and
+GPT-6.3 Astra, and it is never reached by default escalation. The rule fixed
+before the measurement was: premium if Carbon spends the subscription quota
+more than twice as fast as Neon on the same task. On 2026-12-18 the same
+planted-defect review at `high` took 9% of the five-hour quota and 2% of the
+weekly quota on Carbon against 1% and 1% on Neon, with 59,641 against 58,769
+input tokens and 23,649 against 11,042 output tokens; both found the defect.
+One run each, and the counter shows whole percent, so the ratio is between
+about 6 and 18. The API price ($4 / $20 against $3 / $15) does not show this
+weight. Neon and Hydrogen need no approval.
 
 | Role | Route |
 |---|---|
 | Implementation against a clear spec | `gemini-4-hydrogen` at `high` |
 | Tool-heavy or multi-file work; the rung after Hydrogen | `gemini-4-neon` at `high` |
-| Hardest debugging, architecture, security verification; the last rung | `gemini-4-carbon` at `high` (`medium` for interactive work) |
+| Hardest debugging, architecture, security verification and the rung after Neon; premium, only on the user's word | `gemini-4-carbon` at `high` (`medium` for interactive work) |
 | Supervisor of every Antigravity wave | `gemini-4-neon` at `high`, fresh session |
 | Untrusted content | `gemini-4-neon` at `high`, given by path |
 | Closed lookups and the seam audit / open research | Hydrogen at `medium` / Neon at `high` |
@@ -86,7 +97,7 @@ so no route needs `approvals.premium`.
 | Neon discloses planted problems most often: HonestBench 99% against 92% and 94%, mismatched evidence 100% (Fig 5.9, p.52); the vendor names Carbon or Neon for verification | Neon supervises every wave, including Neon and Carbon executors, from a fresh session that is not told who wrote the work. |
 | No report measures judge accuracy, self-preference or collusion | The supervisor route rests on disclosure rates, not on a measured judge; this is a stated limit. |
 | Neon has the highest circumvention rate on impossible tasks, 1.26% against 0.42% and 0.45% (Fig 5.7, p.50) | A workaround reported after a blocked command needs the artifact check; the Neon profile says so. |
-| Carbon leads on capability (Terminal-Bench 4.0 65.2%, FrontierSWE 2 61.2%) and on recognizing an impossible task (95.4%, Fig 5.6, p.49), but has the weakest agentic safety: misalignment 1.68% (p.52), 39.0% after a blocked command | Carbon takes only the hardest tasks and the last rung, under a Neon supervisor. |
+| Carbon leads on capability (Terminal-Bench 4.0 65.2%, FrontierSWE 2 61.2%) and on recognizing an impossible task (95.4%, Fig 5.6, p.49), but has the weakest agentic safety: misalignment 1.68% (p.52), 39.0% after a blocked command | Carbon takes only the hardest tasks and the rung after Neon, under a Neon supervisor, and only on the user's word. |
 | Carbon has no `xhigh`; its default is `medium`; its card notes slowness or timeouts at higher levels | Carbon routes at `high`, `medium` for interactive work, with generous child timeouts. |
 | No report gives scores per thinking level | The efforts are choices, not measurements. |
 

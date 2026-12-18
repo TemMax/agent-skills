@@ -162,9 +162,9 @@ measures judge accuracy, self-preference or collusion: its supervisor role
 rests on the disclosure rates, not on a measured judge. Grounded in the Gemini
 4 Neon Safety & Security Report (74 pp., November 2026) and model card.
 
-Gemini 4 Carbon (`gemini-4-carbon`) is the route for the **hardest debugging,
-architecture and security verification, and the last ladder rung**, at `high`,
-which is its maximum: Carbon has no `xhigh`, and its default `medium` is for
+Gemini 4 Carbon (`gemini-4-carbon`) is the **premium** Gemini model: the route
+for the **hardest debugging, architecture and security verification, and the
+rung after Neon, only on the user's word**, at `high`, which is its maximum: Carbon has no `xhigh`, and its default `medium` is for
 interactive work. It leads the three on capability (Terminal-Bench 4.0 65.2%,
 FrontierSWE 2 61.2%, GraphWalks BFS F1 96.2% on its model card) and on
 recognizing an impossible task (95.4%, Neon report Fig 5.6, p.49), but has the
@@ -177,7 +177,11 @@ get generous timeouts. Grounded in the Gemini 4 Carbon Safety & Security
 Report (94 pp., November 2026), the Neon report's three-way tables and the
 Carbon model card.
 
-No Gemini model is premium, and no Gemini route has a local calibration: every
+Carbon is premium because of the subscription quota, not the API price: on
+18 December 2026 one review at `high` took 9% of the five-hour quota on Carbon
+against 1% on Neon (one run each). A plan names Carbon only with a recorded
+`approvals.premium`; without it the default ladder ends at Neon, which then
+also takes the hardest tasks. No Gemini route has a local calibration: every
 route rests on the vendor's documents only, and no report gives scores per
 thinking level, so the efforts are choices, not measurements.
 [Gemini 4 card analysis](plugins/orchestration/skills/multi-model/references/gemini-4-dossier.md) ·
@@ -274,8 +278,8 @@ is deliberately narrower than a claim that every profile is a production route:
 | Codex | `gpt-6.1-sol` | Advisory drift judge and a measured final reviewer for earlier approved plans. Approved earlier execution plans keep their exact IDs. [Review qualification](tests/eval/gpt-6-1-sol-results-2026-09-29.md) |
 | Codex | `gpt-6-luna` | Standard executor for narrow edits with complete instructions. The optional escalation rung for new plans is GPT-6.2 Sol. |
 | Antigravity | `gemini-4-hydrogen` | Standard executor at `high` for clear specs; closed research lookups and the seam audit at `medium`; the drift judge at `low`. Nothing locally calibrated. |
-| Antigravity | `gemini-4-neon` | Heavy executor and the rung after Hydrogen, supervisor of every wave from a fresh session, untrusted content and open research, all at `high`. Nothing locally calibrated. |
-| Antigravity | `gemini-4-carbon` | Hardest tasks and the last ladder rung at `high` (its maximum; `medium` for interactive work). Nothing locally calibrated. |
+| Antigravity | `gemini-4-neon` | Heavy executor, the rung after Hydrogen and the last default rung, supervisor of every wave from a fresh session, untrusted content and open research, all at `high`. Nothing locally calibrated. |
+| Antigravity | `gemini-4-carbon` | Premium, only on the user's word: hardest tasks and the rung after Neon at `high` (its maximum; `medium` for interactive work). Nothing locally calibrated. |
 | Antigravity | any other model ID, Claude and GPT models offered through agy included | The generic profile applies. |
 | Any | any other model ID | The generic profile applies; missing identity/effort stay unknown, and no model-specific reliability claim follows. |
 

@@ -127,7 +127,7 @@ English does not mean English replies.
    Never a time or cost estimate — not in the table, a progress update or the
    completion summary (super-plan: "No time or cost estimates"). Premium
    models are never the subject of a question. A premium model (Fable 5.2 /
-   GPT-6.3 Astra, any role) is used only when the user said so: in this
+   GPT-6.3 Astra / Gemini 4 Carbon, any role) is used only when the user said so: in this
    session, or through a standing authorization written in the user's or the
    repository's
    instruction files (`AGENTS.md`, `CLAUDE.md`), which counts as the user's

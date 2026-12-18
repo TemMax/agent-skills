@@ -2292,5 +2292,38 @@ out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
 expect "Antigravity plan with review exits 1" "1" "$rc"
 contains "Antigravity plan with review is named" "Antigravity reviews run in the session" "$out"
 
+# gemini-4-carbon is premium: any role needs a recorded approvals.premium.
+agy_mutate '"executor": { "model": "gemini-4-hydrogen", "effort": "high" }' \
+  '"executor": { "model": "gemini-4-carbon", "effort": "high" }'
+out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
+expect "Carbon executor without approval exits 1" "1" "$rc"
+contains "Carbon executor without approval is named" \
+  "premium model gemini-4-carbon requires approvals.premium" "$out"
+
+agy_mutate '"executor": { "model": "gemini-4-hydrogen", "effort": "high" }' \
+  '"executor": { "model": "gemini-4-hydrogen", "effort": "high" },
+        "ladder": ["gemini-4-neon", "gemini-4-carbon"]'
+out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
+expect "Carbon ladder rung without approval exits 1" "1" "$rc"
+contains "Carbon ladder rung without approval is named" \
+  "premium model gemini-4-carbon requires approvals.premium" "$out"
+
+agy_mutate '"e2e": "not-applicable: fixture has no end-to-end surface"' \
+  '"e2e": "not-applicable: fixture has no end-to-end surface",
+  "approvals": { "premium": { "models": ["gemini-4-carbon"],
+    "reason": "Carbon chosen by the user for the hardest task of this wave.",
+    "approved_by": "fixture", "date": "2026-12-18" } }'
+python3 - "$W/m.md" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+old = '"executor": { "model": "gemini-4-hydrogen", "effort": "high" }'
+assert old in s
+open(p, 'w').write(s.replace(old, '"executor": { "model": "gemini-4-carbon", "effort": "high" }', 1))
+PY
+out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
+expect "Carbon executor with approval exits 0" "0" "$rc"
+contains "Carbon executor with approval is clean" "OK: 0 error(s)" "$out"
+
 
 summary

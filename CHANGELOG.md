@@ -10,7 +10,7 @@ orchestration version; a code-review or visuals bump is stated inside it.
 
 **multi-model**
 - Antigravity is the third host: supervised waves on Gemini 4
-- Hydrogen executes, Neon supervises, Carbon takes the hardest tasks
+- Hydrogen executes, Neon supervises; Carbon is premium
 - Checked live on agy 1.5.30; Gemini routes are not calibrated
 
 **super-plan**
@@ -66,10 +66,12 @@ fell to coding-agent injection in 41% of scenarios, so it gets clear specs and
 never untrusted content. Neon at `high` supervises every wave, takes
 tool-heavy work and untrusted content: it disclosed planted problems in 99%
 of runs against 92% and 94%, and survived injection best (76%). Carbon at
-`high`, its maximum, takes the hardest tasks and the last rung: it leads on
+`high`, its maximum, takes the hardest tasks and the rung after Neon: it leads on
 capability and on recognizing an impossible task (95.4%) but has the weakest
-agentic safety (misalignment 1.68% of Antigravity trajectories). No Gemini
-model is premium. Children run in agy's sandbox with no network and a
+agentic safety (misalignment 1.68% of Antigravity trajectories). Carbon is
+premium: a plan names it only with a recorded `approvals.premium`, because one
+review at `high` took 9% of the five-hour subscription quota against 1% on
+Neon. Without it the ladder ends at Neon. Children run in agy's sandbox with no network and a
 read-only `.git`, so the runner commits the executor's work and runs every
 `must_run` command outside the sandbox. The final review runs in the session,
 as on Claude Code, and the pull request carries

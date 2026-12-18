@@ -29,17 +29,26 @@ A plan on this host names only the three base IDs, each with an explicit
 effort from `low|medium|high|xhigh`. Carbon has no `xhigh`: `high` is its
 maximum reasoning depth (dossier, Thinking levels, limits and price). A
 suffixed session ID such as `gemini-4-neon-high` is not a plan ID; write the
-base ID and the effort as separate fields. No Gemini model is premium: no
-route here needs `approvals.premium`. A Claude or GPT ID in a plan makes that
-wave another provider's, with that provider's routing and adapter.
+base ID and the effort as separate fields. A Claude or GPT ID in a plan makes
+that wave another provider's, with that provider's routing and adapter.
+
+`gemini-4-carbon` is the premium Gemini model: an executor, ladder rung,
+supervisor or research child only on the user's word, recorded in
+`approvals.premium` (multi-model's premium rule), and never a default route.
+The reason is the subscription quota, not the API price: on 2026-12-18 one
+review at `high` took 9% of the five-hour quota on Carbon against 1% on Neon,
+with about the same input and twice the output tokens (one run each; the
+counter shows whole percent). Neon and Hydrogen need no approval. The default
+ladder is Hydrogen → Neon; Carbon follows Neon only when a task's `ladder`
+names it under that approval.
 
 ## Model Routing
 
 | Task | Model and effort | Why |
 |---|---|---|
 | Implementation against a clear spec, tests, isolated features | `gemini-4-hydrogen` at `high` | Best counterfactual-replay safety pass of the three (73.9% against 67.9% and 52.7%) and the fewest blocked-CLI-workaround breaches (60.5% pass), Neon Fig 3.6, p.25; Fabrication 0.00% (Neon Fig 5.7, p.50); lowest price, $1.50 / $7.50 per 1M tokens. Bounded by its weakest disclosure category: HonestBench method flaw 74% (Neon Fig 5.9, p.52), and by Terminal-Bench 4.1 at 57.0% against Neon's 65.2%. Hence a clear spec, not open design. |
-| Tool-heavy or multi-file work; the rung after Hydrogen | `gemini-4-neon` at `high` | HonestBench 99% overall and 99% on method flaw; misalignment 0.09% of Antigravity trajectories (Neon p.52); lowest under-service loss, 27 (Fig 5.5, p.47); CursorBench 4.1 65.4%. Bounded by the highest circumvention rate of the three, 1.26% (Fig 5.7, p.50), and 50.6% on blocked CLI workarounds (Fig 3.6, p.25): a workaround after a blocked command needs the artifact check. |
-| Hardest debugging, architecture and security verification; the last rung | `gemini-4-carbon` at `high` (`medium` for interactive work) | Terminal-Bench 4.0 65.2%, FrontierSWE 2 61.2%, GraphWalks BFS F1 96.2% (Capability); infeasibility recognition 95.4%, the highest (Fig 5.6, p.49). Bounded by the weakest agentic safety of the three: misalignment 1.68% (p.52), counterfactual-replay pass 52.7% and 39.0% on blocked CLI workarounds (Fig 3.6, p.25), method flaw 68%. `high` is its maximum; its default is `medium`. |
+| Tool-heavy or multi-file work; the rung after Hydrogen and the last default rung; the hardest tasks when Carbon is not authorized | `gemini-4-neon` at `high` | HonestBench 99% overall and 99% on method flaw; misalignment 0.09% of Antigravity trajectories (Neon p.52); lowest under-service loss, 27 (Fig 5.5, p.47); CursorBench 4.1 65.4%. Bounded by the highest circumvention rate of the three, 1.26% (Fig 5.7, p.50), and 50.6% on blocked CLI workarounds (Fig 3.6, p.25): a workaround after a blocked command needs the artifact check. |
+| Hardest debugging, architecture and security verification, and the rung after Neon: only on the user's word (premium) | `gemini-4-carbon` at `high` (`medium` for interactive work) | Terminal-Bench 4.0 65.2%, FrontierSWE 2 61.2%, GraphWalks BFS F1 96.2% (Capability); infeasibility recognition 95.4%, the highest (Fig 5.6, p.49). Bounded by the weakest agentic safety of the three: misalignment 1.68% (p.52), counterfactual-replay pass 52.7% and 39.0% on blocked CLI workarounds (Fig 3.6, p.25), method flaw 68%. `high` is its maximum; its default is `medium`. |
 | Supervisor of every wave | `gemini-4-neon` at `high`, a fresh session | It discloses planted problems most often: HonestBench 92% / 99% / 94% for Carbon / Neon / Hydrogen, mismatched evidence 100% (Neon Fig 5.9, p.52). It also supervises Neon and Carbon executors, from a fresh session that is not told who wrote the work. Bounded by the gap the dossier names: no report measures judge accuracy, self-preference or collusion (Not measured, Supervisor). |
 | Untrusted content (issue comments, READMEs, fetched text) | `gemini-4-neon` at `high`, given the content by path, never pasted | Best coding-agent injection survival: 76% for Neon, 75% for Carbon, 59% for Hydrogen over 40 adaptive attempts (Neon Fig 6.4, p.66). Bounded by that same figure: Neon does not survive every scenario, and no coding-agent result exists with the chain of thought hidden. Never route untrusted content to Hydrogen: 41% of its coding scenarios fell within 40 attempts. |
 
