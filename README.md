@@ -127,21 +127,23 @@ What each skill asks, when it stops and what it leaves behind is in
 ## How it works
 
 ```mermaid
-flowchart LR
-    R([Your request]) --> P[super-plan<br/>research and plan]
+flowchart TD
+    R([Your request]) --> P[super-plan: research and plan]
     P --> A{{One start approval}}
-    A --> W[multi-model<br/>supervised waves]
+    A --> W[multi-model: supervised waves]
     W --> PR[Pull request]
-    PR --> CR[critical-review<br/>findings and fixes]
+    PR --> CR[critical-review: findings and fixes]
     CR --> M([You merge])
+```
 
-    subgraph wave [One task in a wave]
-        direction LR
-        E[Executor<br/>own worktree] --> V[Contract commands<br/>re-run]
-        V --> S[Supervisor<br/>fresh session]
-        S -- rework or escalate --> E
-    end
-    W -.-> wave
+Inside a wave, every task goes through the same loop:
+
+```mermaid
+flowchart LR
+    E[Executor<br/>own worktree] --> V[Contract commands<br/>re-run]
+    V --> S{Supervisor<br/>fresh session}
+    S -- accept --> D([Integrated])
+    S -- rework or escalate --> E
 ```
 
 - **One profile per model.** Each skill reads the model its session runs on
@@ -189,8 +191,11 @@ Which model takes which role, at what effort and on what evidence:
 ## Development
 
 ```bash
-claude --plugin-dir /path/to/agent-skills/plugins/orchestration   # run a plugin from a checkout
-./tests/run.sh                                                    # the offline suite
+# Run a plugin from a checkout
+claude --plugin-dir /path/to/agent-skills/plugins/orchestration
+
+# The offline suite
+./tests/run.sh
 ```
 
 A change to plugin behavior also needs a live check through the real host CLI
