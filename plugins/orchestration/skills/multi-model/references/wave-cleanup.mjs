@@ -51,7 +51,7 @@ const USAGE = [
   '                   same cleanup as a ready command (below)',
   '',
   'A task is removed only when it is accepted: a summary.json — one named',
-  'with --summary, or <repo>/.worktrees/{claude-runner,codex-runner}/*/',
+  'with --summary, or <repo>/.worktrees/{claude-runner,codex-runner,antigravity-runner}/*/',
   'summary.json — lists it with status "ok" and, when that summary records',
   'the task\'s head, the head is the current tip of wave/<id>; or --accepted',
   'names it. An accepted task still has to be integrated and clean.',
@@ -67,7 +67,7 @@ const USAGE = [
 const SINGLE = ['repo', 'wave', 'into', 'branch']
 const REPEATABLE = ['plan', 'summary', 'accepted']
 const SWITCHES = ['records', 'dry-run']
-const RUNNER_DIRS = ['claude-runner', 'codex-runner']
+const RUNNER_DIRS = ['claude-runner', 'codex-runner', 'antigravity-runner']
 const STATE_DIR = 'codex-wave'
 // One directory per task, named exactly by the task id.
 const LOGS_DIR = 'verification-logs'
