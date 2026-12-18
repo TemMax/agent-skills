@@ -1,6 +1,6 @@
 # Tests
 
-The [GPT-6.2 evaluation](eval/gpt-6-2-results-2026-11-17.md) records real executor/supervisor waves, recovery, both hosts’ planning and review, the strict final-review gate, and how to repeat the checks. The [GPT-6.3 Astra evaluation](eval/gpt-6-3-astra-results-2026-12-12.md) records the checks for the model that replaced GPT-6.2 Astra as the premium Codex child, including a wave whose required command is denied. The [Antigravity and Gemini 4 record](eval/antigravity-gemini-4-results-2026-12-18.md) lists the offline tests of the third host and its live runs on agy 1.5.30.
+The [GPT-6.2 evaluation](eval/gpt-6-2-results-2026-11-17.md) records real executor/supervisor waves, recovery, both hosts’ planning and review, the strict final-review gate, and how to repeat the checks. The [GPT-6.3 Astra evaluation](eval/gpt-6-3-astra-results-2026-12-12.md) records the checks for the model that replaced GPT-6.2 Astra as the premium Codex child, including a wave whose required command is denied. The [Antigravity and Gemini 4 record](eval/antigravity-gemini-4-results-2026-12-18.md) lists the offline tests of the third host and its live runs on agy 1.5.30. The [Gemini 4 calibration record](eval/gemini-4-calibration-results-2026-12-18.md) holds the first local measurements of the Gemini supervisor and drift judge.
 
 ## Required live validation
 
@@ -248,6 +248,15 @@ ready line is `would-call`. `--judge` is refused with a Claude seat, because
 the hook ignores a judge override on Claude Code. `DRIFT_FIXTURES_HOOK` and
 `DRIFT_FIXTURES_PLUGIN_ROOT` point the driver at another checkout's hook and
 plugin root, to compare two judges on the same cases.
+
+An Antigravity seat is supported too: `bash tests/eval/drift-fixtures.sh
+--set all --seat gemini-4-neon --repeat 3` (any seat starting with `gemini-`).
+The driver sends agy's camelCase Stop payload and appends the final message to
+a copy of the case transcript as a `PLANNER_RESPONSE` record, which is where
+the hook reads it on that host. The rest of the transcript keeps the case's
+own format, not agy's. Its ready line is
+`would-call: host=antigravity judge=gemini-4-hydrogen effort=low`, and
+`--judge` is refused, because the hook has one judge on Antigravity.
 
 [Post-review fix routing](eval/fix-routing-insession.md) is a small simulated
 continuation fixture. It records the frozen 5/5 direct-fix baseline and leaves
