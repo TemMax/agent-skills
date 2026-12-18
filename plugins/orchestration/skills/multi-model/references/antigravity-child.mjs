@@ -15,17 +15,19 @@ const STRIPPED_ENV = ['CLAUDECODE', 'CLAUDE_EFFORT', 'CLAUDE_CODE_SESSION_ID']
 
 export function childSettings({ role, gitDir, readRoots = [] }) {
   if (!ROLES.includes(role)) throw new Error('unknown role: ' + role)
-  const gitRule = gitDir ? ['read_file(' + gitDir + ')'] : []
+  // Read rules open paths outside the workspace to the sandbox: the main
+  // repository's git directory and any extra roots.
+  const readRules = [...(gitDir ? [gitDir] : []), ...readRoots].map(root => 'read_file(' + root + ')')
   if (role === 'exec') {
     return {
       toolPermission: 'proceed-in-sandbox',
-      permissions: { allow: gitRule, deny: ['command(git push)', 'command(git commit)', 'command(git add)'] },
+      permissions: { allow: readRules, deny: ['command(git push)', 'command(git commit)', 'command(git add)'] },
     }
   }
   return {
     agentMode: '',
     toolPermission: 'proceed-in-sandbox',
-    permissions: { allow: [...gitRule, ...readRoots.map(root => 'read_file(' + root + ')')], deny: ['write_file(*)'] },
+    permissions: { allow: readRules, deny: ['write_file(*)'] },
   }
 }
 
@@ -87,7 +89,9 @@ export async function runChild({ agy = 'agy', role, prompt, model, effort, cwd, 
   const gitconfigPath = outPrefix + '.gitconfig'
   const tmpDir = outPrefix + '.tmp'
   writePrivate(outPrefix + '.prompt.md', prompt)
-  writePrivate(settingsPath, JSON.stringify(childSettings({ role, gitDir, readRoots }), null, 2) + '\n')
+  writePrivate(settingsPath, JSON.stringify(// The sandbox must be able to read the git config it is pointed at:
+    // without this rule every git command fails (seen live on agy 1.5.30).
+    childSettings({ role, gitDir, readRoots: [...(readRoots || []), gitconfigPath] }), null, 2) + '\n')
   if (schemaPath) writePrivate(schemaPath, JSON.stringify(schema, null, 2) + '\n')
   writePrivate(gitconfigPath, '')
   mkdirSync(tmpDir, { recursive: true, mode: 0o700 })

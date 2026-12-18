@@ -74,7 +74,8 @@ test('settings: judge denies write_file(*) with agentMode "", exec denies git co
   const { record, dir } = await run({ role: 'judge', readRoots: ['/data'] })
   const settingsPath = record.argv[record.argv.indexOf('--settings') + 1]
   assert.equal(settingsPath, join(dir, 'judge.settings.json'))
-  assert.deepEqual(JSON.parse(readFileSync(settingsPath, 'utf8')), childSettings({ role: 'judge', gitDir: '/repo/.git', readRoots: ['/data'] }))
+  assert.deepEqual(JSON.parse(readFileSync(settingsPath, 'utf8')), childSettings({ role: 'judge', gitDir: '/repo/.git', readRoots: ['/data', join(dir, 'judge.gitconfig')] }))
+  assert.deepEqual(childSettings({ role: 'exec', gitDir: '/repo/.git', readRoots: ['/src'] }).permissions.allow, ['read_file(/repo/.git)', 'read_file(/src)'])
   assert.equal(statSync(settingsPath).mode & 0o777, 0o600)
 })
 
@@ -159,7 +160,7 @@ test('CLI prints the answer and exits 0, or the reason and exits 1', () => {
   assert.deepEqual(argv.slice(argv.indexOf('--print-timeout'), argv.indexOf('--print-timeout') + 2), ['--print-timeout', '1200s'])
   const settings = JSON.parse(readFileSync(argv[argv.indexOf('--settings') + 1], 'utf8'))
   const gitDir = spawnSync('git', ['-C', here, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).stdout.trim()
-  assert.deepEqual(settings.permissions.allow, ['read_file(' + gitDir + ')', 'read_file(' + root + ')'])
+  assert.deepEqual(settings.permissions.allow, ['read_file(' + gitDir + ')', 'read_file(' + root + ')', 'read_file(' + join(root, 'cli-out-2', 'judge.gitconfig') + ')'])
   const bad = spawnSync(process.execPath, base, { encoding: 'utf8', env: { ...process.env, STUB_RECORD: record, STUB_ENVELOPE: envelope({ response: '', denied_actions: [{ action: 'command' }] }) } })
   assert.equal(bad.status, 1)
   assert.match(bad.stderr, /denied-actions/)
