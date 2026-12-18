@@ -155,7 +155,14 @@ switch models, grant hook enforcement, or change the plan/subagent ID allowlists
 | `gpt-6.2-sol` | `references/orchestrator-gpt-6-2-sol.md` |
 | `gpt-6.1-sol` | `references/orchestrator-gpt-6-1-sol.md` |
 | `gpt-6-luna` | `references/orchestrator-gpt-6-luna.md` |
+| `gemini-4-carbon` | `references/orchestrator-gemini-4-carbon.md` |
+| `gemini-4-neon` | `references/orchestrator-gemini-4-neon.md` |
+| `gemini-4-hydrogen` | `references/orchestrator-gemini-4-hydrogen.md` |
 | unknown | `references/orchestrator-generic.md` |
+
+On `host=antigravity` only the `gemini-4-*` rows select a model profile; any
+other ID selects generic, and `references/antigravity-routing.md` is read
+before choosing children.
 
 The alias `gpt-5.6` selects Sol only after the runtime-context handler has
 normalized it to `gpt-5.6-sol`. An exact supplied effort may be used; otherwise
