@@ -54,6 +54,26 @@ for p in plugins/*/; do
   fi
 done
 
+section "Antigravity plugin manifests"
+for p in plugins/*/; do
+  a="$p.antigravity-plugin/plugin.json"
+  n="$(basename "$p")"
+  check "Antigravity manifest exists: $a" "[ -f '$a' ]"
+  check "Antigravity manifest parses: $a" "python3 -c 'import json;json.load(open(\"$a\"))'"
+  gv="$(python3 -c "import json;print(json.load(open('$a'))['version'])" 2>/dev/null)"
+  av="$(python3 -c "import json;print(json.load(open('$p.claude-plugin/plugin.json'))['version'])" 2>/dev/null)"
+  expect "Claude/Antigravity version: $n" "$av" "$gv"
+  gn="$(python3 -c "import json;print(json.load(open('$a'))['name'])" 2>/dev/null)"
+  an="$(python3 -c "import json;print(json.load(open('$p.claude-plugin/plugin.json'))['name'])" 2>/dev/null)"
+  expect "Claude/Antigravity name: $n" "$an" "$gn"
+  gd="$(python3 -c "import json;print(json.load(open('$a'))['description'])" 2>/dev/null)"
+  ad="$(python3 -c "import json;print(json.load(open('$p.claude-plugin/plugin.json'))['description'].replace('Claude Code and Codex','Antigravity, Claude Code and Codex',1))" 2>/dev/null)"
+  expect "Claude/Antigravity description parity: $n" "$ad" "$gd"
+  for k in skills hooks; do
+    check "Antigravity manifest has no $k key: $n" "python3 -c 'import json,sys;sys.exit(1 if \"$k\" in json.load(open(\"$a\")) else 0)'"
+  done
+done
+
 section "Skill frontmatter parses and is complete"
 for f in plugins/*/skills/*/SKILL.md plugins/*/skills-codex/*/SKILL.md; do
   out="$(ruby -ryaml -e '
