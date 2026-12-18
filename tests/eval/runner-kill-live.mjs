@@ -104,9 +104,11 @@ let ended = null
 child.once('exit', (code, signal) => { ended = { code, signal } })
 
 // Wait for the model child, then for the shell command it was told to run.
-const cliName = cli.split('/').pop()
-const isModel = row => row.command.split(/\s+/).slice(0, 3).some(word => word.split('/').pop() === cliName)
-const isTool = row => row.command.includes(SLEEP)
+// With the preflight off, the runner's only direct children are its watcher
+// and the model CLI. The CLI is not matched by name: `agy` runs as `antigravity`.
+const isModel = row => row.ppid === child.pid
+// The command itself, not a command line that quotes it: agy gets the prompt as an argument.
+const isTool = row => row.command.trim() === SLEEP
 const isWatcher = row => row.command.includes('child-guard.mjs')
 const started = Date.now()
 let tree = [], modelSeen = false, toolSeen = false

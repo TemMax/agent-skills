@@ -42,8 +42,12 @@ registered child's own group and not the groups of its descendants.
 **How it was checked.** Offline: `tests/lib/child-guard.test.mjs`, and in each
 runner's test file a runner killed with `SIGKILL` and with `SIGTERM` while its
 model child runs; for the Claude and Antigravity runners also while a check
-runs. All of them fail on 4.28.0. Live runs are in the
-[results record](tests/eval/runner-kill-results-2026-12-18.md).
+runs. All of them fail on 4.28.0. Live: the shipped runner of each host with
+the real CLI, killed with `SIGKILL` and with `SIGTERM` during the executor
+call, left no process running; the same run on 4.28.0 left the model CLI and
+its shell command alive. Only macOS was run. The
+[results record](tests/eval/runner-kill-results-2026-12-18.md) has the runs
+and what was not checked.
 
 ## 4.28.0
 
