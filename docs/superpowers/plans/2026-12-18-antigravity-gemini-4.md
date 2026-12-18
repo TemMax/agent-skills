@@ -51,6 +51,11 @@ pointers.
    Antigravity executor prompt had an empty line where a Claude-only line was
    dropped. Set aside: writable roots outside the worktree are not opened to
    a sandboxed child (documented as a limit).
+2. 2026-12-18, head `76358bd`. One finding, fixed in the next commit: both
+   plugins named their hook `runtime-context`, and agy's `/hooks` listing then
+   showed only one of them; hook names now carry the plugin
+   (`orchestration-runtime-context`, `code-review-runtime-context`,
+   `orchestration-drift-check`).
 
 ## Review Focus
 

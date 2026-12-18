@@ -1,5 +1,5 @@
 {
-  "runtime-context": {
+  "code-review-runtime-context": {
     "SessionStart": [
       {
         "type": "command",

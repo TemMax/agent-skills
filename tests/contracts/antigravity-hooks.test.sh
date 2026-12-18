@@ -8,15 +8,17 @@ section "Antigravity root hooks.json files"
 for plugin in orchestration code-review; do
   file="plugins/$plugin/hooks.json"
   if [ "$plugin" = orchestration ]; then
-    keys='["runtime-context","drift-check"]'
+    keys='["orchestration-runtime-context","orchestration-drift-check"]'
   else
-    keys='["runtime-context"]'
+    keys='["code-review-runtime-context"]'
   fi
-  if python3 - "$file" "$keys" <<'PY'
+  # agy lists hooks by name across plugins: a name shared by two plugins shows
+  # only one of them, so every hook name carries its plugin.
+  if python3 - "$file" "$keys" "$plugin" <<'PY'
 import json,sys
 d=json.load(open(sys.argv[1]))
 assert isinstance(d,dict) and list(d.keys())==json.loads(sys.argv[2])
-h=d["runtime-context"]
+h=d[sys.argv[3]+"-runtime-context"]
 assert isinstance(h,dict)
 for ev in ("SessionStart","PreInvocation"):
     lst=h[ev]
@@ -36,7 +38,7 @@ done
 file=plugins/orchestration/hooks.json
 if python3 - "$file" <<'PY'
 import json,sys
-h=json.load(open(sys.argv[1]))["drift-check"]
+h=json.load(open(sys.argv[1]))["orchestration-drift-check"]
 assert isinstance(h,dict) and list(h.keys())==["Stop"]
 lst=h["Stop"]
 assert isinstance(lst,list) and len(lst)==1

@@ -1,5 +1,5 @@
 {
-  "runtime-context": {
+  "orchestration-runtime-context": {
     "SessionStart": [
       {
         "type": "command",
@@ -15,7 +15,7 @@
       }
     ]
   },
-  "drift-check": {
+  "orchestration-drift-check": {
     "Stop": [
       {
         "type": "command",
