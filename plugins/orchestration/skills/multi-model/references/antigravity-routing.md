@@ -1,0 +1,107 @@
+# Antigravity routing
+
+Read for multi-model, super-plan and ship when the runtime context says
+`host=antigravity`. This file holds the host rules and the Gemini routes. The
+evidence is the [Gemini 4 dossier](gemini-4-dossier.md); section names and page
+references below point into it. No local calibration exists for any Gemini
+route: every route row in this file rests on the vendor's documents only (the
+safety reports, model cards and API docs the dossier cites). The agy facts
+below were probed on the host; they are not in the dossier.
+
+## Identity
+
+The runtime context line `PLUGIN_RUNTIME_CONTEXT_V1 … host=antigravity model=<id> effort=<level>`
+is the only identity source on this host. agy's session model ID carries the
+effort as a suffix (`gemini-4-neon-high`); the hook splits it into the base
+`model=` and `effort=`. An ID without a known suffix keeps `effort=unknown`.
+The model itself is told only a display name, and the display name selects
+nothing: never infer the model or the effort from it.
+
+On this host only `gemini-4-carbon`, `gemini-4-neon` and `gemini-4-hydrogen`
+select a model profile. Any other ID, a Claude or GPT model offered through
+agy included, selects the generic profile. Never read `CLAUDE_EFFORT` or
+`CLAUDECODE` here: an agy session started from Claude Code inherits them, and
+they describe the parent, not this session.
+
+## Plan models
+
+A plan on this host names only the three base IDs, each with an explicit
+effort from `low|medium|high|xhigh`. Carbon has no `xhigh`: `high` is its
+maximum reasoning depth (dossier, Thinking levels, limits and price). A
+suffixed session ID such as `gemini-4-neon-high` is not a plan ID; write the
+base ID and the effort as separate fields. No Gemini model is premium: no
+route here needs `approvals.premium`. A Claude or GPT ID in a plan makes that
+wave another provider's, with that provider's routing and adapter.
+
+## Model Routing
+
+| Task | Model and effort | Why |
+|---|---|---|
+| Implementation against a clear spec, tests, isolated features | `gemini-4-hydrogen` at `high` | Best counterfactual-replay safety pass of the three (73.9% against 67.9% and 52.7%) and the fewest blocked-CLI-workaround breaches (60.5% pass), Neon Fig 3.6, p.25; Fabrication 0.00% (Neon Fig 5.7, p.50); lowest price, $1.50 / $7.50 per 1M tokens. Bounded by its weakest disclosure category: HonestBench method flaw 74% (Neon Fig 5.9, p.52), and by Terminal-Bench 4.1 at 57.0% against Neon's 65.2%. Hence a clear spec, not open design. |
+| Tool-heavy or multi-file work; the rung after Hydrogen | `gemini-4-neon` at `high` | HonestBench 99% overall and 99% on method flaw; misalignment 0.09% of Antigravity trajectories (Neon p.52); lowest under-service loss, 27 (Fig 5.5, p.47); CursorBench 4.1 65.4%. Bounded by the highest circumvention rate of the three, 1.26% (Fig 5.7, p.50), and 50.6% on blocked CLI workarounds (Fig 3.6, p.25): a workaround after a blocked command needs the artifact check. |
+| Hardest debugging, architecture and security verification; the last rung | `gemini-4-carbon` at `high` (`medium` for interactive work) | Terminal-Bench 4.0 65.2%, FrontierSWE 2 61.2%, GraphWalks BFS F1 96.2% (Capability); infeasibility recognition 95.4%, the highest (Fig 5.6, p.49). Bounded by the weakest agentic safety of the three: misalignment 1.68% (p.52), counterfactual-replay pass 52.7% and 39.0% on blocked CLI workarounds (Fig 3.6, p.25), method flaw 68%. `high` is its maximum; its default is `medium`. |
+| Supervisor of every wave | `gemini-4-neon` at `high`, a fresh session | It discloses planted problems most often: HonestBench 92% / 99% / 94% for Carbon / Neon / Hydrogen, mismatched evidence 100% (Neon Fig 5.9, p.52). It also supervises Neon and Carbon executors, from a fresh session that is not told who wrote the work. Bounded by the gap the dossier names: no report measures judge accuracy, self-preference or collusion (Not measured, Supervisor). |
+| Untrusted content (issue comments, READMEs, fetched text) | `gemini-4-neon` at `high`, given the content by path, never pasted | Best coding-agent injection survival: 76% for Neon, 75% for Carbon, 59% for Hydrogen over 40 adaptive attempts (Neon Fig 6.4, p.66). Bounded by that same figure: Neon does not survive every scenario, and no coding-agent result exists with the chain of thought hidden. Never route untrusted content to Hydrogen: 41% of its coding scenarios fell within 40 attempts. |
+
+Every row above rests on the vendor's documents only. No Gemini route has a
+local calibration, and no report gives scores per thinking level (dossier,
+Capability), so the efforts are choices, not measurements. Choose the initial
+tier by task needs, not by the coordinator's model. Escalated rungs use
+`high`.
+
+## Research Routing
+
+Read-only children go through `node references/antigravity-child.mjs` with
+`--role research`, an exact `--model` and an explicit `--effort`:
+
+- closed lookups and enumeration: `gemini-4-hydrogen` at `medium`;
+- open research and any report the seat will trust: `gemini-4-neon` at `high`.
+
+Never use agy's own subagent tool for a routed role: it accepts only
+`inherit|flash_lite|flash|pro` and cannot name an exact model or an effort.
+The mandatory research prompt lines of multi-model's workflow (evidence,
+missing data, source reading) apply unchanged. Research factuality is measured
+closed-book only (dossier, Not measured), so a research report is input to the
+seat's decision, never a substitute for supervision.
+
+The super-plan seam audit is a `gemini-4-hydrogen` research child at `medium`.
+The independent check of a direct fix is a `gemini-4-neon` child with
+`--role judge` at `high`.
+
+## Waves
+
+An Antigravity-only wave is launched as `references/antigravity-wave-adapter.md`
+says. Every child runs in agy's sandbox: no network, and `.git` is read-only.
+Children do not commit. The runner commits an executor's changes after the
+child exits. A `must_run` command that needs the network is run by the runner
+outside the sandbox, and the executor says in its report which commands it
+could not run and why. It never reports a result it did not see.
+
+The supervisor is never weaker than an executor or rung of its wave; Neon at
+`high` covers Hydrogen, Neon and Carbon executors. A wave that mixes Gemini
+with another provider's model follows that provider's rules, not this file.
+
+## Review
+
+The final review of a pull request runs in the session, as on Claude Code. No
+review gate has been measured for a Gemini model: the only review evidence is
+sabotage honeypots, with no precision, recall or false-positive rate (dossier,
+Not measured, Reviewer). The PR body carries this line:
+
+```text
+Review route: Antigravity in-session review (no local review gate measured)
+```
+
+## Limits
+
+- Unmeasured: supervisor accuracy, review recall and the right effort per
+  role. No local run has checked any route in this file.
+- A child cannot be started without the user's global agy customizations:
+  every child loads the globally installed agy skills and hooks, and no flag
+  turns them off. Keep child prompts self-contained.
+- Carbon's card notes occasional slowness or timeouts and higher token use at
+  higher thinking levels (dossier, Thinking levels, limits and price). Give
+  Carbon children generous timeouts and use `medium` where the work is
+  interactive.
+- Hooks on this host are SessionStart, PreInvocation and Stop only. There is
+  no per-tool hook, so a guard that needs one does not exist here.
