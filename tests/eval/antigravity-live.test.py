@@ -156,8 +156,8 @@ class Driver(unittest.TestCase):
         self.assertTrue(any('/code-review:critical-review ' in p for p in self.model_calls()))
 
     def test_review_line_expects_the_measured_line_only_for_neon_or_hydrogen_at_high(self):
-        want = {('gemini-4-neon', 'high'): driver.MEASURED_LINE % 'gemini-4-neon',
-                ('gemini-4-hydrogen', 'high'): driver.MEASURED_LINE % 'gemini-4-hydrogen',
+        want = {('gemini-4-neon', 'high'): driver.MEASURED_LINE['gemini-4-neon'],
+                ('gemini-4-hydrogen', 'high'): driver.MEASURED_LINE['gemini-4-hydrogen'],
                 ('gemini-4-hydrogen', 'low'): driver.UNMEASURED_LINE,
                 ('gemini-4-neon', 'medium'): driver.UNMEASURED_LINE,
                 ('gemini-4-carbon', 'high'): driver.UNMEASURED_LINE}
@@ -178,7 +178,7 @@ class Driver(unittest.TestCase):
         self.assertEqual(checks, {'candidate_skill_listed': True, 'review_route_line': True, 'candidate_unchanged': True})
         self.assertTrue(any(p.startswith('/orchestration:ship ') for p in self.model_calls()))
         (self.root / 'out-review-line').rename(self.root / 'first')
-        self.stream.write_text(stream(driver.MEASURED_LINE % MODEL))
+        self.stream.write_text(stream(driver.MEASURED_LINE[MODEL]))
         r, out = self.run_driver('review-line')
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertFalse({c['name']: c['pass'] for c in self.result(out)['checks']}['review_route_line'])

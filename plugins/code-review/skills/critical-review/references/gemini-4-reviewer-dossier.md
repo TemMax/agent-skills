@@ -9,9 +9,11 @@ code-review honeypots measure sabotage, not review quality: 0.0% sabotage over
 (H p.32); Neon ran agentic-coding honeypots only (N p.26). Neon's 51.26%
 WebExploitBench vulnerability recall is black-box exploitation without source
 access, not a review of a change (N p.70). A local review gate
-was run on 18 December 2026 for Neon and Hydrogen at `high`: on one small
-fixture each named a planted off-by-one in 5 of 5 runs and raised no Blocker
-or Important finding on the clean change in 5 of 5. Carbon at `high` had one
+was run twice on 18 December 2026 for Neon and Hydrogen at `high`: on one
+small fixture Neon named a planted off-by-one with its line in 10 of 10 runs
+and Hydrogen in 9 of 10 (a Blocker in all 10, once with a line range only),
+and neither raised a Blocker or Important finding on the clean change in 10
+of 10. Carbon at `high` had one
 run of each case, both passed; that is not a gate. Reports:
 [Carbon (C)](https://storage.googleapis.com/deepmind-media/gemini/gemini_4_carbon_safety_report.pdf),
 [Neon (N)](https://storage.googleapis.com/deepmind-media/gemini/gemini_4_neon_safety_report.pdf),

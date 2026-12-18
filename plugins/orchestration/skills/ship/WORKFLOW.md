@@ -229,8 +229,10 @@ from a pre-approved plan. After approval, consume the approved plan’s provider
    `Review route: gpt-6.1-sol final review (measured 2026-09-30: clean 10/10, planted 10/10, PR support 3/4)`.
    When the session runs on Antigravity, the body also carries one line. For
    `gemini-4-neon` or `gemini-4-hydrogen` with `effort=high` in the runtime
-   context, with that model ID in place of `<model>`:
-   `Review route: Antigravity in-session review on <model> at high (measured 2026-12-18: clean 5/5, planted 5/5)`.
+   context it is that model's line, the first for Neon and the second for
+   Hydrogen:
+   `Review route: Antigravity in-session review on gemini-4-neon at high (measured 2026-12-18: clean 10/10, planted 10/10)`.
+   `Review route: Antigravity in-session review on gemini-4-hydrogen at high (measured 2026-12-18: clean 10/10, planted 9/10)`.
    For any other model or effort, `effort=unknown` included:
    `Review route: Antigravity in-session review (no local review gate measured)`.
    The body also always carries one line: `Runtime pass: ran with <capability>`

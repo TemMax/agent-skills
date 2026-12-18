@@ -17,9 +17,12 @@ orchestration version; a code-review or visuals bump is stated inside it.
 - Carbon has three single passing runs and still no gate
 - Still unmeasured: research routes, rework, real pull requests
 
+**ship**
+- Review-route line is now per model: Neon 10/10, Hydrogen 9/10
+
 Orchestration 4.28.3 and code-review 1.25.1 apply to Antigravity, Claude Code
 and Codex; visuals stays at 0.2.0. Only Antigravity sessions read the changed
-files. No route and no script changed.
+files. No route and no script changed; ship's review-route line did.
 
 **What was wrong.** The reviewer profiles of `gemini-4-neon` and
 `gemini-4-hydrogen` and the Gemini review evidence file still said that no
@@ -35,6 +38,11 @@ the executor lane, and `gemini-4-carbon` at `high` passed three single runs
 defect, one of the clean change), which is not a gate. The live driver
 `antigravity-live.py` takes `--premium-reason`, so its `wave` case can run a
 premium model; without it the plan check refuses the plan, as before.
+On Antigravity, ship's `Review route:` line now has one text per model, each
+with the result of both gates of the day:
+`Review route: Antigravity in-session review on gemini-4-neon at high (measured 2026-12-18: clean 10/10, planted 10/10)`
+and
+`Review route: Antigravity in-session review on gemini-4-hydrogen at high (measured 2026-12-18: clean 10/10, planted 9/10)`.
 
 **Limits.** The gate was run again on the changed profile text. Neon passed
 (5 of 5 on the planted defect, 5 of 5 on the clean change). Hydrogen passed
@@ -43,8 +51,9 @@ answer rated the defect a Blocker and linked it to the function's line range
 without naming its line. Ten more Hydrogen runs, five on each text, all passed
 the check, and one answer on the released text had the same range-only link.
 So the miss is not tied to the changed text, and Hydrogen's "5 of 5" is not
-stable on this fixture; ship's `Review route:` line for Hydrogen still quotes
-the first gate. The research routes, a rework or an escalation on a real
+stable on this fixture; its line in ship counts both gates, 9 of 10. The
+gate's check can also pass on a finding that is not the defect, which stays
+open. The research routes, a rework or an escalation on a real
 model and review recall on a real pull request stay unmeasured. The
 [results record](tests/eval/gemini-4-neon-carbon-results-2026-12-18.md) has
 the runs.

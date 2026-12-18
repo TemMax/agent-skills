@@ -105,8 +105,10 @@ network, and `.git` is read-only, so children never commit; the runner commits
 the executor's changes after the child exits and runs every `must_run` command
 outside the sandbox. The final review of a pull request runs in the session, as
 on Claude Code, and the pull request says so with one line. For a session on
-`gemini-4-neon` or `gemini-4-hydrogen` at `high` it is
-`Review route: Antigravity in-session review on <model> at high (measured 2026-12-18: clean 5/5, planted 5/5)`;
+`gemini-4-neon` or `gemini-4-hydrogen` at `high` it is that model's line,
+`Review route: Antigravity in-session review on gemini-4-neon at high (measured 2026-12-18: clean 10/10, planted 10/10)`
+or
+`Review route: Antigravity in-session review on gemini-4-hydrogen at high (measured 2026-12-18: clean 10/10, planted 9/10)`;
 for any other model or effort it is
 `Review route: Antigravity in-session review (no local review gate measured)`.
 Every child also loads the user's globally installed agy skills and hooks; no

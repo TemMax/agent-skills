@@ -47,8 +47,12 @@ check "every relative link resolves, the dossier link included" "relative_links_
 
 check "PR body review-route line for an unmeasured model is present verbatim" \
   "grep -qxF 'Review route: Antigravity in-session review (no local review gate measured)' '$ROUTING'"
-check "PR body review-route line for a measured model is present verbatim" \
-  "grep -qxF 'Review route: Antigravity in-session review on <model> at high (measured 2026-12-18: clean 5/5, planted 5/5)' '$ROUTING'"
+check "PR body review-route line for Neon at high is present verbatim" \
+  "grep -qxF 'Review route: Antigravity in-session review on gemini-4-neon at high (measured 2026-12-18: clean 10/10, planted 10/10)' '$ROUTING'"
+check "PR body review-route line for Hydrogen at high is present verbatim" \
+  "grep -qxF 'Review route: Antigravity in-session review on gemini-4-hydrogen at high (measured 2026-12-18: clean 10/10, planted 9/10)' '$ROUTING'"
+check "routing no longer carries one measured line for both models" \
+  "! grep -qF 'on <model> at high' '$ROUTING'"
 check "the measured line is tied to Neon or Hydrogen with effort=high" \
   "grep -qF '\`gemini-4-neon\` or \`gemini-4-hydrogen\` with \`effort=high\`' '$ROUTING'"
 check "routing no longer says that no route has a local run" \
@@ -58,7 +62,7 @@ check "routing names the local executor and supervisor results" \
 check "routing names the local Neon executor result" \
   "tr '\\n' ' ' < '$ROUTING' | tr -s ' ' | grep -qF '\`gemini-4-neon\` at \`high\` as executor (8 of 8 tasks'"
 check "routing records the repeated gate, Hydrogen's miss included" \
-  "tr '\\n' ' ' < '$ROUTING' | tr -s ' ' | grep -qF 'so by the gate'\''s rule that lane was 4 of 5 (9 of 10 with five more runs)'"
+  "tr '\\n' ' ' < '$ROUTING' | tr -s ' ' | grep -qF 'lost one planted run of five by the gate'\''s rule, which wants the defect'\''s own line and got only a line range'"
 check "routing says Carbon has single runs and no gate" \
   "tr '\\n' ' ' < '$ROUTING' | tr -s ' ' | grep -qF 'Unmeasured: Carbon beyond those runs' && grep -qF 'they are not a gate' '$ROUTING'"
 

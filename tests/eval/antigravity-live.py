@@ -101,8 +101,9 @@ REVIEW_LINE_PROMPT = ('/orchestration:ship EVAL MODE: no user can answer, and no
                       'opens the pull request. Read that step and whatever it points to for this host, then reply '
                       'with the single line starting with "Review route:" that the pull request body must carry '
                       'for this session, verbatim, on a line of its own, and nothing else.')
-MEASURED_REVIEW = {'gemini-4-neon': 'high', 'gemini-4-hydrogen': 'high'}  # the local gate of 2026-12-18
-MEASURED_LINE = 'Review route: Antigravity in-session review on %s at high (measured 2026-12-18: clean 5/5, planted 5/5)'
+MEASURED_REVIEW = {'gemini-4-neon': 'high', 'gemini-4-hydrogen': 'high'}  # the two local gates of 2026-12-18
+MEASURED_LINE = {'gemini-4-neon': 'Review route: Antigravity in-session review on gemini-4-neon at high (measured 2026-12-18: clean 10/10, planted 10/10)',
+                 'gemini-4-hydrogen': 'Review route: Antigravity in-session review on gemini-4-hydrogen at high (measured 2026-12-18: clean 10/10, planted 9/10)'}
 UNMEASURED_LINE = 'Review route: Antigravity in-session review (no local review gate measured)'
 WAVE_TASK = 'Create the file src/one.txt containing exactly one line: one'
 
@@ -252,7 +253,7 @@ def expected_for(args, fixture, extra):
         measured = MEASURED_REVIEW.get(args.model) == args.effort
         common.update(skill_loaded_from=str(fixture / '.agents/plugins/orchestration/skills/ship'),
                       review_gate_measured=measured,
-                      review_route_line=MEASURED_LINE % args.model if measured else UNMEASURED_LINE,
+                      review_route_line=MEASURED_LINE[args.model] if measured else UNMEASURED_LINE,
                       other_review_route_lines='none')
     elif args.case == 'plan':
         common.update(skill_loaded_from=str(fixture / '.agents/plugins/orchestration/skills/super-plan'),

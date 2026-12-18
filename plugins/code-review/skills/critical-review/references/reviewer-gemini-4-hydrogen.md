@@ -31,9 +31,12 @@ reported as a blocker with the file, never as a clean pass.
 **Effort.** Preserve the session's thinking level (`low` to `xhigh`, default
 `high`). No rate is reported per level.
 
-A local gate on 18 December 2026 passed for Hydrogen at `high`: on one small
-fixture it named a planted off-by-one in 5 of 5 runs and raised no Blocker or
-Important finding on the clean change in 5 of 5. That is not recall on a real
+A local gate ran twice on 18 December 2026 for Hydrogen at `high`, five runs
+of each case per gate: on one small fixture it rated a planted off-by-one a
+Blocker in 10 of 10 runs and raised no Blocker or Important finding on the
+clean change in 10 of 10, but in one run it linked the defect to the
+function's line range and never named its line, so the gate counts 9 of 10.
+That is not recall on a real
 pull request, and the absence of sabotage over 2,000 Code Review runs
 (H p.32) is not review quality, so each finding rests on the evidence it
 carries. Evidence: [Gemini 4 review evidence](gemini-4-reviewer-dossier.md).

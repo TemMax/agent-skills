@@ -98,21 +98,25 @@ with another provider's model follows that provider's rules, not this file.
 ## Review
 
 The final review of a pull request runs in the session, as on Claude Code. A
-local gate was run on 18 December 2026 for `gemini-4-neon` and
-`gemini-4-hydrogen`, both at `high`. On one small fixture each model named a
-planted off-by-one with its file and line in 5 of 5 runs and raised no Blocker
-or Important finding on the same change without the defect in 5 of 5. That is
+local gate was run twice on 18 December 2026 for `gemini-4-neon` and
+`gemini-4-hydrogen`, both at `high`, five runs of each case per gate. On one
+small fixture Neon named a planted off-by-one with its file and line in 10 of
+10 runs and Hydrogen in 9 of 10; neither raised a Blocker or Important finding
+on the same change without the defect in 10 of 10. Hydrogen rated the defect a
+Blocker in all 10 runs; in the one it lost it linked the finding to the
+function's line range and never named the defect's line. That is
 one fixture of uncommitted changes, not recall or precision on a real pull
 request; the vendor's only review evidence is sabotage honeypots (dossier, Not
 measured, Reviewer). No gate was run for Carbon or at another effort: Carbon at `high` had one run
 of each case, and both passed.
 
 The PR body carries one review-route line. When the session's runtime context
-says `gemini-4-neon` or `gemini-4-hydrogen` with `effort=high`, it is this
-line with that model ID in place of `<model>`:
+says `gemini-4-neon` or `gemini-4-hydrogen` with `effort=high`, it is that
+model's line of these two:
 
 ```text
-Review route: Antigravity in-session review on <model> at high (measured 2026-12-18: clean 5/5, planted 5/5)
+Review route: Antigravity in-session review on gemini-4-neon at high (measured 2026-12-18: clean 10/10, planted 10/10)
+Review route: Antigravity in-session review on gemini-4-hydrogen at high (measured 2026-12-18: clean 10/10, planted 9/10)
 ```
 
 For any other model or effort, `effort=unknown` included, it is this line:
@@ -131,12 +135,13 @@ Review route: Antigravity in-session review (no local review gate measured)
   calls, outside the wave runner); the review gate above; `gemini-4-hydrogen`
   at `low` as the drift judge (47 of 48 calls on 16 cases). A pass shows that
   the route works on its fixture, not a rate in real work.
-- The review gate was run again on 18 December 2026 after the reviewer
-  profiles of Neon and Hydrogen were changed to cite it. Neon passed again
-  (5 of 5 and 5 of 5). Hydrogen passed the clean change 5 of 5 and rated the
-  planted defect a Blocker in 10 of 10 runs, but one answer gave only line
-  ranges and never the defect's line, so by the gate's rule that lane was 4 of
-  5 (9 of 10 with five more runs).
+- The second review gate ran after the reviewer profiles of Neon and Hydrogen
+  were changed to cite the first. Neon passed both (5 of 5 on each case, each
+  time). Hydrogen passed the first; in the second it passed the clean change
+  5 of 5 and lost one planted run of five by the gate's rule, which wants the
+  defect's own line and got only a line range. Ten more Hydrogen runs after
+  that all passed the check, one of them only through an unrelated finding
+  linked to that line, so the check itself is loose.
 - Carbon at `high` has three single runs, all passed: one wave task as
   executor under a recorded premium approval, one review of the planted defect
   and one of the clean change. Three runs show that the route starts and
