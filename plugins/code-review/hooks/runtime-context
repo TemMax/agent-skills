@@ -61,6 +61,56 @@ if not isinstance(data, dict):
     print("{}")
     raise SystemExit
 
+# Antigravity (agy) payloads use camelCase keys and accept output only as
+# injectSteps. Host, model and effort come from the payload alone, never from
+# the environment.
+AGY_POLICY = "User-facing updates state the task, checks and results. Do not announce skills, instruction/profile filenames or loading, runtime model/effort or selection metadata."
+AGY_EFFORT_RE = re.compile(r"-(low|medium|high|xhigh|max|none)$")
+
+def agy_emit(text):
+    print(json.dumps({"injectSteps": [{"systemMessage": {"systemMessage": text}}]}, separators=(",", ":")))
+
+def agy_last_line(transcript_path):
+    if not isinstance(transcript_path, str):
+        return None
+    try:
+        with open(transcript_path, "r", encoding="utf-8") as fh:
+            text = fh.read()
+    except Exception:
+        return None
+    pattern = re.compile(r"PLUGIN_RUNTIME_CONTEXT_V1 plugin=" + re.escape(plugin) + r" host=antigravity model=\S+ effort=[^\s\"\\]+")
+    found = pattern.findall(text)
+    return found[-1] if found else None
+
+agy_event = data.get("hookEventName")
+if isinstance(agy_event, str):
+    if agy_event == "PreInvocation":
+        num = data.get("invocationNum")
+        if isinstance(num, bool) or num != 0:
+            print("{}")
+            raise SystemExit
+    elif agy_event != "SessionStart":
+        print("{}")
+        raise SystemExit
+    name = data.get("modelName")
+    if not isinstance(name, str):
+        if agy_event == "SessionStart":
+            agy_emit(AGY_POLICY)
+        else:
+            print("{}")
+        raise SystemExit
+    m = AGY_EFFORT_RE.search(name)
+    if m:
+        agy_model, agy_effort = name[:m.start()], m.group(1)
+    else:
+        agy_model, agy_effort = name, "unknown"
+    line = f"PLUGIN_RUNTIME_CONTEXT_V1 plugin={plugin} host=antigravity model={agy_model} effort={agy_effort}"
+    if agy_event == "PreInvocation" and agy_last_line(data.get("transcriptPath")) == line:
+        print("{}")
+        raise SystemExit
+    agy_emit(line + "\n" + AGY_POLICY)
+    raise SystemExit
+
 event = data.get("hook_event_name")
 if event not in {"SessionStart", "SubagentStart", "UserPromptSubmit"}:
     print("{}")
