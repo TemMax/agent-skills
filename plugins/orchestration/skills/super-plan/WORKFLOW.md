@@ -46,6 +46,7 @@ switch models, grant hook enforcement, or change the plan/subagent ID allowlists
 
 | Exact model id | Relative profile |
 |---|---|
+| `claude-opus-5-6` (any context-window suffix) | `../multi-model/references/orchestrator-opus-5-6.md` |
 | `claude-opus-5-5` (any context-window suffix) | `../multi-model/references/orchestrator-opus-5-5.md` |
 | `claude-fable-5-2` | `../multi-model/references/orchestrator-fable-5-2.md` |
 | `claude-fable-5-1` | `../multi-model/references/orchestrator-fable-5-1.md` |
@@ -133,8 +134,8 @@ choosing children.
    on them. Routes are your decision: executor tiers, the supervisor and, on
    Codex, the review model. Never present a premium-or-standard choice to the
    user, and never ask the user to approve a route or a model. Use the
-   standard route by default (Claude: Opus 5.5 supervising every wave, its
-   own Opus 5.5 executors and rungs included, Sonnet 5.5 for a wave whose
+   standard route by default (Claude: Opus 5.6 supervising every wave, its
+   own Opus 5.6 executors and rungs included, Sonnet 5.6 for a wave whose
    tasks are all `claude-haiku-5-5` with `"ladder": []`; Codex: `gpt-6.2-sol`
    for waves whose executors and rungs are `gpt-6-luna` or `gpt-6.2-sol`; the
    same model may supervise work of its own tier from a fresh session, ADR 015.
@@ -162,7 +163,7 @@ choosing children.
    `gpt-6.2-sol` — strict review gate clean 10/10, planted 10/10; PR support
    4/4 on 2026-11-17 — or `gpt-6.3-astra` only with a premium authorization, recorded in `approvals.premium`. ship never picks one. If
    the Tasks step later changes a wave so the chosen supervisor no longer
-   fits (for example a Haiku wave under Sonnet 5.5 gains a `claude-opus-5-5`
+   fits (for example a Haiku wave under Sonnet 5.6 gains a `claude-opus-5-6`
    ladder rung, or a Codex wave gains an Astra rung), pick the fitting standard supervisor
    and say so in the Gate 2 message; when no standard supervisor fits and
    there is no premium authorization, apply the rule above for a task with no
@@ -196,11 +197,11 @@ choosing children.
    every executor AND every ladder rung —
    from multi-model's supervisor table; a supervisor of a weaker tier
    than an executor or rung is a lint error, and the supervisor may be the
-   same model as one of them (a `claude-sonnet-5-5` executor with a
-   `claude-opus-5-5` rung is supervised by Opus 5.5). An omitted ladder
-   uses the runner's default ladder (Sonnet/Haiku → Opus 5.5): leave it
+   same model as one of them (a `claude-sonnet-5-6` executor with a
+   `claude-opus-5-6` rung is supervised by Opus 5.6). An omitted ladder
+   uses the runner's default ladder (Haiku → Sonnet 5.6 → Opus 5.6): leave it
    omitted so a rejected task can escalate. Write `"ladder": []` only for
-   a wave of `claude-haiku-5-5` tasks that stays under a Sonnet 5.5
+   a wave of `claude-haiku-5-5` tasks that stays under a Sonnet 5.6
    supervisor. Group into waves by
    file-independence: same-wave tasks must not share files — merge
    colliding tasks or split them across consecutive waves. Dependent
@@ -341,10 +342,10 @@ choosing children.
    `## Review Focus`, on a plan-level section below a task, and on a
    fenced `## ` line inside a task.
 5. **Seam audit.** Between Tasks and Lint, one read-only audit agent on the
-   cheap route — Claude: `claude-sonnet-5-5` at `medium`, spawned through the
+   cheap route — Claude: `claude-sonnet-5-6` at `medium`, spawned through the
    Agent tool with the alias `sonnet`, the effort parameter set to `medium`
    and that full ID named in the prompt (multi-model's alias table, probed
-   2026-10-08), or as a one-agent Workflow `agent()` with that full ID and
+   2026-12-21), or as a one-agent Workflow `agent()` with that full ID and
    effort; Codex: `gpt-6.2-sol`
    at `medium`; Antigravity: a `gemini-4-hydrogen` child at `medium` through
    `../multi-model/references/antigravity-child.mjs` with `--role research`
@@ -474,8 +475,8 @@ One file in `docs/superpowers/plans/YYYY-MM-DD-<feature>.md`, three layers:
        "tasks": [
          { "id": "http-retry",
            "branch": "wave/http-retry",
-           "executor": { "model": "claude-sonnet-5-5", "effort": "medium" },
-           "ladder": ["claude-opus-5-5"],
+           "executor": { "model": "claude-sonnet-5-6", "effort": "medium" },
+           "ladder": ["claude-opus-5-6"],
            "contract": {
              "files_allowed": ["src/http/**"],
              "files_forbidden": [],
@@ -560,7 +561,7 @@ One file in `docs/superpowers/plans/YYYY-MM-DD-<feature>.md`, three layers:
 
    | Plan host | Allowed model fields |
    |---|---|
-   | Claude | `claude-haiku-5-5`, `claude-haiku-4-5-20251001`, `claude-sonnet-5-5`, `claude-sonnet-5`, `claude-opus-5-5`, `claude-opus-5`, `claude-opus-4-8`, `claude-fable-5-2`, `claude-fable-5-1` |
+   | Claude | `claude-haiku-5-5`, `claude-haiku-4-5-20251001`, `claude-sonnet-5-6`, `claude-sonnet-5-5`, `claude-sonnet-5`, `claude-opus-5-6`, `claude-opus-5-5`, `claude-opus-5`, `claude-opus-4-8`, `claude-fable-5-2`, `claude-fable-5-1` |
    | Codex | `gpt-6.2-sol`, `gpt-6.1-sol`, `gpt-6-sol`, `gpt-6-luna`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna` |
    | Antigravity | `gemini-4-hydrogen`, `gemini-4-neon`, `gemini-4-carbon` |
 
@@ -569,8 +570,11 @@ One file in `docs/superpowers/plans/YYYY-MM-DD-<feature>.md`, three layers:
    it stays valid so that already approved plans still execute, the linter
    warns on it, and new plans name `claude-fable-5-2` instead.
 
-   New Claude plans route Sonnet work to `claude-sonnet-5-5`; `claude-sonnet-5`
-   remains valid only so that already approved plans still execute. New Claude
+   New Claude plans route Sonnet work to `claude-sonnet-5-6` and Opus work to
+   `claude-opus-5-6`; `claude-sonnet-5-5` and `claude-sonnet-5` remain valid
+   only so that already approved plans still execute. `claude-opus-5-5` remains
+   valid for them too, and for a new plan where 30-day data retention, which
+   Opus 5.6 requires, is not possible; such a plan writes its ladder out. New Claude
    plans route Haiku work to `claude-haiku-5-5`; `claude-haiku-4-5-20251001`
    remains valid on the same terms.
 
@@ -709,7 +713,7 @@ When there is no user to answer gates (an eval harness runs you), skip both
 gates and record every fork you would have asked under a section titled
 `## Assumptions (would ask)` in the plan file. Deciding a product fork
 silently is the failure this mode exists to measure. A headless run uses
-standard supervisors — Opus 5.5 for Claude waves, `gpt-6.2-sol` for
+standard supervisors — Opus 5.6 for Claude waves, `gpt-6.2-sol` for
 Luna and Sol Codex waves — unless the request itself names a premium model
 for a role: that is the user's word, so the plan uses it in that role and
 records `approvals.premium` with the request as its source. A premium choice it

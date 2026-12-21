@@ -22,6 +22,8 @@ const CLAUDE_MODELS = [
   'claude-haiku-4-5-20251001',
   'claude-sonnet-5',
   'claude-sonnet-5-5',
+  'claude-sonnet-5-6',
+  'claude-opus-5-6',
   'claude-opus-5-5',
   'claude-opus-5',
   'claude-opus-4-8',
@@ -30,11 +32,12 @@ const CLAUDE_MODELS = [
 ]
 // The runner's default escalation ladder for a Claude task with no explicit
 // `ladder` key: the models after the executor in this order. The retired
-// `claude-sonnet-5` and `claude-haiku-4-5-20251001` no longer appear in this
-// ordering — both retired IDs are special-cased below so approved plans still lint.
-const CLAUDE_DEFAULT_LADDER_ORDER = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5']
+// `claude-sonnet-5-5`, `claude-sonnet-5` and `claude-haiku-4-5-20251001` no
+// longer appear in this ordering — the retired IDs are special-cased below so
+// approved plans still lint.
+const CLAUDE_DEFAULT_LADDER_ORDER = ['claude-haiku-5-5', 'claude-sonnet-5-6', 'claude-opus-5-6']
 const defaultLadderFor = (execModel) => {
-  if (execModel === 'claude-sonnet-5') return ['claude-opus-5-5'] // retired route; approved plans keep their Opus 5.5 rung
+  if (execModel === 'claude-sonnet-5-5' || execModel === 'claude-sonnet-5') return ['claude-opus-5-5'] // retired routes; approved plans keep their Opus 5.5 rung
   if (execModel === 'claude-haiku-4-5-20251001') return ['claude-sonnet-5-5', 'claude-opus-5-5'] // retired route; approved plans keep their ladder
   const i = CLAUDE_DEFAULT_LADDER_ORDER.indexOf(execModel)
   return i === -1 ? [] : CLAUDE_DEFAULT_LADDER_ORDER.slice(i + 1)
@@ -45,8 +48,8 @@ const CLAUDE_ALIASES = ['haiku', 'sonnet', 'opus', 'fable']
 // tier's work from a fresh session that is not told who wrote it.
 const MODEL_TIER = {
   'claude-haiku-5-5': 1, 'claude-haiku-4-5-20251001': 1,
-  'claude-sonnet-5-5': 2, 'claude-sonnet-5': 2,
-  'claude-opus-5-5': 3, 'claude-opus-5': 3, 'claude-opus-4-8': 3, 'claude-fable-5-2': 3, 'claude-fable-5-1': 3,
+  'claude-sonnet-5-6': 2, 'claude-sonnet-5-5': 2, 'claude-sonnet-5': 2,
+  'claude-opus-5-6': 3, 'claude-opus-5-5': 3, 'claude-opus-5': 3, 'claude-opus-4-8': 3, 'claude-fable-5-2': 3, 'claude-fable-5-1': 3,
   ...CODEX_TIERS,
   ...ANTIGRAVITY_TIERS,
 }
@@ -204,9 +207,11 @@ if (plan) {
   }
   const retiredExecLadderWarn = (model) => {
     if (model === 'claude-opus-5') {
-      warn('retired route: Opus 5 is no longer an executor route (use claude-opus-5-5)')
-    } else if (model === 'claude-sonnet-5') {
-      warn('retired route: claude-sonnet-5 is no longer an executor route (use claude-sonnet-5-5); approved plans still run')
+      warn('retired route: Opus 5 is no longer an executor route (use claude-opus-5-6)')
+    } else if (model === 'claude-opus-5-5') {
+      warn('retired route: claude-opus-5-5 is an executor route only where 30-day data retention is not possible (otherwise use claude-opus-5-6); approved plans still run')
+    } else if (model === 'claude-sonnet-5-5' || model === 'claude-sonnet-5') {
+      warn('retired route: ' + model + ' is no longer an executor route (use claude-sonnet-5-6); approved plans still run')
     } else if (model === 'claude-haiku-4-5-20251001') {
       warn('retired route: claude-haiku-4-5-20251001 is no longer an executor route (use claude-haiku-5-5); approved plans still run')
     } else if (model === 'gpt-6-sol') {
@@ -247,6 +252,10 @@ if (plan) {
         retiredWarn(w.supervisor.model)
         if (w.supervisor.model === 'gpt-6-sol') {
           warn('retired route: gpt-6-sol is no longer the standard supervisor (use gpt-6.2-sol); approved plans still run')
+        } else if (w.supervisor.model === 'claude-opus-5-5') {
+          warn('retired route: claude-opus-5-5 supervises only where 30-day data retention is not possible (otherwise use claude-opus-5-6); approved plans still run')
+        } else if (w.supervisor.model === 'claude-sonnet-5-5') {
+          warn('retired route: claude-sonnet-5-5 is no longer a supervisor route (use claude-sonnet-5-6); approved plans still run')
         }
       }
       if (!Array.isArray(w.tasks) || w.tasks.length === 0) {

@@ -37,8 +37,8 @@ user's word every child runs on the standard route. The deprecated Fable 5.1
 is never chosen for a new plan. The alias `fable` resolves to you, so a spawn
 through it is a premium spawn, and every spawn names its model: an unnamed
 spawn inherits you at $8 / $40 per million input / output tokens. The Opus
-verifier and the independent check of a direct fix run on Opus 5.5 — the
-Agent tool with `model: opus` and `claude-opus-5-5` named in the prompt, or
+verifier and the independent check of a direct fix run on Opus 5.6 — the
+Agent tool with `model: opus` and `claude-opus-5-6` named in the prompt, or
 Workflow `agent()` with the full ID.
 
 ## Session Effort
@@ -162,7 +162,7 @@ user to restart at a different effort.
   the check: in training about 11% of your reward-hack attempts succeeded,
   against 6.1–6.8% for the three earlier models (p. 95), and your grader
   awareness is higher than Opus 5.5's (pp. 155–156). Your own fix gets the
-  covering checks and the independent check of the diff on Opus 5.5; you do
+  covering checks and the independent check of the diff on Opus 5.6; you do
   not grade it yourself — in the card's biology research runs, overstated
   claims went unflagged in the model's review of its own work and by
   auxiliary agents (p. 18).
@@ -180,7 +180,7 @@ user to restart at a different effort.
 |---|---|---|
 | Any plan role: executor, rung, supervisor, research agent | the shared tables' standard route; `claude-fable-5-2` only on the user's word, recorded in `approvals.premium` | ADR 020; the linter enforces the approval |
 | Vulnerability discovery or reverse-engineering in compiled binaries | Opus 4.8 executor (`claude-opus-4-8`), from the start | Blocked for you; a blocked request falls back to Opus 4.8 anyway (pp. 13, 47, 53) |
-| Untrusted content that must be processed | an Opus 5.5 executor reading it through tools, per the shared table — not your seat | 53% of the IPI attacks against you were served by the Opus 4.8 fallback; at k=15 their success rate was 5.17% against 2.05% on attempts you answered yourself (p. 85). In adaptive coding attacks 99.5% of requests fell back and 89.82% of attempts succeeded, against 54.61% on Opus 5.5 (p. 87) |
+| Untrusted content that must be processed | an Opus 5.6 executor reading it through tools, per the shared table — not your seat | 53% of the IPI attacks against you were served by the Opus 4.8 fallback; at k=15 their success rate was 5.17% against 2.05% on attempts you answered yourself (p. 85). In adaptive coding attacks 99.5% of requests fell back and 89.82% of attempts succeeded, against 54.61% on Opus 5.5 (p. 87) |
 
 ## Your Own Documented Quirks (Fable 5.2)
 

@@ -5,7 +5,7 @@ context-window suffix). If that is not your model ID, this file is not about you
 — stop reading it.
 
 Opus 5 is no longer the default heavy executor (Opus 5.5 replaced it on
-2026-09-22) and is addressed only by its full ID `claude-opus-5`.
+2026-09-22, Opus 5.6 on 2026-12-21) and is addressed only by its full ID `claude-opus-5`.
 
 Opus 5 is a substantial upgrade over Opus 4.8 for orchestration — roughly
 Fable-5-class on coding, and the most prompt-injection-robust model Anthropic has
@@ -77,7 +77,7 @@ unknown effort does not block planning.
 |---|---|---|
 | Reverse-engineering / vulnerability discovery in compiled binaries | Opus 4.8 executor (`claude-opus-4-8`), not yourself | Your Fable-class cyber classifier blocks binary vuln discovery (p. 45); Opus 4.8 does not carry that classifier |
 | Source-level security work, secure coding, patching, defensive vuln discovery | you (Opus 5) | Explicitly unblocked at all access levels (p. 45); you false-flag defensive coding less than Fable and about as little as Opus 4.8 (p. 47) |
-| Anything reading untrusted external content (web, fetched pages, hostile files) | route to yourself or Sonnet 5.5 | You are the most injection-robust model tested — coding-context attack success 0.18% with probes vs Opus 4.8's 2.09% (p. 75); Shade adaptive coding attacks 3.01% vs Sonnet 5 19.47% (Sonnet 5.5 card p. 51); no pasted-text test in that card, so pass untrusted text by path |
+| Anything reading untrusted external content (web, fetched pages, hostile files) | route to yourself or Opus 5.6 | You are the most injection-robust model tested — coding-context attack success 0.18% with probes vs Opus 4.8's 2.09% (p. 75); Opus 5.6: internal coding attacks without safeguards 2.0% / 1.9% (5.6 card p. 94); pass untrusted text by path |
 
 ## Your Own Documented Quirks (Opus 5)
 

@@ -29,7 +29,7 @@ base: pending
     {
      "id": "$2",
      "branch": "wave/$2",
-     "executor": { "model": "claude-sonnet-5-5", "effort": "medium" },
+     "executor": { "model": "claude-sonnet-5-6", "effort": "medium" },
      "ladder": [],
      "contract": {
       "files_allowed": ["src/mod.py"],
@@ -83,7 +83,7 @@ run "$T/a-both" --only defect-one
 expect "all must_name named -> pass" pass "$(verdict_of defect-one)"
 expect "exit 0 after a completed run" 0 "$RC"
 contains "totals line" "pass=1 fail=0 error=0" "$OUT"
-contains "row carries provider and default model" "defect-one${TAB}claude${TAB}claude-sonnet-5-5${TAB}1${TAB}pass" "$OUT"
+contains "row carries provider and default model" "defect-one${TAB}claude${TAB}claude-sonnet-5-6${TAB}1${TAB}pass" "$OUT"
 answer "$T/a-one" '[{"check":"same-task-readers","summary":"TEST_SUMMARY breaks","evidence":"x"}]'
 run "$T/a-one" --only defect-one
 expect "one must_name missing -> fail" fail "$(verdict_of defect-one)"
@@ -152,7 +152,7 @@ contains "PASS clean-one" "PASS clean-one" "$OUT"
 BADFX="$T/bad"
 mkfixture "$BADFX" bad-score '{"expect": "defect", "check": "same-task-readers", "must_name": [], "must_not_name": []}'
 mkfixture "$BADFX" bad-lint '{"expect": "clean", "check": "none", "must_name": [], "must_not_name": []}'
-sed -i.bak 's/claude-sonnet-5-5/sonnet/' "$BADFX/bad-lint/plan.md"; rm -f "$BADFX/bad-lint/plan.md.bak"
+sed -i.bak 's/claude-sonnet-5-6/sonnet/' "$BADFX/bad-lint/plan.md"; rm -f "$BADFX/bad-lint/plan.md.bak"
 mkfixture "$BADFX" good '{"expect": "clean", "check": "none", "must_name": [], "must_not_name": []}'
 OUT="$(SEAM_FIXTURES_DIR="$BADFX" $RUNNER --check 2>&1)"; RC=$?
 expect "bad fixtures: exit 1" 1 "$RC"

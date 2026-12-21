@@ -149,7 +149,7 @@ def main():
     source.add_argument('--candidate-root', type=Path, help='Plugin directory; default current plugins/orchestration, including uncommitted files')
     parser.add_argument('--scenario', choices=['smoke', 'duplicates'], default='smoke')
     parser.add_argument('--rep', type=int, default=1, help='Repetition label; one session per invocation')
-    parser.add_argument('--model', default='claude-sonnet-5-5')
+    parser.add_argument('--model', default='claude-sonnet-5-6')
     parser.add_argument('--effort', default='medium')
     parser.add_argument('--turns', type=int)
     parser.add_argument('--turn-timeout', type=int, default=300)

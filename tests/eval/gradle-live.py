@@ -123,7 +123,7 @@ def fixture(out, provider, mode):
     bench.call(['git', 'init', '--bare', str(origin)], timeout=30)
     bench.git(repo, 'remote', 'add', 'origin', str(origin)); bench.git(repo, 'push', '-u', 'origin', 'main')
     executor = 'claude-haiku-5-5' if provider == 'claude' else 'gpt-6-luna'
-    supervisor = 'claude-sonnet-5-5' if provider == 'claude' else 'gpt-6.1-sol'
+    supervisor = 'claude-sonnet-5-6' if provider == 'claude' else 'gpt-6.1-sol'
     plan = {'waves': [{'wave': 1, 'limits': {'max_attempts': 1, 'max_model_calls': 2},
         'supervisor': {'model': supervisor, 'effort': 'medium'},
         'tasks': [{'id': 'one', 'branch': 'wave/one', 'executor': {'model': executor, 'effort': 'medium'},

@@ -123,7 +123,7 @@ plugins/
           antigravity-wave-adapter.md # how an Antigravity wave is launched and read
           antigravity-routing.md     # Antigravity host rules and Gemini 4 routes
           supervisor-prompt.md
-          orchestrator-{opus-5-5,fable-5-2,fable-5-1,fable-5,opus-5,opus-4-8}.md
+          orchestrator-{opus-5-6,opus-5-5,fable-5-2,fable-5-1,fable-5,opus-5,opus-4-8}.md
           orchestrator-gpt-5-6-{sol,terra,luna}.md
           orchestrator-gpt-6-3-astra.md
           orchestrator-gpt-6-2-sol.md
@@ -154,7 +154,7 @@ plugins/
       critical-review/
         SKILL.md
         references/
-          reviewer-{opus-5-5,fable-5-2,fable-5-1,fable-5,opus-5,opus-4-8}.md
+          reviewer-{opus-5-6,opus-5-5,fable-5-2,fable-5-1,fable-5,opus-5,opus-4-8}.md
           reviewer-gpt-5-6-{sol,terra,luna}.md
           reviewer-gpt-6-3-astra.md
           reviewer-gpt-6-2-sol.md

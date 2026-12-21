@@ -39,7 +39,7 @@ case "$REPEAT" in ''|*[!0-9]*) usage ;; esac
 [ -n "$EFFORT" ] || usage
 if [ -z "$MODEL" ]; then
   case "$PROVIDER" in
-    claude) MODEL=claude-sonnet-5-5 ;;
+    claude) MODEL=claude-sonnet-5-6 ;;
     codex) MODEL=gpt-6.2-sol ;;
   esac
 fi

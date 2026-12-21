@@ -60,7 +60,9 @@ run "behaviour — phase-context fixtures (offline)" python3 tests/eval/phase-co
 run "behaviour — supervisor-context fixtures (offline)" python3 tests/eval/supervision-context-live.test.py
 run "behaviour — acceptance dialogue evidence (offline)" python3 tests/eval/acceptance-dialogue-live.test.py
 run "behaviour — retained dialogue replay (offline)" python3 tests/eval/acceptance-dialogue-replay.test.py
+run "behaviour — seat driver, runner launch recognition (offline)" python3 tests/eval/fable-seat-live.test.py
 run "behaviour — executor-lane driver (offline)" python3 tests/eval/executor-lane.test.py
+run "behaviour — executor-effort fixtures and scoring (offline)" python3 tests/eval/executor-effort-live.test.py
 run "behaviour — review-content answer analysis (offline)" python3 tests/eval/review-content-live.test.py
 run "behaviour — custom-out cleanup scoring (offline)" python3 tests/eval/custom-out-cleanup-live.test.py
 run "behaviour — merge on request and cleanup live driver (offline)" python3 tests/eval/merge-cleanup-live.test.py

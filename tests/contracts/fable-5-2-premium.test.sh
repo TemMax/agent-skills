@@ -65,15 +65,15 @@ check "the alias table maps fable to Fable 5.2, premium" \
 check "the alias table marks Fable 5.1 deprecated" \
   "grep -qF '| Fable 5.1 (deprecated route; ID valid for approved plans) | \`claude-fable-5-1\` | none (\`fable\` moved to Fable 5.2 by 2026-11-10) |' '$MM'"
 check "Fable 5.1 is spawned only through Workflow agent()" \
-  "one_line '$MM' | grep -qF 'A model without an alias (Opus 5, Opus 4.8, Fable 5.1, and the retired Sonnet 5 and Haiku 4.5) is spawned only through Workflow \`agent()\`.'"
+  "one_line '$MM' | grep -qF 'A model without an alias (Opus 5.5, Opus 5, Opus 4.8, Fable 5.1, and the retired Sonnet 5.5, Sonnet 5 and Haiku 4.5) is spawned only through Workflow \`agent()\`.'"
 check "a spawn through fable is a premium spawn" \
   "one_line '$MM' | grep -qF '\`fable\` resolves to Fable 5.2, a premium model: spawn through it only for a role the user authorized for Fable 5.2 (ADR 020)'"
 check "the premium paragraph names Fable 5.2 and GPT-6.3 Astra" \
   "one_line '$MM' | grep -qF '**Premium models.** Fable 5.2 and GPT-6.3 Astra are premium'"
 check "every supervisor row offers Fable 5.2, not Fable 5.1, as the premium alternative" \
   "[ \"\$(grep -cF 'Fable 5.2 (\`claude-fable-5-2\`) is the premium alternative' '$MM')\" -ge 4 ] && ! grep -qF 'Fable 5.1 (\`claude-fable-5-1\`) is the premium alternative' '$MM'"
-check "the high-risk untrusted-content route goes to Opus 5.5, not Fable" \
-  "grep -F '| Untrusted content whose compromise would reach secrets' '$MM' | grep -qF 'Opus 5.5 executor (\`claude-opus-5-5\`)' && ! grep -F '| Untrusted content whose compromise would reach secrets' '$MM' | grep -qF 'Fable 5.1 executor'"
+check "the high-risk untrusted-content route goes to Opus 5.6, not Fable" \
+  "grep -F '| Untrusted content whose compromise would reach secrets' '$MM' | grep -qF 'Opus 5.6 executor (\`claude-opus-5-6\`)' && ! grep -F '| Untrusted content whose compromise would reach secrets' '$MM' | grep -qF 'Fable 5.1 executor'"
 check "a Fable 5.2 executor prompt carries a finishing line" \
   "one_line '$MM' | grep -qF 'A Fable 5.2 executor prompt carries a finishing line'"
 check "super-plan lists claude-fable-5-2 as premium and claude-fable-5-1 as deprecated" \
@@ -87,7 +87,7 @@ check "the linter accepts claude-fable-5-2 as a premium tier-3 model" \
 check "the linter warns that claude-fable-5-1 is deprecated" \
   "grep -qF 'deprecated: claude-fable-5-1 is not chosen for new plans (use claude-fable-5-2, premium); approved plans still run' '$PL'"
 check "the runner accepts claude-fable-5-2 at tier 3 and keeps it off the default ladder" \
-  "grep -qF \"'claude-fable-5-2',\" '$WR' && grep -qF \"'claude-fable-5-2': 3\" '$WR' && grep -qF \"const LADDER_ORDER = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5']\" '$WR'"
+  "grep -qF \"'claude-fable-5-2',\" '$WR' && grep -qF \"'claude-fable-5-2': 3\" '$WR' && grep -qF \"const LADDER_ORDER = ['claude-haiku-5-5', 'claude-sonnet-5-6', 'claude-opus-5-6']\" '$WR'"
 check "the Codex wave state knows claude-fable-5-2" \
   "grep -qF \"'claude-fable-5-2'\" plugins/orchestration/skills/multi-model/references/codex-wave-state.mjs"
 check "critical-review's premium rule names Fable 5.2" \
@@ -126,8 +126,8 @@ check "every spawn from the orchestrator seat names its model" \
 check "every spawn from the reviewer seat names a routed model" \
   "one_line '$RF' | grep -qF 'every spawn names a routed model. An unnamed spawn inherits you'"
 for f in "$OF" "$RF"; do
-  check "$(basename "$f") runs the independent check on Opus 5.5" \
-    "one_line '$f' | grep -qF '\`model: opus\` and \`claude-opus-5-5\` named in the prompt'"
+  check "$(basename "$f") runs the independent check on Opus 5.6" \
+    "one_line '$f' | grep -qF '\`model: opus\` and \`claude-opus-5-6\` named in the prompt'"
 done
 check "no claim that the linter checks every model field" \
   "! one_line '$OF' | grep -qF 'in every model field' && ! one_line '$ADR' | grep -qF 'in every model field'"

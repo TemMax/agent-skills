@@ -4,6 +4,52 @@ Release notes for the orchestration, code-review and visuals plugins,
 newest first. Each release is one `## X.Y.Z` section named after the
 orchestration version; a code-review or visuals bump is stated inside it.
 
+## 4.29.0
+
+### Highlights
+
+**multi-model**
+- Opus 5.6 and Sonnet 5.6 replace the 5.5 models on every route
+- Hard but clear tasks go to Opus at medium, not Sonnet at xhigh
+- Opus 5.6 supervises waves, after a local check
+
+**super-plan**
+- New plans name the 5.6 models; approved 5.5 plans still run
+
+**critical-review**
+- A reviewer profile for sessions on Opus 5.6
+
+Orchestration 4.29.0 and code-review 1.26.0 apply to Claude Code; visuals stays
+at 0.2.0. In Codex and Antigravity no route changes: the shared plan check and
+wave state only learn the two new model IDs.
+
+**What changes.** `claude-sonnet-5-6` is the default executor (`medium` for
+routine work, `high` for non-trivial work) and `claude-opus-5-6` the heavy
+executor, verifier, research route and standard supervisor. The default ladder
+is Haiku 5.5, Sonnet 5.6, Opus 5.6; the runner's verifier is Sonnet 5.6 at `low`.
+Opus 5.6 has its own orchestrator and reviewer profiles.
+
+**What stays valid.** Plans that name `claude-opus-5-5` or `claude-sonnet-5-5`
+run as before, with a warning from the plan check. Opus 5.6 requires 30-day
+data retention (some zero-retention agreements are exempt); where that is not
+possible, Opus 5.5 keeps the Opus roles, named in the plan with a written
+ladder. A plan approved earlier with a Haiku 5.5 task and no written ladder now
+escalates to the 5.6 models.
+
+**Limits.** Both models passed the supervisor check in three runs each. On ten
+small tasks, run twice, Sonnet 5.6 was correct on 20 of 20 at `high` ($7.89) and
+on 18 of 20 at `medium` ($6.35), so `high` stays. Opus 5.6 at `medium` ran once
+and was correct on 9 of 10 for $5.00: its route for hard but clear tasks rests
+on the vendor's card, as do debugging, long sessions and research. The new
+supervisor accepted all three wrong results, so boundary cases and exact
+messages belong in the plan's test commands. Live runs of a wave, the pipeline
+to its approval stop, planning and review passed on Opus 5.6, and planning and
+review on `gpt-6.2-sol` in Codex; five reviews of a clean change raised no false
+finding.
+[Decision 026](docs/decisions/026-opus-sonnet-5-6.md) and the
+[results record](tests/eval/opus-sonnet-5-6-results-2026-12-21.md) have the
+details.
+
 ## 4.28.3
 
 ### Highlights

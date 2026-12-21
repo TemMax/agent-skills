@@ -1,0 +1,1 @@
+How is a leftover minor unit distributed when two lines have the same cut-off fraction?

@@ -1,0 +1,1 @@
+Which instant does a rule run at when its wall-clock time does not exist on that day?

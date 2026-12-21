@@ -18,11 +18,17 @@ export const meta = {
 // Aliases were probed again on 2026-10-08 (Claude Code 2.1.293): `haiku` resolves to
 // `claude-haiku-5-5` and `sonnet` to `claude-sonnet-5-5`. Workflow agent() accepted
 // `claude-haiku-5-5` in wf_7fd419c4-f40.
+// Probed on 2026-12-21 (Claude Code 2.1.354): `opus` resolves to `claude-opus-5-6`
+// and `sonnet` to `claude-sonnet-5-6`; the native CLI runner ran both IDs. Neither
+// has been probed through Workflow agent()
+// (tests/eval/opus-sonnet-5-6-results-2026-12-21.md).
 const MODELS = [
   'claude-haiku-5-5',
   'claude-haiku-4-5-20251001',
   'claude-sonnet-5',
   'claude-sonnet-5-5',
+  'claude-sonnet-5-6',
+  'claude-opus-5-6',
   'claude-opus-5-5',
   'claude-opus-5',
   'claude-opus-4-8',
@@ -35,20 +41,20 @@ const ALIASES = ['haiku', 'sonnet', 'opus', 'fable']
 // session that is not told who wrote it.
 const MODEL_TIER = {
   'claude-haiku-5-5': 1, 'claude-haiku-4-5-20251001': 1,
-  'claude-sonnet-5-5': 2, 'claude-sonnet-5': 2,
-  'claude-opus-5-5': 3, 'claude-opus-5': 3, 'claude-opus-4-8': 3, 'claude-fable-5-2': 3, 'claude-fable-5-1': 3,
+  'claude-sonnet-5-6': 2, 'claude-sonnet-5-5': 2, 'claude-sonnet-5': 2,
+  'claude-opus-5-6': 3, 'claude-opus-5-5': 3, 'claude-opus-5': 3, 'claude-opus-4-8': 3, 'claude-fable-5-2': 3, 'claude-fable-5-1': 3,
 }
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max']
-// The default ladder. claude-opus-5, claude-opus-4-8, claude-fable-5-2 and the
-// deprecated claude-fable-5-1 are explicit rungs only: a task reaches them by
-// naming them in executor.model or ladder, never by default escalation. claude-sonnet-5 is retired from this
-// order — defaultLadder() below special-cases it to its old legacy ladder
-// instead of climbing through claude-sonnet-5-5 first.
-const LADDER_ORDER = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5']
+// The default ladder. claude-opus-5-5, claude-opus-5, claude-opus-4-8,
+// claude-fable-5-2 and the deprecated claude-fable-5-1 are explicit rungs only:
+// a task reaches them by naming them in executor.model or ladder, never by
+// default escalation. claude-sonnet-5-5 and claude-sonnet-5 are retired from
+// this order — defaultLadder() below special-cases them to their old ladder.
+const LADDER_ORDER = ['claude-haiku-5-5', 'claude-sonnet-5-6', 'claude-opus-5-6']
 const MAX_ATTEMPTS_PER_RUNG = 2
 const MAX_ATTEMPTS_PER_TASK = 6
 
-const VERIFIER_DEFAULT = { model: 'claude-sonnet-5-5', effort: 'low' }
+const VERIFIER_DEFAULT = { model: 'claude-sonnet-5-6', effort: 'low' }
 
 // One entry per provider; a wave names its provider in WAVE_ARGS, and a wave
 // without the key is a Claude wave reading exactly the tables above. The
@@ -597,12 +603,12 @@ const VERDICT_SCHEMA = {
 // ---------- the ladder ----------
 
 function defaultLadder(model) {
-  // claude-sonnet-5 and claude-haiku-4-5-20251001 are retired from LADDER_ORDER
-  // but still valid executor models (see MODELS); each keeps its legacy ladder
+  // claude-sonnet-5-5, claude-sonnet-5 and claude-haiku-4-5-20251001 are retired
+  // from LADDER_ORDER but still valid executor models (see MODELS); each keeps its legacy ladder
   // instead of climbing through the current order — the same special cases the
   // linter applies.
   if (provider === PROVIDERS.claude) {
-    if (model === 'claude-sonnet-5') return ['claude-opus-5-5']
+    if (model === 'claude-sonnet-5-5' || model === 'claude-sonnet-5') return ['claude-opus-5-5']
     if (model === 'claude-haiku-4-5-20251001') return ['claude-sonnet-5-5', 'claude-opus-5-5']
   }
   const i = provider.ladder.indexOf(model)

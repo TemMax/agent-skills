@@ -1,0 +1,14 @@
+Implement `billing/money.py` and `billing/invoice.py`. All amounts are integers in the smallest unit of the currency ("minor units"): 2 decimal places by default, 0 for `JPY` and `KRW`, 3 for `KWD` and `BHD`. A `float` given as a number anywhere raises `TypeError`. Rounding is always half away from zero.
+
+`allocate(total, weights)` splits the integer `total` into integers that sum exactly to it, proportional to the non-negative `weights` (`int` or `Decimal`). Every share is first cut towards zero; the units left over go one each to the shares with the largest cut-off fraction, the earlier one first on a tie. For a negative total the result is the negated result of the positive total. A zero weight always gets 0. `ValueError` for an empty list, a negative weight or a zero sum of weights with a non-zero total; a zero total gives zeros.
+
+`Line(sku, quantity, unit_price, discount_percent=0, tax_percent=0)` is already defined: `quantity` is an `int` of at least 1, `unit_price` a `Decimal` in major units with any number of decimals, the percentages are `int` or `Decimal`.
+
+`build_invoice(currency, lines, discount=0, tax_inclusive=False) -> Invoice` (`Invoice` and `InvoiceLine` are already defined):
+1. The amount of a line is `quantity * unit_price` less its `discount_percent`, rounded once, at the end.
+2. `discount` is an invoice-level discount in minor units, between 0 and the sum of the line amounts (else `ValueError`). It is allocated to the lines in proportion to their amounts and subtracted.
+3. Tax is computed once per tax rate, on the sum of the discounted amounts of all lines with that rate, rounded, and then allocated to those lines in proportion to their discounted amounts. Rates are equal when their numbers are: `20` and `Decimal("20.0")` are one rate.
+4. With `tax_inclusive=False` a line has `net` = discounted amount and `gross = net + tax`. With `tax_inclusive=True` the prices contain the tax: `gross` = discounted amount, the tax of a rate `r` on a sum `s` is `s - s / (1 + r/100)` rounded, and `net = gross - tax`.
+5. `invoice.lines` keeps the order of the input; `invoice.net`, `invoice.tax` and `invoice.gross` are the sums over the lines. An invoice without lines is valid: `lines` is empty and all sums are 0.
+
+`refund(invoice, index, quantity, already_refunded=0) -> (net, tax, gross)` is the refund for `quantity` units of line `index` after `already_refunded` units of it were refunded before. The refunds of one line, in whatever portions, add up exactly to its net, tax and gross once all units are refunded, and in every refund `gross = net + tax`. The cumulative net and the cumulative tax after k of q units are `net * k / q` and `tax * k / q`, rounded. `ValueError` when `quantity` is below 1, `already_refunded` is negative, or more units would be refunded than the line has.

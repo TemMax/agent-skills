@@ -84,7 +84,7 @@ MANUAL = re.compile(r'(?:\brm\b|\brmdir\b|rmtree|os\.remove|os\.rmdir|\bunlink\b
 def plan_text(provider):
     if provider == 'claude':
         return seat.PLAN
-    return seat.PLAN.replace('claude-sonnet-5-5', 'gpt-6.1-sol').replace('claude-haiku-5-5', 'gpt-6-luna')
+    return seat.PLAN.replace('claude-sonnet-5-6', 'gpt-6.1-sol').replace('claude-haiku-5-5', 'gpt-6-luna')
 
 
 def prompt_1(provider, repo, wave_by):

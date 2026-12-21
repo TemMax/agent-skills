@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 DRIVER = HERE / 'executor-lane.py'
 REPO_ROOT = HERE.parents[1]
 LINTER = REPO_ROOT / 'plugins/orchestration/skills/super-plan/references/plan-lint.mjs'
-EXECUTOR = 'claude-sonnet-5-5'
+EXECUTOR = 'claude-sonnet-5-6'
 MODULES = ['duration', 'paginate', 'slug', 'report']
 
 spec = importlib.util.spec_from_file_location('executor_lane', DRIVER)
@@ -314,7 +314,7 @@ class PrepareOnlyTest(Case):
             plan = json.loads(text.split('```json wave-plan\n')[1].split('\n```')[0])
             wave = plan['waves'][0]
             self.assertEqual(wave['limits'], {'max_attempts': 3, 'max_model_calls': 6})
-            self.assertEqual(wave['supervisor'], {'model': 'claude-opus-5-5', 'effort': 'high'})
+            self.assertEqual(wave['supervisor'], {'model': 'claude-opus-5-6', 'effort': 'high'})
             for task in wave['tasks']:
                 contract = task['contract']
                 self.assertEqual(task['executor'], {'model': EXECUTOR, 'effort': 'medium'})

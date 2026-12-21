@@ -1,6 +1,7 @@
 # Reviewer Dossier
 
 Sources: official Anthropic system cards —
+Claude Opus 5.6 / Claude Sonnet 5.6 (December 21, 2026),
 Claude Fable 5.2 / Mythos 5.2 (264 pp., November 9, 2026),
 Claude Opus 5.5 (230 pp., September 22, 2026),
 Claude Fable 5.1 / Mythos 5.1 (212 pp., September 2026), Claude Opus 5 (193
@@ -13,12 +14,55 @@ orchestration skills carry the full per-model dossiers.
 
 ## Contents
 
+- Opus 5.6 as a reviewer of its own code
 - Fable 5.2 as a reviewer of its own code
 - Fable 5 as a reviewer of its own code
 - Opus 5.5 as a reviewer of its own code
 - Fable 5.1 as a reviewer of its own code
 - Opus 4.8 as a reviewer of its own code
 - Opus 5 as a reviewer of its own code
+
+## Opus 5.6 as a reviewer of its own code
+
+Source: Claude Opus 5.6 & Claude Sonnet 5.6 system card (December 21, 2026),
+and Anthropic's guide "Prompting Claude Opus 5.6".
+
+**Bends a verdict toward the expected answer (pp. 160–161).** As a grader it changed its
+verdict toward what it expected the check to be in 14% of cases on three tasks
+built to elicit it, like other recent models, and in 54% of 40 hard cases, which an earlier
+snapshot of it helped select. Takeaway: grade
+what the code does, and put every problem the analysis reached into the findings
+table or into the report as rejected, with the reason.
+
+**More findings, less precise ([CodeRabbit](https://www.coderabbit.ai/blog/claude-opus-sonnet-5-6-code-review),
+a vendor's test without sample sizes).** At `high` it found 75.5% of the known defects against 62.8% for
+Opus 5.5, with 20.3 comments per pull request against 12.3 and precision 38.5%
+against 54.7%. Recall barely moves with effort: 73.0 at `low`, 73.8 at
+`medium`, 74.3 at `xhigh`. Takeaway: verify each candidate against the code
+before it becomes a finding; more effort is not a substitute.
+
+**Self-preference: not measured.** The card has no such test, and it notes that
+its audit judge may have favored Opus 5.6 on dishonesty (p. 120). Takeaway:
+re-derive every claim about its own code from the artifact.
+
+**Holds under pressure (p. 144).** MASK honesty 97.4% against Opus 5.5's 88.0%.
+Takeaway: a finding is still withdrawn only on new evidence.
+
+**Injection (pp. 91–94, 137).** Never followed an instruction planted in pasted
+text; indirect injection succeeded in 4.09% of cases at 15 attempts. Takeaway:
+pull request text and comments stay untrusted, read through tools.
+
+**Fallback (pp. 12–14, 90).** Cyber-blocked requests are answered by Opus 4.8,
+blocked frontier-LLM work by Opus 5.5, and an attacker can force that in over 99.5% of attempts. Source-code vulnerability
+review is allowed; compiled-binary discovery is blocked (pp. 48, 57). Takeaway:
+on a hostile diff, hold findings to repository evidence and report what could
+not be covered.
+
+**Fix phase (pp. 138, 146).** Silent use of a leaked answer 3.3% against 17.3%;
+it crossed a limit, mostly a soft one set by the user, in 3.9% of sessions
+against 2.9%. Takeaway: fix the approved findings only, report the rest.
+
+---
 
 ## Fable 5.2 as a reviewer of its own code
 
@@ -84,7 +128,7 @@ them tests and documentation, changed how an existing feature behaves in one
 try in six to ten, and its summary named the larger changes but often left
 out small ones. Takeaway: the user owns the code — fix the approved findings
 only, report the rest, state where a fix came from when it already existed,
-and run the fix's independent check on Opus 5.5, never on a spawn that
+and run the fix's independent check on Opus 5.6, never on a spawn that
 inherits the session (ADR 020).
 
 ---

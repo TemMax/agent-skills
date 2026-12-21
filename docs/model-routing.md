@@ -13,6 +13,7 @@ to exactly one profile file and forbids reading the others:
 
 | Model ID | orchestration profile | code-review profile |
 |---|---|---|
+| `claude-opus-5-6` (any context suffix) | `references/orchestrator-opus-5-6.md` | `references/reviewer-opus-5-6.md` |
 | `claude-opus-5-5` (any context suffix) | `references/orchestrator-opus-5-5.md` | `references/reviewer-opus-5-5.md` |
 | `claude-fable-5-2` | `references/orchestrator-fable-5-2.md` | `references/reviewer-fable-5-2.md` |
 | `claude-fable-5-1` | `references/orchestrator-fable-5-1.md` | `references/reviewer-fable-5-1.md` |
@@ -33,8 +34,28 @@ generic one.
 
 ## Claude models
 
-Opus 5.5 (`claude-opus-5-5`) is the **default heavy executor, verifier, and
-open-research route**: an upgrade to Opus 5 on every evaluation in its summary
+Opus 5.6 (`claude-opus-5-6`) is the **default heavy executor, verifier,
+open-research route and wave supervisor** since 21 December 2026, at Opus 5.5's
+prices ($4 / $20 per million input/output tokens). On FrontierCode 2.0 it scores
+about 56 at `medium` for about $1.35 a task, where Opus 5.5 reached 47.3 at
+`max` for $12.87 (5.6 card, pp. 222–224). Quality on scoped coding is almost
+flat across effort levels, so the effort follows the cost of a miss: `medium`
+for hard but clear work, `high` for debugging, verification and judging,
+`xhigh` for one long session. It requires 30-day data retention; some
+zero-retention agreements are exempt.
+
+Sonnet 5.6 (`claude-sonnet-5-6`) is the **default executor**, at Sonnet 5.5's
+prices ($2 / $10): `medium` for routine work, `high` for non-trivial work. At
+`xhigh` it costs more than Opus 5.6 at `medium` and scores lower, so a task that
+hard goes to Opus. It also supervises waves whose every task is Haiku 5.5.
+Both models passed the local supervisor check before they took those seats
+([decision 026](decisions/026-opus-sonnet-5-6.md),
+[measurements](../tests/eval/opus-sonnet-5-6-results-2026-12-21.md)).
+
+Opus 5.5 (`claude-opus-5-5`) was the default heavy route until then. New plans
+name it only where 30-day data retention is not possible; approved plans still
+run. Sonnet 5.5 (`claude-sonnet-5-5`) is retired as a route on the same terms as
+Sonnet 5. What follows is Opus 5.5's own record: an upgrade to Opus 5 on every evaluation in its summary
 table at a lower list price ($4 / $20 per million input/output tokens vs Opus
 5's $5 / $25), and it matches Fable 5.1 as the most injection-robust route
 through tool results (IPI 0.1% at k=1). Untrusted text must still be handed to
@@ -43,7 +64,7 @@ rises from 2.1% at default effort to 7.4% at max. Grounded in the Claude Opus
 5.5 system card (230 pp., September 2026).
 
 Opus 5 (`claude-opus-5`) is the **previous default heavy executor and
-verifier**, retained as the supervisor fallback; Opus 4.8 is retained only for
+verifier**, kept for approved plans; Opus 4.8 is retained only for
 compiled-binary reverse-engineering (Opus 5's Fable-class cyber classifier
 blocks it) and as the cyber-refusal fallback. Opus 5's effort rule **inverts**
 Opus 4.8's — higher effort makes it *worse* on long-horizon work (documented
@@ -74,7 +95,7 @@ the strongest model tested on most honesty metrics (pp. 112–113).
 Fable 5.1 (`claude-fable-5-1`) is deprecated since 2026-11-13: approved
 plans that name it still run, the linter warns on it, and new plans route its
 premium roles to Fable 5.2 and its high-risk untrusted-content route to Opus
-5.5 (decision 020). The rest of this paragraph is its history. It has its own
+(decision 020; Opus 5.6 since decision 026). The rest of this paragraph is its history. It has its own
 profiles, grounded in the Claude Fable 5.1 & Mythos 5.1 system card (212 pp.,
 September 2026). It beat Opus 5
 on long-horizon coding (FrontierSWE v2 0.57 vs Opus 5's 0.52, pp. 170–171) at
@@ -222,15 +243,16 @@ calls.
 ## Full model IDs
 
 Plans and runner args name full Claude IDs, never
-aliases: `claude-haiku-5-5`, `claude-haiku-4-5-20251001` and `claude-sonnet-5`
-(retired routes that stay valid for approved plans), `claude-sonnet-5-5`,
-`claude-opus-5-5`, `claude-opus-5`, `claude-opus-4-8`, `claude-fable-5-2`
+aliases: `claude-haiku-5-5`, `claude-sonnet-5-6`, `claude-opus-5-6`,
+`claude-haiku-4-5-20251001`, `claude-sonnet-5` and `claude-sonnet-5-5` (retired
+routes that stay valid for approved plans), `claude-opus-5-5` (only where 30-day
+data retention is not possible, and approved plans), `claude-opus-5`, `claude-opus-4-8`, `claude-fable-5-2`
 (premium) and `claude-fable-5-1` (deprecated, valid for approved plans).
 Aliases are rejected by name because they re-point silently — on 2026-09-22
 `opus` moved from Opus 5 to Opus 5.5, so every route still written as `opus`
 would have changed model without an edit. By 2026-10-08 `sonnet` and `haiku`
-had moved the same way, and by 2026-11-10 `fable` had moved from Fable 5.1 to
-Fable 5.2. The one alias-only surface is the Claude Code Agent
+had moved the same way, by 2026-11-10 `fable` had moved from Fable 5.1 to
+Fable 5.2, and by 2026-12-21 `opus` and `sonnet` had moved to the 5.6 models. The one alias-only surface is the Claude Code Agent
 tool, whose schema accepts only aliases; that exception is covered by the
 probe-dated alias mapping in `multi-model`'s Model identifiers table, which is
 re-verified whenever a new Claude model ships.

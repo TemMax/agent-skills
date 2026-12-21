@@ -26,7 +26,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 PLUGIN = Path('plugins/orchestration')
 IGNORE = ('__pycache__', '*.pyc')
 # host -> (runner file, the runner's CLI flag, default supervisor)
-HOSTS = {'claude': ('claude-wave-runner.mjs', '--claude', 'claude-opus-5-5'),
+HOSTS = {'claude': ('claude-wave-runner.mjs', '--claude', 'claude-opus-5-6'),
          'antigravity': ('antigravity-wave-runner.mjs', '--agy', 'gemini-4-neon')}
 
 GITIGNORE = '.worktrees/\n__pycache__/\n*.pyc\n'
@@ -469,7 +469,7 @@ def parse_args(argv):
     parser.add_argument('--executor', required=True, help='model id of that host for the four tasks')
     parser.add_argument('--out', required=True, help='new or empty result directory')
     parser.add_argument('--effort', default='medium')
-    parser.add_argument('--supervisor', help='default: claude-opus-5-5, on antigravity gemini-4-neon')
+    parser.add_argument('--supervisor', help='default: claude-opus-5-6, on antigravity gemini-4-neon')
     parser.add_argument('--supervision', choices=['mechanical', 'model'], default='mechanical')
     parser.add_argument('--max-attempts', type=int, default=2)
     parser.add_argument('--jobs', type=int, default=4)

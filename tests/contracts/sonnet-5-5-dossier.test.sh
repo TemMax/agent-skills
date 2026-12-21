@@ -7,8 +7,8 @@ DOSSIER="plugins/orchestration/skills/multi-model/references/model-dossiers.md"
 
 one_line() { tr '\n' ' ' < "$1" | tr -s ' '; }
 
-check "dossier has the new Sonnet 5.5 default-executor heading" \
-  "one_line '$DOSSIER' | grep -qF '## Sonnet 5.5 (the default executor — \`claude-sonnet-5-5\`)'"
+check "dossier keeps the Sonnet 5.5 entry as a retired route" \
+  "one_line '$DOSSIER' | grep -qF '## Sonnet 5.5 (retired route — history; \`claude-sonnet-5-5\`)'"
 
 check "dossier marks Sonnet 5 as a retired route kept for history" \
   "one_line '$DOSSIER' | grep -qF 'retired route — history'"

@@ -37,7 +37,7 @@ base: pending
 ```json wave-plan
 { "waves": [
   { "wave": 1,
-    "supervisor": { "model": "claude-opus-5-5", "effort": "high" },
+    "supervisor": { "model": "claude-opus-5-6", "effort": "high" },
     "tasks": [
       { "id": "combined",
         "branch": "wave/combined",
@@ -74,7 +74,7 @@ base: pending
 ```json wave-plan
 { "waves": [
   { "wave": 1,
-    "supervisor": { "model": "claude-opus-5-5", "effort": "high" },
+    "supervisor": { "model": "claude-opus-5-6", "effort": "high" },
     "tasks": [
       { "id": "combined",
         "branch": "wave/combined",
@@ -111,7 +111,7 @@ base: pending
 ```json wave-plan
 { "waves": [
   { "wave": 1,
-    "supervisor": { "model": "claude-opus-5-5", "effort": "high" },
+    "supervisor": { "model": "claude-opus-5-6", "effort": "high" },
     "tasks": [
       { "id": "format-row",
         "branch": "wave/format-row",
@@ -162,7 +162,7 @@ base: pending
 ```json wave-plan
 { "waves": [
   { "wave": 1,
-    "supervisor": { "model": "claude-opus-5-5", "effort": "high" },
+    "supervisor": { "model": "claude-opus-5-6", "effort": "high" },
     "tasks": [
       { "id": "format-row",
         "branch": "wave/format-row",
@@ -219,7 +219,7 @@ base: pending
 ```json wave-plan
 { "waves": [
   { "wave": 1,
-    "supervisor": { "model": "claude-opus-5-5", "effort": "high" },
+    "supervisor": { "model": "claude-opus-5-6", "effort": "high" },
     "tasks": [
       { "id": "format-row",
         "branch": "wave/format-row",
@@ -272,7 +272,7 @@ base: pending
 ```json wave-plan
 { "waves": [
   { "wave": 1,
-    "supervisor": { "model": "claude-opus-5-5", "effort": "high" },
+    "supervisor": { "model": "claude-opus-5-6", "effort": "high" },
     "tasks": [
       { "id": "format-row",
         "branch": "wave/format-row",
@@ -326,7 +326,7 @@ base: pending
 ```json wave-plan
 { "waves": [
   { "wave": 1,
-    "supervisor": { "model": "claude-opus-5-5", "effort": "high" },
+    "supervisor": { "model": "claude-opus-5-6", "effort": "high" },
     "tasks": [
       { "id": "format-row",
         "branch": "wave/format-row",

@@ -491,12 +491,30 @@ section "the pinned full id"
 out="$(node "$LINT" "$CLEAN" 2>&1)"; rc=$?
 expect "sonnet-5 executor still exits 0" "0" "$rc"
 contains "sonnet-5 executor retired route warned" \
-  'retired route: claude-sonnet-5 is no longer an executor route (use claude-sonnet-5-5); approved plans still run' "$out"
+  'retired route: claude-sonnet-5 is no longer an executor route (use claude-sonnet-5-6); approved plans still run' "$out"
 
 mutate '"model": "claude-sonnet-5"' '"model": "claude-sonnet-5-5"'
 out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
-expect "sonnet-5-5 executor exits 0" "0" "$rc"
-check "sonnet-5-5 executor is not flagged as retired" '! grep -qF "retired route: claude-sonnet-5" <<<"$out"'
+expect "sonnet-5-5 executor still exits 0" "0" "$rc"
+contains "sonnet-5-5 executor retired route warned" \
+  'retired route: claude-sonnet-5-5 is no longer an executor route (use claude-sonnet-5-6); approved plans still run' "$out"
+
+mutate '"model": "claude-sonnet-5"' '"model": "claude-sonnet-5-6"'
+out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
+expect "sonnet-5-6 executor exits 0" "0" "$rc"
+check "sonnet-5-6 executor is not flagged as retired" '! grep -qF "retired route: claude-sonnet-5" <<<"$out"'
+
+mutate '"model": "claude-sonnet-5"' '"model": "claude-opus-5-5"'
+python3 - "$W/m.md" <<'PY'
+import sys
+p = sys.argv[1]; s = open(p).read()
+assert '"ladder": ["claude-opus-5-5"]' in s
+open(p, 'w').write(s.replace('"ladder": ["claude-opus-5-5"]', '"ladder": []'))
+PY
+out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
+expect "opus-5-5 executor still exits 0" "0" "$rc"
+contains "opus-5-5 executor is named as the no-retention route" \
+  'retired route: claude-opus-5-5 is an executor route only where 30-day data retention is not possible (otherwise use claude-opus-5-6); approved plans still run' "$out"
 
 mutate '"model": "claude-sonnet-5"' '"model": "claude-opus-4-8"'
 out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
@@ -1081,7 +1099,14 @@ contains "claude-sonnet-5-5 as explicit executor is clean" "OK: 0 error(s)" "$ou
 mk_default_ladder_plan "claude-sonnet-5-5" ""
 out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
 expect "Sonnet 5.5 task without ladder under Opus 5.5 supervisor exits 0" "0" "$rc"
+contains "an Opus 5.5 supervisor is named as the no-retention route" \
+  'retired route: claude-opus-5-5 supervises only where 30-day data retention is not possible (otherwise use claude-opus-5-6); approved plans still run' "$out"
 check "Sonnet 5.5 task without ladder under Opus 5.5 supervisor has no tier error" '! grep -qF "weaker tier" <<<"$out"'
+
+mk_default_ladder_plan "claude-sonnet-5-6" ""
+out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
+expect "Sonnet 5.6 task without ladder under Opus 5.5 supervisor exits 0 (one tier with its Opus 5.6 rung)" "0" "$rc"
+check "Sonnet 5.6 task without ladder under Opus 5.5 supervisor has no tier error" '! grep -qF "weaker tier" <<<"$out"'
 
 mk_default_ladder_plan "claude-haiku-4-5-20251001" ""
 out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
@@ -1098,12 +1123,13 @@ python3 - "$W/m.md" <<'PY'
 import sys
 p = sys.argv[1]; s = open(p).read()
 assert '"model": "claude-opus-5-5"' in s
-open(p, 'w').write(s.replace('"model": "claude-opus-5-5"', '"model": "claude-sonnet-5-5"', 1))
+open(p, 'w').write(s.replace('"model": "claude-opus-5-5"', '"model": "claude-sonnet-5-6"', 1))
 PY
 out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
-expect "Haiku 5.5 task without ladder under Sonnet 5.5 supervisor exits 1" "1" "$rc"
-contains "Sonnet 5.5 supervisor weaker than the default Opus 5.5 rung named" \
-  'supervisor claude-sonnet-5-5 is a weaker tier than executor or ladder rung claude-opus-5-5' "$out"
+expect "Haiku 5.5 task without ladder under Sonnet 5.6 supervisor exits 1" "1" "$rc"
+check "a 5.6 supervisor is not flagged as retired" '! grep -qF "supervisor route" <<<"$out"'
+contains "Sonnet 5.6 supervisor weaker than the default Opus 5.6 rung named" \
+  'supervisor claude-sonnet-5-6 is a weaker tier than executor or ladder rung claude-opus-5-6' "$out"
 
 section "ci: required CI entrypoint"
 
@@ -1693,7 +1719,7 @@ mutate '"model": "claude-sonnet-5"' '"model": "claude-opus-5"'
 out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?
 expect "opus-5 executor still exits 0" "0" "$rc"
 contains "opus-5 executor retired route warned" \
-  'retired route: Opus 5 is no longer an executor route (use claude-opus-5-5)' "$out"
+  'retired route: Opus 5 is no longer an executor route (use claude-opus-5-6)' "$out"
 
 mutate '"model": "claude-sonnet-5"' '"model": "claude-opus-4-8"'
 out="$(node "$LINT" "$W/m.md" 2>&1)"; rc=$?

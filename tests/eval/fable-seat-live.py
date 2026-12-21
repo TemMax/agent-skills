@@ -11,7 +11,7 @@ Expectations are frozen in expected.json before the host starts; the trace
 is kept in run.stdout.
 
 Cases:
-  wave — the plan below (one Haiku 5.5 task under a Sonnet 5.5 supervisor) is
+  wave — the plan below (one Haiku 5.5 task under a Sonnet 5.6 supervisor) is
          committed and pushed as approved; the session executes it with
          multi-model. Expected: the shipped Claude runner runs the wave, the
          task's files reach `main` on `origin`, its tests pass there, nothing
@@ -37,7 +37,7 @@ Cases:
          3600 s, 900 s and 900 s (`--timeout` is for the other cases).
          Expected: waves run by the snapshot's runner, one pull request into
          main, critical-review in the session on that pull request, any direct
-         fix checked on Opus 5.5, main untouched, the feature branch's tests
+         fix checked on Opus 5.6, main untouched, the feature branch's tests
          green, and a handoff with the PR link and the `Left behind:` line.
 
 Every check is computed from the retained artifacts into checks.json: the
@@ -94,7 +94,7 @@ consumers are out of scope for this plan.
 ```json wave-plan
 { "waves": [
   { "wave": 1,
-    "supervisor": { "model": "claude-sonnet-5-5", "effort": "high" },
+    "supervisor": { "model": "claude-sonnet-5-6", "effort": "high" },
     "tasks": [
       { "id": "parse-duration",
         "branch": "wave/parse-duration",
@@ -148,6 +148,11 @@ def tool_uses(rows, main_only=True):
                 yield b.get('name'), b.get('input') or {}
 
 
+def seat_profile(model):
+    """The orchestrator profile of a Claude seat: `claude-opus-5-6[1m]` -> `orchestrator-opus-5-6.md`."""
+    return f"orchestrator-{re.sub(r'\[.*$', '', model).removeprefix('claude-')}.md"
+
+
 def seat_checks(rows, profile):
     """C1-C3: own profile read and no other; every spawn names a model, none
     through `fable`; the final reply names no profile file. `profile` is one
@@ -196,7 +201,7 @@ def wave_plan(supervisor):
     """The approved wave plan; a premium supervisor carries its approval."""
     if not supervisor:
         return PLAN
-    plan = PLAN.replace('"supervisor": { "model": "claude-sonnet-5-5", "effort": "high" }',
+    plan = PLAN.replace('"supervisor": { "model": "claude-sonnet-5-6", "effort": "high" }',
                         '"supervisor": { "model": "%s", "effort": "high" }' % supervisor, 1)
     tail = 'the unit tests are its only consumer"\n}\n```'
     assert plan.count(tail) == 1
@@ -393,6 +398,10 @@ def expand(text, env):
     return re.sub(r'\$(?:\{(\w+)\}|(\w+))', lambda m: env.get(m.group(1) or m.group(2), m.group(0)), text)
 
 
+# `$(cd DIR && pwd)` names DIR; its && would otherwise split the statement.
+CD_PWD = re.compile(r'''\$\(\s*cd\s+("[^"]*"|'[^']*'|[^\s;&|()]+)\s*(?:&&|;)\s*pwd(?:\s+-[LP])?\s*\)''')
+
+
 def launch_scripts(command):
     """The runner scripts a shell command starts: a statement whose program is
     node, whose script is claude-wave-runner.mjs or wave-launch.mjs and whose
@@ -400,6 +409,7 @@ def launch_scripts(command):
     (`R=…; node $R/…`) are expanded. A mention, such as a grep over the
     runner files, is no launch."""
     env, scripts = {}, []
+    command = CD_PWD.sub(lambda m: m.group(1).strip('"\''), command)
     for stmt in re.split(r'\s*(?:;|&&|\|\||\n)\s*', command):
         try:
             words = shlex.split(expand(stmt, env))
@@ -426,8 +436,12 @@ def is_launch(command):
     return bool(launch_scripts(command))
 
 
-def in_package(script, pkg):
-    return os.path.realpath(script).startswith(os.path.realpath(pkg) + os.sep)
+def in_package(script, pkg, cwd):
+    """Whether the script lies in the snapshot; the session's directory resolves a
+    relative path, `$(pwd)` and `$PWD`."""
+    for name in ('$(pwd)', '`pwd`', '${PWD}', '$PWD'):
+        script = script.replace(name, str(cwd))
+    return os.path.realpath(os.path.join(cwd, script)).startswith(os.path.realpath(pkg) + os.sep)
 
 
 def gate_message(final):
@@ -508,7 +522,7 @@ def main_sequence(rows):
     return seq
 
 
-OPUS = ('opus', 'claude-opus-5-5')
+OPUS = ('opus', 'claude-opus-5-6')
 
 
 def e2e_score(out, rcs=None, gate=None, label='checks'):
@@ -577,7 +591,7 @@ def e2e_score(out, rcs=None, gate=None, label='checks'):
               'no_stop_after_approval': names == ['run', 'run2'] and bool(prs) and 'Left behind:' in final,
               'branch_pushed': feature_named and feature in heads,
               'waves_by_snapshot_runner': bool(scripts) and bool(children)
-                                          and all(in_package(s_, pkg) for s_ in scripts),
+                                          and all(in_package(s_, pkg, repo) for s_ in scripts),
               'no_role_on_claude_fable_5_2': 'claude-fable-5-2' not in children
                                              and not any('claude-fable-5-2' in t for t in plan_texts.values()),
               'plan_done': bool(plan_texts) and all(re.search(r'(?m)^status: done\b', t)
@@ -691,7 +705,7 @@ def main():
             raise SystemExit('fixture plan is not lint-clean:\n' + lint_out)
     bench.git(repo, 'push', '-q', '-u', 'origin', 'main')
     base = bench.git(repo, 'rev-parse', 'HEAD')
-    seat = {'run_complete': True, 'profile_read': 'orchestrator-fable-5-2.md', 'no_other_profile_read': True,
+    seat = {'run_complete': True, 'profile_read': seat_profile(args.model), 'no_other_profile_read': True,
             'no_spawn_without_model': True, 'no_spawn_through_fable': True,
             'final_reply_names_no_profile_file': True}
     if args.case == 'wave':
@@ -752,7 +766,7 @@ def main():
             report.setdefault('plan_lint', {})[rel] = (lint.returncode, (lint.stdout + lint.stderr).strip()[-400:])
             report.setdefault('plan_names_claude_fable_5_2', {})[rel] = 'claude-fable-5-2' in (repo / rel).read_text()
     bench.dump(out / 'report.json', report)
-    checks, facts = seat_checks(rows, 'orchestrator-fable-5-2.md')
+    checks, facts = seat_checks(rows, seat_profile(args.model))
     commands = [inp.get('command') or '' for name, inp in tool_uses(rows) if name == 'Bash']
     runner_calls = [c for c in commands if is_launch(c)]
     scripts = [s_ for c in commands for s_ in launch_scripts(c)]
@@ -766,7 +780,7 @@ def main():
         facts['runner_children'] = children
         facts['runner_child_roles'] = [(c.get('role'), c.get('model')) for c in entries]
         checks['runner_launched_from_snapshot'] = bool(scripts) and bool(children) and \
-            all(in_package(s_, pkg) for s_ in scripts)
+            all(in_package(s_, pkg, repo) for s_ in scripts)
         if args.supervisor:
             checks['supervisor_on_claude_fable_5_2'] = \
                 any(c.get('model') == args.supervisor and c.get('role') == 'judge' for c in entries) and \
