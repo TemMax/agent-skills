@@ -20,7 +20,11 @@ author is Claude (p. 124) — so it reviews its own code only by re-deriving
 every claim from the artifact. Opus 5.5's card measures a small,
 significant self-preference of its own — +0.07 points out of 10 with a
 Claude-identity system prompt (p. 128) — so, like Fable 5.1, it reviews its
-own code only by re-deriving every claim from the artifact. Fable 5.2's
+own code only by re-deriving every claim from the artifact. Opus 5.6's card
+has no such measurement; it records a grader that changed its verdict toward
+the answer it thought was expected in 14% of cases on three tasks built to
+elicit that (pp. 160–161), so it re-derives every claim and grades from the
+artifact, not from the result the request seems to hope for. Fable 5.2's
 card, measured on Mythos 5.2, the same underlying model (p. 78), finds the
 opposite sign — slightly harsher on work labeled Claude's, 0.17 points out
 of 9 with a Claude-identity system prompt (p. 136) — and, in biology
@@ -212,7 +216,8 @@ that thread.
 
 ## References
 
-- `references/reviewer-opus-5-5.md`, `references/reviewer-fable-5-2.md`,
+- `references/reviewer-opus-5-6.md`, `references/reviewer-opus-5-5.md`,
+  `references/reviewer-fable-5-2.md`,
   `references/reviewer-fable-5-1.md`, `references/reviewer-fable-5.md`,
   `references/reviewer-opus-5.md`,
   `references/reviewer-opus-4-8.md` — the reviewer profiles. Load exactly one,

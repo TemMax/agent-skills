@@ -238,7 +238,7 @@ def main():
     args = p.parse_args(); out = args.out.resolve()
     if out.exists(): p.error('Fresh result directory required; do not overwrite failures')
     if out.is_relative_to(ROOT): p.error('Results must be outside the repository')
-    model = args.model or ('claude-sonnet-5-5' if args.provider == 'claude' else 'gpt-6.1-sol')
+    model = args.model or ('claude-sonnet-5-6' if args.provider == 'claude' else 'gpt-6.1-sol')
     os.umask(0o077); out.mkdir(parents=True)
     pkg, _, versions = bench.snapshot(out, args.arm, args.old_ref)
     repo, base = fixture_skill(out) if args.case == 'skill-file' else fixture(out, args.case)

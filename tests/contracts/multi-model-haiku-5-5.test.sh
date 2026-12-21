@@ -54,7 +54,7 @@ check "routing anti-patterns keep judgment, long sessions and secrets away from 
 
 LANE_WIDE_CELL="| A small closed task whose acceptance is fully mechanical — the contract's commands decide it, \`\"supervision\": \"mechanical\"\` — and mechanical work per exact instruction |"
 LANE_NARROW_CELL="| Mechanical work per exact instruction, zero decisions |"
-LANE_WIDE_ROW="$LANE_WIDE_CELL Haiku 5.5 (\`claude-haiku-5-5\`), medium | Ahead of Sonnet 5.5 at the same effort on scoped coding (FrontierCode Main ≈41.6 vs ≈36.5 at medium, chart read, Haiku 5.5 card p. 113) at a twentieth of the price below 100,000 prompt tokens; measured here on 2026-10-08: $LANE_HAIKU against Sonnet 5.5's $LANE_SONNET (\`tests/eval/haiku-5-5-results-2026-10-08.md\`). Not for a task that needs a judge's reading, a long session or debugging: Terminal-Bench 4.0 39.2 vs Sonnet 5.5's 70.6 (p. 115); its price is five times higher for a request above 100,000 prompt tokens, so its tasks stay small |"
+LANE_WIDE_ROW="$LANE_WIDE_CELL Haiku 5.5 (\`claude-haiku-5-5\`), medium | A twentieth of Sonnet 5.6's price below 100,000 prompt tokens; measured here on 2026-10-08: $LANE_HAIKU against Sonnet 5.5's $LANE_SONNET (\`tests/eval/haiku-5-5-results-2026-10-08.md\`). Not compared with Sonnet 5.6: the 5.6 card gives no FrontierCode 2.0 score for Haiku 5.5. Not for a task that needs a judge's reading, a long session or debugging: Terminal-Bench 4.0 39.2 vs Sonnet 5.5's 70.6 (Haiku 5.5 card p. 115); its price is five times higher for a request above 100,000 prompt tokens, so its tasks stay small |"
 LANE_NARROW_ROW="$LANE_NARROW_CELL Haiku 5.5 (\`claude-haiku-5-5\`), medium | Cheapest and fastest; condition — zero decisions. Its price is five times higher for a request above 100,000 prompt tokens (Haiku 5.5 dossier), so its tasks stay small. A wider lane was measured on 2026-10-08 and not adopted: $LANE_HAIKU against Sonnet 5.5's $LANE_SONNET (\`tests/eval/haiku-5-5-results-2026-10-08.md\`) |"
 case "$LANE" in
   widened)
@@ -71,17 +71,17 @@ case "$LANE" in
     ;;
 esac
 
-SUP_SONNET_CELL="Sonnet 5.5 (\`claude-sonnet-5-5\`) when every task of the wave is Haiku 5.5"
-SUP_OPUS_CELL="Opus 5.5 (\`claude-opus-5-5\`); Fable 5.2 (\`claude-fable-5-2\`) is the premium alternative | high |"
-SUP_SONNET_ROW="| Haiku 5.5 (\`claude-haiku-5-5\`) | $SUP_SONNET_CELL with \`\"ladder\": []\` (measured 2026-10-08: $SUP_FIXTURE); otherwise $SUP_OPUS_CELL"
+SUP_SONNET_CELL="Sonnet 5.6 (\`claude-sonnet-5-6\`) when every task of the wave is Haiku 5.5"
+SUP_OPUS_CELL="Opus 5.6 (\`claude-opus-5-6\`); Fable 5.2 (\`claude-fable-5-2\`) is the premium alternative | high |"
+SUP_SONNET_ROW="| Haiku 5.5 (\`claude-haiku-5-5\`) | $SUP_SONNET_CELL with \`\"ladder\": []\` (measured 2026-12-21: $SUP_FIXTURE); otherwise $SUP_OPUS_CELL"
 SUP_OPUS_ROW="| Haiku 5.5 (\`claude-haiku-5-5\`) | $SUP_OPUS_CELL"
-SUP_SONNET_BASIS="The same day Sonnet 5.5 at \`high\` passed it in three runs with \`EVAL_REPEAT=5\` ($SUP_FIXTURE) — the basis of its row for all-Haiku-5.5 waves."
+SUP_SONNET_BASIS="The same day Sonnet 5.5 at \`high\` passed it in three runs with \`EVAL_REPEAT=5\` ($SUP_FIXTURE)."
 TIER_SENTENCE="On 2026-10-08 the tier ran on Haiku 5.5, the default eval model since then: $TIER_HAIKU (single run)."
 check "supervisor table marks the Haiku 4.5 row retired with the same supervisor" \
   "grep -qF '| Haiku 4.5 (\`claude-haiku-4-5-20251001\`) | retired route — same supervisor as the Haiku 5.5 row | high |' '$MM'"
 case "$SUP" in
   adopted)
-    check "supervisor table gives all-Haiku-5.5 waves a Sonnet 5.5 supervisor with the measured fixture" \
+    check "supervisor table gives all-Haiku-5.5 waves a Sonnet 5.6 supervisor with the measured fixture" \
       'grep -qxF "$SUP_SONNET_ROW" "$MM"'
     check "supervisor prose cites the measured Sonnet 5.5 fixture runs" \
       'tr "\n" " " < "$MM" | tr -s " " | grep -qF "$SUP_SONNET_BASIS"'

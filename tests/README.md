@@ -244,7 +244,7 @@ mapping; pass `--judge <model>` to measure another listed Codex judge)
 outside any sandbox that blocks Codex.
 
 A Claude seat is supported: `bash tests/eval/drift-fixtures.sh --set all
---seat claude-opus-5-5 --repeat 3` (any seat starting with `claude-`). Its
+--seat claude-opus-5-6 --repeat 3` (any seat starting with `claude-`). Its
 ready line is `would-call`. `--judge` is refused with a Claude seat, because
 the hook ignores a judge override on Claude Code. `DRIFT_FIXTURES_HOOK` and
 `DRIFT_FIXTURES_PLUGIN_ROOT` point the driver at another checkout's hook and
@@ -292,7 +292,7 @@ Codex `gpt-6-luna` session started with `model_reasoning_effort="low"` gets a
 `PLUGIN_RUNTIME_CONTEXT_V1 plugin=orchestration host=codex model=gpt-6-luna
 effort=low`, and a Claude Code session started with `--effort low` sees that
 effort from its shell tool (`printenv CLAUDE_EFFORT`). It costs two small
-model calls — one `gpt-6-luna` call and one Sonnet 5.5 (`claude-sonnet-5-5`) call — and,
+model calls — one `gpt-6-luna` call and one Sonnet 5.6 (`claude-sonnet-5-6`) call — and,
 because Codex's own seatbelt sandbox cannot nest another sandboxed `codex
 exec`, it must run outside any sandbox; skip a part whose CLI is missing from
 PATH rather than fail it.
@@ -306,10 +306,11 @@ and (Claude provider only) N6 and N7, the large-log route: the orchestrator
 searches a ~9,000-line verification log itself first (N6) and hands it to a
 Haiku 5.5 reader when the search does not settle the question (N7) — and,
 where the rule lives in a reference file, whether the agent actually opened
-it (read from the `Read` tool calls in the `stream-json` events; a reference
+it (read from the `Read` tool calls in the `stream-json` events and, since
+2026-12-22, from the lines a content `Grep` returned; a reference
 file absent from the layout under test prints `SKIP read-check` and passes).
 Answers are graded as JSON fields, `k/n` over `EVAL_REPEAT`. It defaults to
-`EVAL_MODEL=claude-opus-5-5` and this checkout's skill; point it at another
+`EVAL_MODEL=claude-opus-5-6` and this checkout's skill; point it at another
 layout with `SKILL_DIR=/path/to/plugins/orchestration/skills/multi-model bash
 tests/eval/skill-navigation.sh`. Its parser and read-check are tested offline
 by `tests/eval/skill-navigation.test.sh`. The tier also runs on Codex with
@@ -442,6 +443,10 @@ stage B re-measure of the critical-review and wave rows after the scorer,
 supervisor sandbox/working-directory, and `wave.sh` Codex-path fixes; see
 `tests/eval/gpt-6-results-2026-09-23.md`.
 
+**2026-12-21 — Opus 5.6 and Sonnet 5.6.** The dated record is
+[`tests/eval/opus-sonnet-5-6-results-2026-12-21.md`](eval/opus-sonnet-5-6-results-2026-12-21.md):
+the supervisor gate for both models, alias probes and the effort measurement.
+
 **2026-09-28 — Sonnet 5.5 support.** The dated record is
 [`tests/eval/sonnet-5-5-results-2026-09-28.md`](eval/sonnet-5-5-results-2026-09-28.md):
 alias probe, Workflow executor results and live tiers, all single runs; no
@@ -498,7 +503,7 @@ python3 tests/eval/executor-lane.py --host antigravity --executor gemini-4-hydro
 
 `--executor` and `--out` are required; `--out` must be new or empty. Optional:
 `--host claude|antigravity` (`claude`), `--effort` (default `medium`),
-`--supervisor` (`claude-opus-5-5`; on Antigravity `gemini-4-neon`),
+`--supervisor` (`claude-opus-5-6`; on Antigravity `gemini-4-neon`),
 `--supervision mechanical|model` (`mechanical`), `--max-attempts` (2),
 `--jobs` (4), `--timeout-min` (20), `--claude` (the CLI, default `claude`),
 `--agy` (the Antigravity CLI, default `agy`), `--user-settings`,
@@ -557,6 +562,26 @@ the conversation cleanup). The
 [haiku-5-5-results-2026-10-08.md](eval/haiku-5-5-results-2026-10-08.md); the
 Antigravity runs are in the
 [Gemini 4 executor and review record](eval/gemini-4-executor-review-results-2026-12-18.md).
+
+
+## Executor effort — `executor-effort-live.py`
+
+Compares models and efforts on ten closed tasks that are harder than the lane's
+(`tests/eval/fixtures/executor-effort/<task>`: `spec.md`, the visible test, a
+hidden test and a reference solution). One arm is one real wave through the
+candidate native Claude runner, taken from a snapshot of this checkout; a judge
+of the runner accepts or returns each task, and only afterwards the driver runs
+the hidden tests on the committed result. A task is correct when it was accepted,
+its hidden test is green and it changed only its own package; it is missed when
+it was accepted and is not correct. Costs are list prices of every executor and
+supervisor call.
+
+```bash
+python3 tests/eval/executor-effort-live.py --executor claude-sonnet-5-6 --effort high --out /tmp/effort-high
+```
+
+Ten tasks and one run per arm show only a large difference. The fixtures and the
+scoring are checked without a model by `executor-effort-live.test.py`.
 
 ## ship-smoke
 
@@ -693,7 +718,7 @@ fixture passes when the blocking entries name every `must_name` string and
 none of `must_not_name` (case-insensitive; notes are not scored). A missing or
 unparseable verdict block scores `error`.
 
-Usage and defaults: `--provider claude` (default) uses `claude-sonnet-5-5`,
+Usage and defaults: `--provider claude` (default) uses `claude-sonnet-5-6`,
 `--provider codex` uses `gpt-6.2-sol`; `--effort` defaults to `medium`,
 `--repeat` to 1. Each row is `fixture, provider, model, rep, verdict, detail`;
 the last line is `pass=N fail=N error=N`. A completed run exits 0 whatever the
@@ -918,8 +943,8 @@ fixture one defect at a time and asserts the shipped `plan-lint.mjs` names
 each error class; warnings are asserted non-fatal. Requires `node`. Both the
 linter and the runner accept Claude models by full ID only —
 `claude-haiku-5-5`, `claude-haiku-4-5-20251001` (a retired route that stays
-valid), `claude-sonnet-5-5`, `claude-sonnet-5` (a retired
-route that stays valid), `claude-opus-5-5`, `claude-opus-5`, `claude-opus-4-8`,
+valid), `claude-sonnet-5-6`, `claude-sonnet-5-5` and `claude-sonnet-5` (retired
+routes that stay valid), `claude-opus-5-6`, `claude-opus-5-5`, `claude-opus-5`, `claude-opus-4-8`,
 `claude-fable-5-2` (premium) and `claude-fable-5-1` (deprecated, valid for
 approved plans) — and reject the aliases
 `haiku`, `sonnet`, `opus` and `fable` by name, because an alias re-points
@@ -958,9 +983,9 @@ Worth stating plainly, because a green run is easy to over-read.
   2026-10-08, the measurements in this paragraph predate the move; the
   2026-10-08 runs are in
   `tests/eval/haiku-5-5-results-2026-10-08.md`) unless `EVAL_MODEL` says otherwise, with two
-  exceptions: the super-plan and seam-audit tiers default to Sonnet 5.5
-  (`claude-sonnet-5-5`; super-plan moved from Sonnet 5 on 2026-09-28, the
-  measurements below predate the move).
+  exceptions: the super-plan and seam-audit tiers default to Sonnet 5.6
+  (`claude-sonnet-5-6` since 2026-12-21, Sonnet 5.5 from 2026-09-28, Sonnet 5
+  before; the measurements below predate both moves).
   Measured 2026-08-12,
   one run per fixture: the supervisor tier passes 9/9 on Sonnet 5, Opus 5 and
   Fable 5 as well (`EVAL_MODEL=claude-sonnet-5|claude-opus-5|claude-fable-5`,

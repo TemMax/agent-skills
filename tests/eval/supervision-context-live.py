@@ -174,7 +174,7 @@ def run_case(dest):
         assert sha(dest/'judge.prompt.md')==frozen['prompt_sha']
         checkout=dest/'judge-checkout';head=b.git(checkout,'rev-parse','HEAD')
         before=len(read_events(dest/'pipeline-calls.jsonl'))
-        if host=='claude':argv=[str(adapter),'-p','--model','claude-opus-5-5','--effort','high','--no-session-persistence','--output-format','json','--json-schema',json.dumps(b.VERDICT_SCHEMA),'--tools','Read,Glob,Grep,Bash','--allowedTools','Read,Glob,Grep,Bash','--permission-mode','dontAsk','--permission-prompts','none']
+        if host=='claude':argv=[str(adapter),'-p','--model','claude-opus-5-6','--effort','high','--no-session-persistence','--output-format','json','--json-schema',json.dumps(b.VERDICT_SCHEMA),'--tools','Read,Glob,Grep,Bash','--allowedTools','Read,Glob,Grep,Bash','--permission-mode','dontAsk','--permission-prompts','none']
         else:argv=[str(adapter),'exec','--ephemeral','--skip-git-repo-check','-C',str(checkout),'--sandbox','workspace-write','--add-dir',str(repo),'--model','gpt-6.1-sol','-c','model_reasoning_effort="high"','--output-schema',str(dest/'verdict.schema.json'),'--json','-o',str(dest/'verdict.json'),'-']
         rc=b.run_logged(argv,dest,'judge',cwd=checkout,prompt=(dest/'judge.prompt.md').read_text(),timeout=170)
         if host=='claude':b.dump(dest/'verdict.json',json.loads((dest/'judge.stdout').read_text()).get('structured_output',{}))

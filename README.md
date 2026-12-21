@@ -33,7 +33,7 @@ their result as a page.
 | **code-review** | A critical, evidence-based review of uncommitted changes or a GitHub pull request, with fixes and thread replies when you ask for them. | `critical-review` |
 | **visuals** | Adds one self-contained HTML page to a reply when a picture explains faster than text or the work has a result that can be seen. | `visual-explanation` · `visual-demo` |
 
-Current versions: orchestration 4.28.3, code-review 1.25.1, visuals 0.2.0.
+Current versions: orchestration 4.29.0, code-review 1.26.0, visuals 0.2.0.
 Release notes are in the [changelog](CHANGELOG.md).
 
 ## Install
@@ -167,7 +167,7 @@ their own; any other model works with the generic one.
 
 | Host | Models with their own profile |
 |---|---|
-| **Claude Code** | Opus 5.5 (default heavy executor and verifier), Opus 5, Opus 4.8, Fable 5.2 (premium), Fable 5.1 (deprecated), Fable 5 |
+| **Claude Code** | Opus 5.6 (default heavy executor, verifier and supervisor), Opus 5.5, Opus 5, Opus 4.8, Fable 5.2 (premium), Fable 5.1 (deprecated), Fable 5 |
 | **Codex** | GPT-6.3 Astra (premium), GPT-6.2 Sol, GPT-6.1 Sol, GPT-6 Sol, GPT-6 Luna; GPT-5.6 Sol, Terra and Luna have profiles but no supported route |
 | **Antigravity** | Gemini 4 Hydrogen (standard executor), Gemini 4 Neon (heavy executor and supervisor), Gemini 4 Carbon (premium) |
 

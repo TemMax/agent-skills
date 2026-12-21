@@ -315,13 +315,13 @@ test('S10a every alias is rejected by name as executor, ladder rung, supervisor 
       assert.equal(result.status, 'invalid-args', alias + ' as ' + field)
       const hit = result.errors.find((e) => e.includes(field + ': "' + alias + '" is an alias'))
       assert.ok(hit, alias + ' as ' + field + ' → ' + result.errors.join('; '))
-      assert.match(hit, /claude-haiku-5-5\/claude-haiku-4-5-20251001\/claude-sonnet-5\/claude-sonnet-5-5\/claude-opus-5-5/)
+      assert.match(hit, /claude-haiku-5-5\/claude-haiku-4-5-20251001\/claude-sonnet-5\/claude-sonnet-5-5\/claude-sonnet-5-6\/claude-opus-5-6\/claude-opus-5-5/)
       assert.equal(calls.length, 0)
     }
   }
 })
 
-test('S10b the default ladder from claude-haiku-5-5 climbs to claude-sonnet-5-5, then claude-opus-5-5', async () => {
+test('S10b the default ladder from claude-haiku-5-5 climbs to claude-sonnet-5-6, then claude-opus-5-6', async () => {
   const t = task({ executor: { model: 'claude-haiku-5-5', effort: 'medium' } })
   delete t.ladder
   const { result, calls } = await runWorkflow(SCRIPT, {
@@ -331,8 +331,8 @@ test('S10b the default ladder from claude-haiku-5-5 climbs to claude-sonnet-5-5,
   assert.equal(result.tasks[0].status, 'ok')
   assert.deepEqual(execCalls(calls, 't-one').map((c) => c.opts.model), [
     'claude-haiku-5-5', 'claude-haiku-5-5',
-    'claude-sonnet-5-5', 'claude-sonnet-5-5',
-    'claude-opus-5-5',
+    'claude-sonnet-5-6', 'claude-sonnet-5-6',
+    'claude-opus-5-6',
   ])
 })
 
@@ -380,7 +380,7 @@ test('S10c3 a Sonnet 5.5 supervisor cannot judge a claude-fable-5-2 rung', async
     JSON.stringify(result.errors))
 })
 
-test('S10d the default verifier call uses claude-sonnet-5-5', async () => {
+test('S10d the default verifier call uses claude-sonnet-5-6', async () => {
   const { result, calls } = await runWorkflow(SCRIPT, {
     args: waveArgs(),
     agentStub: stub({ 't-one': [V.ok()] }),
@@ -388,10 +388,10 @@ test('S10d the default verifier call uses claude-sonnet-5-5', async () => {
   assert.equal(result.tasks[0].status, 'ok')
   const ver = verifyCalls(calls, 't-one')
   assert.equal(ver.length, 1)
-  assert.equal(ver[0].opts.model, 'claude-sonnet-5-5')
+  assert.equal(ver[0].opts.model, 'claude-sonnet-5-6')
 })
 
-test('S10e the default ladder for a claude-sonnet-5-5 task is [claude-opus-5-5]', async () => {
+test('S10e the retired claude-sonnet-5-5 keeps its default ladder: a task is [claude-opus-5-5]', async () => {
   const t = task({ executor: { model: 'claude-sonnet-5-5', effort: 'medium' } })
   delete t.ladder
   const { result, calls } = await runWorkflow(SCRIPT, {
@@ -415,7 +415,19 @@ test('S10f the legacy claude-sonnet-5 ladder is still [claude-opus-5-5]', async 
     ['claude-sonnet-5', 'claude-sonnet-5', 'claude-opus-5-5'])
 })
 
-test("S10g Haiku's default ladder is [claude-sonnet-5-5, claude-opus-5-5]", async () => {
+test('S10e2 the default ladder for a claude-sonnet-5-6 task is [claude-opus-5-6]', async () => {
+  const t = task({ executor: { model: 'claude-sonnet-5-6', effort: 'medium' } })
+  delete t.ladder
+  const { result, calls } = await runWorkflow(SCRIPT, {
+    args: waveArgs({ tasks: [t] }),
+    agentStub: stub({ 't-one': [V.files(), V.files(), V.ok()] }),
+  })
+  assert.equal(result.tasks[0].status, 'ok')
+  assert.deepEqual(execCalls(calls, 't-one').map((c) => c.opts.model),
+    ['claude-sonnet-5-6', 'claude-sonnet-5-6', 'claude-opus-5-6'])
+})
+
+test("S10g Haiku's default ladder is [claude-sonnet-5-6, claude-opus-5-6]", async () => {
   const t = task({ executor: { model: 'claude-haiku-5-5', effort: 'medium' } })
   delete t.ladder
   const { result, calls } = await runWorkflow(SCRIPT, {
@@ -425,7 +437,7 @@ test("S10g Haiku's default ladder is [claude-sonnet-5-5, claude-opus-5-5]", asyn
   assert.equal(result.tasks[0].status, 'ok')
   const models = execCalls(calls, 't-one').map((c) => c.opts.model)
   assert.deepEqual([...new Set(models)],
-    ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'])
+    ['claude-haiku-5-5', 'claude-sonnet-5-6', 'claude-opus-5-6'])
 })
 
 test('S10g2 retired claude-haiku-4-5-20251001 keeps the default ladder [claude-sonnet-5-5, claude-opus-5-5]', async () => {
@@ -441,7 +453,7 @@ test('S10g2 retired claude-haiku-4-5-20251001 keeps the default ladder [claude-s
     ['claude-haiku-4-5-20251001', 'claude-sonnet-5-5', 'claude-opus-5-5'])
 })
 
-test('S10h with no verifier input, the verifier call uses claude-sonnet-5-5 at low', async () => {
+test('S10h with no verifier input, the verifier call uses claude-sonnet-5-6 at low', async () => {
   const { result, calls } = await runWorkflow(SCRIPT, {
     args: waveArgs(),
     agentStub: stub({ 't-one': [V.ok()] }),
@@ -449,7 +461,7 @@ test('S10h with no verifier input, the verifier call uses claude-sonnet-5-5 at l
   assert.equal(result.tasks[0].status, 'ok')
   const ver = verifyCalls(calls, 't-one')
   assert.equal(ver.length, 1)
-  assert.equal(ver[0].opts.model, 'claude-sonnet-5-5')
+  assert.equal(ver[0].opts.model, 'claude-sonnet-5-6')
   assert.equal(ver[0].opts.effort, 'low')
 })
 

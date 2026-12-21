@@ -1,0 +1,1 @@
+What is the difference between a variable that is unset and one that is set to an empty string?

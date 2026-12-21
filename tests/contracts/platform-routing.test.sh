@@ -129,7 +129,7 @@ done
 section "super-plan emits provider-pure wave plans from the active profile"
 
 check "plan-format table names every full Claude plan identifier" \
-  "sed -n '/^## Plan Format$/,/^## Acceptance References$/p' '$SP' | grep -qF '| Claude | \`claude-haiku-5-5\`, \`claude-haiku-4-5-20251001\`, \`claude-sonnet-5-5\`, \`claude-sonnet-5\`, \`claude-opus-5-5\`, \`claude-opus-5\`, \`claude-opus-4-8\`, \`claude-fable-5-2\`, \`claude-fable-5-1\` |'"
+  "sed -n '/^## Plan Format$/,/^## Acceptance References$/p' '$SP' | grep -qF '| Claude | \`claude-haiku-5-5\`, \`claude-haiku-4-5-20251001\`, \`claude-sonnet-5-6\`, \`claude-sonnet-5-5\`, \`claude-sonnet-5\`, \`claude-opus-5-6\`, \`claude-opus-5-5\`, \`claude-opus-5\`, \`claude-opus-4-8\`, \`claude-fable-5-2\`, \`claude-fable-5-1\` |'"
 check "example wave-plan block uses a full Claude supervisor id" \
   "sed -n '/^   \`\`\`json wave-plan$/,/^   \`\`\`$/p' '$SP' | grep -qF '\"model\": \"claude-fable-5-2\"'"
 check "plan-format table names every exact Codex plan identifier" \
@@ -247,13 +247,13 @@ check "drift hook remains executable" "[ -x '$DH' ]"
 section "premium models gate Fable 5.1 and GPT-6 Astra behind approvals.premium"
 
 check "multi-model states the premium-approval paragraph" \
-  "sed -n '/^\*\*Premium models\.\*\*/,/for Luna and Sol waves\.\$/p' '$MM' | tr '\n' ' ' | tr -s ' ' | grep -qF 'Fable 5.2 and GPT-6.3 Astra are premium; so is the deprecated Fable 5.1 in the approved plans that still name it. Premium models are never the subject of a question. They are used — as supervisor, executor or ladder rung — only when the user said so: in this session, or through a standing authorization written in the user'\''s or the repository'\''s instruction files (\`AGENTS.md\`, \`CLAUDE.md\`), which counts as the user'\''s choice. The plan records it in \`approvals.premium\`; the linter enforces it.' && sed -n '/^\*\*Premium models\.\*\*/,/for Luna and Sol waves\.\$/p' '$MM' | tr '\n' ' ' | tr -s ' ' | grep -qF 'Without an authorization use the standard route; when no standard delegated route fits, fix directly per step 8. The report notes in one line where a premium route would have applied. Standard supervisors: Opus 5.5 for Claude waves, its own executors included; Codex \`gpt-6.2-sol\` for Luna and Sol waves.'"
+  "sed -n '/^\*\*Premium models\.\*\*/,/for Luna and Sol waves\.\$/p' '$MM' | tr '\n' ' ' | tr -s ' ' | grep -qF 'Fable 5.2 and GPT-6.3 Astra are premium; so is the deprecated Fable 5.1 in the approved plans that still name it. Premium models are never the subject of a question. They are used — as supervisor, executor or ladder rung — only when the user said so: in this session, or through a standing authorization written in the user'\''s or the repository'\''s instruction files (\`AGENTS.md\`, \`CLAUDE.md\`), which counts as the user'\''s choice. The plan records it in \`approvals.premium\`; the linter enforces it.' && sed -n '/^\*\*Premium models\.\*\*/,/for Luna and Sol waves\.\$/p' '$MM' | tr '\n' ' ' | tr -s ' ' | grep -qF 'Without an authorization use the standard route; when no standard delegated route fits, fix directly per step 8. The report notes in one line where a premium route would have applied. Standard supervisors: Opus 5.6 for Claude waves, its own executors included; Codex \`gpt-6.2-sol\` for Luna and Sol waves.'"
 check "the supervisor table default-ladder sentence counts an omitted ladder" \
   "grep -qF 'The rung rule counts the default ladder' '$MM' && grep -qF 'inherits the runner'\''s default ladder' '$MM'"
-check "Haiku, Sonnet and Opus 5 supervisor rows route to Opus 5.5, with Fable 5.2 as premium" \
-  "[ \$(grep -cF 'Opus 5.5 (\`claude-opus-5-5\`); Fable 5.2 (\`claude-fable-5-2\`) is the premium alternative' '$MM') -eq 3 ]"
-check "Opus 4.8 supervisor row offers standard Opus 5.5 or premium Fable 5.2" \
-  "grep -qF '| Opus 4.8 (\`claude-opus-4-8\`) | Opus 5.5 (\`claude-opus-5-5\`, standard) or Fable 5.2 (\`claude-fable-5-2\`, premium — \`approvals.premium\`) | high |' '$MM'"
+check "Haiku, Sonnet and Opus 5 supervisor rows route to Opus 5.6, with Fable 5.2 as premium" \
+  "[ \$(grep -cF 'Opus 5.6 (\`claude-opus-5-6\`); Fable 5.2 (\`claude-fable-5-2\`) is the premium alternative' '$MM') -eq 3 ]"
+check "Opus 4.8 supervisor row offers standard Opus 5.6 or premium Fable 5.2" \
+  "grep -qF '| Opus 4.8 (\`claude-opus-4-8\`) | Opus 5.6 (\`claude-opus-5-6\`, standard) or Fable 5.2 (\`claude-fable-5-2\`, premium — \`approvals.premium\`) | high |' '$MM'"
 check "the Fable 5.2 executor effort row is premium, on the user's word" \
   "grep -qF '| Fable 5.2 executor (\`claude-fable-5-2\`; premium, on the user'\''s word) |' '$MM' && grep -qF '| Fable 5.1 executor (\`claude-fable-5-1\`; deprecated, approved plans only) |' '$MM'"
 check "Opus 4.8 compiled-binary executor row stays" \
@@ -261,10 +261,10 @@ check "Opus 4.8 compiled-binary executor row stays" \
 check "Opus 5 executor row is marked a retired route" \
   "grep -qF '| Opus 5 executor (\`claude-opus-5\`; retired route, kept for approved older plans) |' '$MM'"
 
-section "trusted-report research routing moved from Opus 4.8 to Opus 5.5"
+section "trusted-report research routing is on Opus 5.6"
 
-check "trusted-report research routes to Opus 5.5 medium/high" \
-  "grep -qF '| A report the orchestrator will trust without re-verification | Opus 5.5 (\`claude-opus-5-5\`), medium/high |' '$MM'"
+check "trusted-report research routes to Opus 5.6 high" \
+  "grep -qF '| A report the orchestrator will trust without re-verification | Opus 5.6 (\`claude-opus-5-6\`), high |' '$MM'"
 check "near-1M-token reasoning research routes to Opus 4.8" \
   "grep -qF '| Reasoning over a near-1M-token surface | Opus 4.8 (\`claude-opus-4-8\`) | The only measured long-context reasoning result in the comparison set (GraphWalks 1M 68.1) |' '$MM'"
 check "Opus 4.8 orchestrator profile is still kept" \
@@ -361,8 +361,8 @@ check "wave plan artifact opens with the unfenced status/base header" \
   "sed -n '/^## Wave Plan Artifact\$/,/^## Task Prompt Template/p' '$MM' | grep -qF 'status: active' && sed -n '/^## Wave Plan Artifact\$/,/^## Task Prompt Template/p' '$MM' | grep -qF 'base: 7c05ff5'"
 check "wave plan artifact uses one fenced json wave-plan block with ci, e2e and waves" \
   "sed -n '/^## Wave Plan Artifact\$/,/^## Task Prompt Template/p' '$MM' | grep -qF '\`\`\`json wave-plan' && sed -n '/^## Wave Plan Artifact\$/,/^## Task Prompt Template/p' '$MM' | grep -qF '\"waves\":' && sed -n '/^## Wave Plan Artifact\$/,/^## Task Prompt Template/p' '$MM' | grep -qF '\"ci\":' && sed -n '/^## Wave Plan Artifact\$/,/^## Task Prompt Template/p' '$MM' | grep -qF '\"e2e\":'"
-check "wave plan artifact example nests a Sonnet task with an empty ladder under a claude-opus-5-5 supervisor" \
-  "sed -n '/^## Wave Plan Artifact\$/,/^## Task Prompt Template/p' '$MM' | grep -qF '\"model\": \"claude-opus-5-5\"' && sed -n '/^## Wave Plan Artifact\$/,/^## Task Prompt Template/p' '$MM' | grep -qF '\"executor\": { \"model\": \"claude-sonnet-5-5\"' && sed -n '/^## Wave Plan Artifact\$/,/^## Task Prompt Template/p' '$MM' | grep -qF '\"ladder\": []'"
+check "wave plan artifact example nests a Sonnet task with an empty ladder under a claude-opus-5-6 supervisor" \
+  "sed -n '/^## Wave Plan Artifact\$/,/^## Task Prompt Template/p' '$MM' | grep -qF '\"model\": \"claude-opus-5-6\"' && sed -n '/^## Wave Plan Artifact\$/,/^## Task Prompt Template/p' '$MM' | grep -qF '\"executor\": { \"model\": \"claude-sonnet-5-6\"' && sed -n '/^## Wave Plan Artifact\$/,/^## Task Prompt Template/p' '$MM' | grep -qF '\"ladder\": []'"
 check "wave plan artifact points to super-plan's Plan Format for the full schema" \
   "sed -n '/^## Wave Plan Artifact\$/,/^## Task Prompt Template/p' '$MM' | grep -qF 'super-plan'\''s Plan Format'"
 

@@ -9,6 +9,8 @@
   "gpt-5.6-sol": [4, 0.4, 20],
   "gpt-5.6-terra": [2, 0.2, 12],
   "gpt-5.6-luna": [0.2, 0.02, 1.2],
+  "claude-opus-5-6": [4, 0.2, 20],
+  "claude-sonnet-5-6": [2, 0.1, 10],
   "claude-opus-5-5": [4, 0.2, 20],
   "claude-sonnet-5": [2, 0.2, 10],
   "claude-sonnet-5-5": [2, 0.1, 10],

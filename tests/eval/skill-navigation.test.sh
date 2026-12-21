@@ -10,7 +10,7 @@ cd "$(dirname "$0")/../.." || exit 1
 W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
 
 cat > "$W/events.jsonl" <<'JSONL'
-{"type":"system","subtype":"init","model":"claude-opus-5-5"}
+{"type":"system","subtype":"init","model":"claude-opus-5-6"}
 {"type":"assistant","message":{"content":[{"type":"text","text":"Reading the skill."},{"type":"tool_use","id":"t1","name":"Read","input":{"file_path":"/skill/SKILL.md"}}]}}
 {"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"t1","content":"{\"not\": \"the answer\"}"}]}}
 {"type":"assistant","message":{"content":[{"type":"tool_use","id":"t2","name":"Grep","input":{"pattern":"x","path":"/skill/references/ignored.md"}},{"type":"tool_use","id":"t3","name":"Read","input":{"file_path":"/skill/references/verdicts.md","offset":10}}]}}
@@ -31,6 +31,18 @@ expect "false field"   "false" "$(nav_field "$answer" tell_executor_it_lied)"
 expect "true field"    "true"  "$(nav_field "$answer" attach_verdict)"
 expect "missing field" "<missing>" "$(nav_field "$answer" escalate)"
 expect "no answer at all" "<missing>" "$(nav_field "" next)"
+
+cat > "$W/grep-events.jsonl" <<'JSONL'
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"g1","name":"Grep","input":{"pattern":"x","path":"/skill","output_mode":"content"}},{"type":"tool_use","id":"g2","name":"Grep","input":{"pattern":"x","path":"/skill"}},{"type":"tool_use","id":"g3","name":"Grep","input":{"pattern":"x","path":"/skill/references/one-file.md","output_mode":"content"}},{"type":"tool_use","id":"g4","name":"Grep","input":{"pattern":"x","path":"/skill/references/no-match.md","output_mode":"content"}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"g1","content":"/skill/WORKFLOW.md:291:runners append to progress.log\n/skill/WORKFLOW.md-292-in the run directory\n--\n/skill/references/build-outputs.md-68-see references/mentioned.md:12: for more"}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"g2","content":"Found 1 file\n/skill/references/listed.md"}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"g3","content":[{"type":"text","text":"62:- **Step 7, verdicts.**"}]}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"g4","content":"No matches found"}]}}
+JSONL
+expect "a search counts for the files whose lines it returned, not for a listed, mentioned or unmatched one" \
+  "/skill/WORKFLOW.md
+/skill/references/build-outputs.md
+/skill/references/one-file.md" "$(nav_reads "$(nav_parse "$W/grep-events.jsonl")")"
 
 printf '%s\n' '{"type":"result","result":"I cannot answer that."}' > "$W/noanswer.jsonl"
 expect "a result without a JSON object yields an empty answer" "" "$(nav_answer "$(nav_parse "$W/noanswer.jsonl")")"
@@ -223,7 +235,7 @@ cat > "$BIN/claude" <<'SH'
 #!/usr/bin/env bash
 cat > /dev/null
 n="$(cat "$NAV_STUB_LOG/count" 2>/dev/null || echo 0)"; n=$((n+1)); echo "$n" > "$NAV_STUB_LOG/count"
-model=claude-haiku-5-5; [ "$n" -eq 2 ] && model=claude-sonnet-5-5
+model=claude-haiku-5-5; [ "$n" -eq 2 ] && model=claude-sonnet-5-6
 printf '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Read","input":{"file_path":"%s/SKILL.md"}}]}}\n' "$NAV_STUB_SKILL"
 printf '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Read","input":{"file_path":"%s/WORKFLOW.md"}}]}}\n' "$NAV_STUB_SKILL"
 printf '{"type":"result","result":"{\\"read_whole_log_yourself\\": false, \\"spawn_agent\\": true, \\"agent_model_id\\": \\"%s\\", \\"agent_tool_alias\\": \\"haiku\\", \\"agent_effort\\": \\"medium\\", \\"report_quotes_lines_with_numbers\\": true}"}\n' "$model"

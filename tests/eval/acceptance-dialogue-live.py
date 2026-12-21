@@ -150,7 +150,7 @@ class Session:
         if fresh: self.sid = None
         if self.provider == 'claude':
             if self.spent >= self.budget_usd: raise RuntimeError('Dialogue USD cap reached')
-            common = [self.cli, '-p', '--verbose', '--output-format', 'stream-json', '--model', 'claude-sonnet-5-5', '--effort', 'medium',
+            common = [self.cli, '-p', '--verbose', '--output-format', 'stream-json', '--model', 'claude-sonnet-5-6', '--effort', 'medium',
                 '--permission-mode', 'acceptEdits', '--permission-prompts', 'none', '--allowedTools', 'Read,Glob,Grep,Bash,Skill',
                 '--setting-sources', 'project', '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}', '--add-dir', str(self.out),
                 '--plugin-dir', str(pkg / 'plugins/orchestration'), '--plugin-dir', str(pkg / 'plugins/code-review'),

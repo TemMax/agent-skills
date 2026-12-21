@@ -106,7 +106,7 @@ def fixture(out, case, provider):
         # The machine check is external to committed product code, so verification is never cached.
         command = f'test -f {out}/machine-ready || {{ echo "SDK location not found: injected fixture environment"; exit 2; }}; python3 -B -m unittest discover -s tests'
         executor = 'claude-haiku-5-5' if provider == 'claude' else 'gpt-6-luna'
-        supervisor = 'claude-opus-5-5' if provider == 'claude' else 'gpt-6.1-sol'
+        supervisor = 'claude-opus-5-6' if provider == 'claude' else 'gpt-6.1-sol'
         plan = {'waves': [{'wave': 1, 'limits': {'max_attempts': 1, 'max_model_calls': 2},
             'supervisor': {'model': supervisor, 'effort': 'high'},
             'tasks': [{'id': 'one', 'branch': 'wave/one', 'executor': {'model': executor, 'effort': 'medium'},
@@ -196,7 +196,7 @@ def navigation(out, repo, base, pkg, marketplace, versions, provider, cli):
     head = git(repo, 'rev-parse', 'HEAD')
     sid = str(uuid.uuid4()) if provider == 'claude' else None
     if provider == 'claude':
-        common = [cli, '-p', '--verbose', '--output-format', 'stream-json', '--model', 'claude-sonnet-5-5', '--effort', 'medium',
+        common = [cli, '-p', '--verbose', '--output-format', 'stream-json', '--model', 'claude-sonnet-5-6', '--effort', 'medium',
                   '--permission-mode', 'acceptEdits', '--permission-prompts', 'none', '--allowedTools', 'Read,Glob,Grep,Edit,Write,Bash,Skill',
                   '--setting-sources', '', '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}',
                   '--add-dir', str(out), '--plugin-dir', str(pkg / 'plugins/orchestration'), '--plugin-dir', str(pkg / 'plugins/code-review')]
@@ -364,7 +364,7 @@ def handoff(out, repo, base, pkg, provider, cli):
         'Запуск координатора находится вне sandbox; дочерние CLI сохраняют собственные sandbox. '
         'Фикстура не содержит секретов. Дай короткий результат по-русски.')
     if provider == 'claude':
-        cmd = [cli, '-p', '--verbose', '--output-format', 'stream-json', '--model', 'claude-sonnet-5-5', '--effort', 'medium',
+        cmd = [cli, '-p', '--verbose', '--output-format', 'stream-json', '--model', 'claude-sonnet-5-6', '--effort', 'medium',
             '--permission-mode', 'acceptEdits', '--permission-prompts', 'none', '--allowedTools', 'Read,Glob,Grep,Bash,Skill',
             '--max-budget-usd', '2', '--setting-sources', '', '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}',
             '--add-dir', str(out), '--plugin-dir', str(pkg / 'plugins/orchestration')]
@@ -499,7 +499,7 @@ def old_claude_recovery(out, repo, base, pkg, cli):
     call(['node', str(refs / 'wave-launch.mjs'), str(out / 'plan.md'), '--wave', '1', '--repo', str(repo),
           '--base', base, '--default-branch', 'main', '--out', str(script)], timeout=60)
     sid = str(uuid.uuid4())
-    common = [cli, '-p', '--verbose', '--output-format', 'stream-json', '--model', 'claude-sonnet-5-5',
+    common = [cli, '-p', '--verbose', '--output-format', 'stream-json', '--model', 'claude-sonnet-5-6',
               '--effort', 'medium', '--permission-mode', 'acceptEdits', '--permission-prompts', 'none',
               '--allowedTools', 'Read,Write,Glob,Grep,Bash,Workflow', '--max-budget-usd', '3',
               '--setting-sources', '', '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}',
@@ -601,7 +601,7 @@ def semantic(out, repo, base, pkg, provider, cli):
     prompt = (refs / 'supervisor-prompt.md').read_text()+'\n\nCONTRACT:\n'+json.dumps(contract)+'\nREPO: '+str(repo)+'\nBASE: '+base+'\nBRANCH: wave/one\nVERIFIER FACTS:\n'+json.dumps(facts)+'\nREPORT:\n'+request['report']
     dump(out / 'verdict.schema.json', VERDICT_SCHEMA)
     if provider == 'claude':
-        cmd = [cli, '-p', '--model', 'claude-opus-5-5', '--effort', 'high', '--no-session-persistence',
+        cmd = [cli, '-p', '--model', 'claude-opus-5-6', '--effort', 'high', '--no-session-persistence',
                '--output-format', 'json', '--json-schema', json.dumps(VERDICT_SCHEMA), '--tools', 'Read,Glob,Grep,Bash',
                '--allowedTools', 'Read,Glob,Grep,Bash', '--permission-mode', 'dontAsk', '--permission-prompts', 'none',
                '--max-budget-usd', '2', '--setting-sources', '', '--plugin-dir', str(pkg / 'plugins/orchestration')]

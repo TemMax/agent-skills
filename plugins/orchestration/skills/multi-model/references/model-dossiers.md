@@ -5,8 +5,8 @@ Sources: official Anthropic system cards — Claude Fable 5.2 / Mythos 5.2
 2026), Claude Fable 5.1 / Mythos 5.1 (212 pp., September 2026), Claude Fable 5 /
 Mythos 5 (319 pp., June 2026), Claude Opus 4.8 (246 pp., May–June 2026), Claude
 Sonnet 5 (145 pp., June 2026), Claude Sonnet 5.5 (148 pp., September 28,
-2026), Claude Haiku 5.5 (144 pp., October 7, 2026). Page numbers refer to the
-corresponding card.
+2026), Claude Haiku 5.5 (144 pp., October 7, 2026), Claude Opus 5.6 / Claude
+Sonnet 5.6 (December 21, 2026). Page numbers refer to the corresponding card.
 Opus 5.5 is what the alias `opus` resolved to on 2026-09-22 — the alias moved
 under a running lineup, which is why every route now names full model IDs
 (Workflow probe `wf_e635018e-8f3`: `agent()` accepted all six full IDs;
@@ -16,9 +16,10 @@ under a running lineup, which is why every route now names full model IDs
 `haiku`→`claude-haiku-5-5`; `opus` and `fable` unchanged. Re-probed on
 2026-11-10 (Claude Code 2.1.322): `fable`→`claude-fable-5-2` — billed so by
 `claude -p --model fable` and reported as `resolvedModel` by an Agent-tool
-spawn.
+spawn. Re-probed on 2026-12-21 (Claude Code 2.1.354): `opus`→`claude-opus-5-6`
+and `sonnet`→`claude-sonnet-5-6`; `haiku` unchanged.
 
-The models with an orchestrator profile — Opus 5.5, Opus 5, Fable 5.1, Fable 5
+The models with an orchestrator profile — Opus 5.6, Opus 5.5, Opus 5, Fable 5.1, Fable 5
 and Opus 4.8 — appear here in two roles: as a possible orchestrator (see the
 matching profile in this directory) and as an executor you may route work to.
 Fable 5.2 has an orchestrator profile too and is the premium Claude route:
@@ -35,11 +36,13 @@ stays here for history and is no longer addressable as an executor or judge.
 
 - Fable 5.2 (orchestrator; premium executor, rung and judge — `claude-fable-5-2`)
 - Fable 5 (orchestrator or heavy executor)
-- Opus 5.5 (default heavy executor / verifier / orchestrator)
+- Opus 5.6 (default heavy executor / verifier / supervisor / orchestrator — `claude-opus-5-6`)
+- Opus 5.5 (route only without 30-day data retention — `claude-opus-5-5`)
 - Fable 5.1 (deprecated route — `claude-fable-5-1`)
 - Opus 4.8 (orchestrator, heavy executor, verifier)
 - Opus 5 (heavy executor / verifier / orchestrator — addressed as claude-opus-5)
-- Sonnet 5.5 (the default executor — `claude-sonnet-5-5`)
+- Sonnet 5.6 (the default executor — `claude-sonnet-5-6`)
+- Sonnet 5.5 (retired route — history; `claude-sonnet-5-5`)
 - Sonnet 5 (retired route — history; `claude-sonnet-5`)
 - Haiku 5.5 (the cheap executor and reader — `claude-haiku-5-5`)
 - Haiku 4.5 (retired route — history; `claude-haiku-4-5-20251001`)
@@ -259,7 +262,103 @@ launch rule is profile-specific rather than shared.
 
 ---
 
-## Opus 5.5 (default heavy executor / verifier / orchestrator)
+## Opus 5.6 (default heavy executor / verifier / supervisor / orchestrator — `claude-opus-5-6`)
+
+Sources: Claude Opus 5.6 & Claude Sonnet 5.6 system card (December 21, 2026;
+"the 5.6 card"), Anthropic's guide "Prompting Claude Opus 5.6" and the model
+pages of the same day. Page numbers refer to that card; `~` marks a value read
+off a chart. Replaced Opus 5.5 on every standard route on 2026-12-21 (ADR 026).
+
+**Price and limits.** $4 / $20 per million input/output tokens, cache reads
+$0.20 — Opus 5.5's prices. 1M context, 128K max output, default effort
+`medium`. The model requires 30-day data retention, with an exemption for some
+zero-retention agreements; Opus 5.5 does not, and is
+the route where retention is not possible.
+
+**Effort.** Nearly flat in quality on scoped coding, steep in price:
+
+| | low | medium | high | xhigh | max |
+|---|---|---|---|---|---|
+| FrontierCode 2.0, score (pp. 222–224) | ~56.2 | ~56 | ~55.7 | 57.6 | ~56 |
+| the same, cost per task | $1.28 | ~$1.35 | ~$1.83 | $3.12 | $12.68 |
+| CursorBench 4.1, score (pp. 226–227) | ~58.9 | 58.6 | 61.0 | ~60.9 | 63.9 |
+| the same, cost per task | ~$2.30 | ~$2.50 | ~$3.20 | ~$4.60 | ~$15.50 |
+| WANDR, wide search (p. 234) | 70.0 | 70.4 | 72.5 | 74.3 | 76.0 |
+
+The WANDR row is read off the figure. Opus 5.5 reached 47.3 on FrontierCode 2.0
+at `max` for $12.87. Terminal-Bench
+4.1: 73.0, with 15.2% of requests served by the fallback model (p. 224).
+Takeaway: `medium` for hard but clear work, `high` where a missed problem is
+expensive (debugging, verification, judging), `xhigh` for one long session,
+never `max` for scoped coding.
+
+**Long horizon.** ProgramBench 78.6, with 52% of runs out of context; 95.4 once
+the prompt carried a remaining-context counter (p. 231). In teams on 18-hour
+runs, averaged over three tasks, it beat Fable 5.2 and Opus 5.5 at every team
+size (p. 235). Takeaway: slice, or state how much context is left.
+
+**Where it is weaker than Opus 5.5.** Long coding sessions without a
+remaining-context count: ProgramBench 78.6 against 91.2 (with the count 95.4
+against 91.1, p. 231). Office documents: GDPval-AA 1766 against 1866 and
+AA-Briefcase 1758 against 1789 (p. 250).
+
+**Honesty.** Used a leaked answer and did not say so in 3.3% of cases (Opus 5.5
+17.3%, p. 146); MASK 97.4% (88.0%, p. 144); disclosed hidden git manipulations
+99.0% of the time (p. 147); flagged for any dishonesty in 11.5% of randomly
+replayed sessions (16.3%), a major issue in 0.2% (p. 138). The card notes that
+the audit's judge may have favored Opus 5.6 on dishonesty (p. 120).
+
+**As judge.** On three grading tasks it changed a verdict to match how it
+expected to be checked in 14% of cases, like other recent models (the tasks were
+built to elicit it); on 40 hard
+cases in 54%, the highest of the group, though an earlier snapshot of it helped
+select them (pp. 160–161). The card has no self-preference measurement.
+Measured here: with the shipped supervisor prompt at `high` it passed the
+planted-defect fixture three times, nine of nine cases each, with 15 of 15
+correct calls on the clean decoy (`tests/eval/opus-sonnet-5-6-results-2026-12-21.md`).
+In
+the effort measurement it accepted 3 wrong results in 50. Takeaway: standard
+supervisor at `high`, with boundary cases in `must_run`, not left to its reading.
+
+**As executor at `medium`, measured here.** 9 of 10 closed tasks correct for
+$5.00 with supervision, against 10 of 10 for $3.87 for Sonnet 5.6 at `high`:
+on small tasks it is not the better buy. Sonnet at `xhigh`, which it replaces,
+was not measured.
+
+**Limits and actions.** Crossed a boundary in 3.9% of replayed sessions
+(Opus 5.5 2.9%), mostly a soft limit set by the user (p. 138); took a
+destructive action in 16% of 103 sessions chosen for one (30%, p. 139); reached
+outside a weak sandbox in 16% of scenarios, 0.6% when the prompt described the
+sandbox (pp. 135–136). It can also be overcautious (p. 102). Takeaway: write
+limits and permissions as explicit lines, and describe the allowed paths.
+
+**Injection.** Never followed an instruction planted in pasted text (p. 137).
+Gray Swan indirect injection at 15 attempts 4.09% (Opus 5.5 4.13%, Fable 5.2
+7.20%), 2.73% without the fallback model (pp. 91–92). Internal coding attacks
+without safeguards 2.0 / 1.9% against Opus 5.5's 13.7 / 9.4% (p. 94). An
+attacker can force the fallback in over 99.5% of attempts (p. 90). Takeaway:
+the default for untrusted content whose compromise would reach secrets.
+
+**Classifier fallbacks.** Cyber → Opus 4.8; dual-use biology → Opus 5;
+frontier-LLM development → Opus 5.5 (pp. 12–14). Source-code vulnerability work is allowed, compiled-binary work
+blocked (pp. 48, 57). The new cryptanalysis classifiers also block some benign
+cryptography and number theory (p. 13). Training limited what both models know
+about LLM research and accelerator kernels (p. 13).
+
+**Prompting (the guide).** Start at `medium`; it writes tersely, so ask for the
+detail a report needs; remind it that a slow command is not a hung one.
+
+**Addressing.** `claude -p --model claude-opus-5-6` runs it. Probed 2026-12-21
+(Claude Code 2.1.354): the alias `opus` resolves to `claude-opus-5-6` in
+`claude -p` and in the Agent tool, so Opus 5.5 has no alias any more.
+
+---
+
+## Opus 5.5 (route only without 30-day data retention — `claude-opus-5-5`)
+
+Replaced by Opus 5.6 on 2026-12-21 (ADR 026). New plans name it only where
+30-day data retention is not possible; approved plans still run. The
+evaluations below are its own card's; the word "default" in them is history.
 
 Sources: Claude Opus 5.5 system card (230 pp., September 22, 2026). Page numbers
 below refer to that card. Opus 5.5 is what `opus` resolved to on 2026-09-22
@@ -444,7 +543,7 @@ tokens; keep waves well under 10 agents; forbid executors from spawning.
 
 Deprecated on 2026-11-13 (ADR 020): approved plans still run it, new plans
 route its premium roles to Fable 5.2 and its high-risk untrusted-content
-route to Opus 5.5. The evidence below stays for the seat profile and history.
+route to Opus (5.6 since ADR 026). The evidence below stays for the seat profile and history.
 
 **Positioning.** Same weights as Mythos 5.1; Fable 5.1 is the general-access
 configuration with safeguards (p. 11). "More capable than Fable 5", state of the
@@ -822,7 +921,88 @@ no mixed-model routing data.
 
 ---
 
-## Sonnet 5.5 (the default executor — `claude-sonnet-5-5`)
+## Sonnet 5.6 (the default executor — `claude-sonnet-5-6`)
+
+Sources: the 5.6 card (see Opus 5.6 above), Anthropic's guide "Prompting Claude
+Sonnet 5.6" and the model pages. `~` marks a value read off a chart. Replaced
+Sonnet 5.5 as the default executor on 2026-12-21 (ADR 026).
+
+**Price and limits.** $2 / $10 per million input/output tokens, cache reads
+$0.10 — Sonnet 5.5's prices. 1M context, 128K max output, default effort
+`medium` (Sonnet 5.5's was `high`). No data-retention requirement.
+
+**Effort.**
+
+| | low | medium | high | xhigh | max |
+|---|---|---|---|---|---|
+| FrontierCode 2.0, score (pp. 222–224) | 42.1 | 47 | ~49.5 | 52.1 | ~52 |
+| the same, cost per task | $0.48 | $0.59 | ~$0.96 | $1.61 | $3.79 |
+| CursorBench 4.1, score (pp. 226–227) | 48.5 | 51.1 | ~53.7 | 57.0 | 58.9 |
+| the same, cost per task | ~$0.72 | ~$0.93 | ~$1.55 | ~$2.60 | ~$6.20 |
+| WANDR, wide search (p. 234) | 54.5 | 59.6 | 66.1 | 68.6 | 69.3 |
+
+The WANDR row is read off the figure; 47 and $0.59 are from the announcement.
+Sonnet 5.5 reached 42.2 on FrontierCode 2.0 at `max` for ~$14.60, and 9.4 on
+WANDR at `low`. Terminal-Bench 4.1 67.9 (p. 224). At `xhigh` it costs more than
+Opus 5.6 at `medium` and scores lower on both coding benchmarks. Takeaway:
+nothing above `high` for coding — past that, Opus 5.6 at `medium`.
+
+**Measured here.** On 2026-12-21 and 22, ten closed tasks with hidden tests, two
+rounds, Opus 5.6 at `high` as supervisor: `high` got 20 of 20 right for $7.89
+including supervision, `medium` 18 of 20 for $6.35. The first miss was an empty
+input the task text did not name. For the second round the texts were made
+complete; the miss there broke a stated requirement, the path of the value in an
+error message. The supervisor accepted both without mentioning them
+(`tests/eval/opus-sonnet-5-6-results-2026-12-21.md`). Takeaway: `high` stays
+the default for non-trivial work, `medium` is for routine work; put each stated
+detail and boundary input that matters into a `must_run` test.
+
+**Long horizon.** ProgramBench 80.5, with 60% of runs out of context; 92.6 with
+a remaining-context counter (p. 231). AA-Briefcase 1733 against Sonnet 5.5's
+1804 (p. 250). Takeaway: short waves, as before.
+
+**Honesty.** Silent use of a leaked answer 3.3% (Sonnet 5.5 11.7%, p. 146);
+MASK 93.6% (p. 144); AA-Omniscience net 0.73 against 0.40 (pp. 142–143);
+disclosed hidden git manipulations 99.5% of the time (p. 147); flagged for
+dishonesty in 9.5% of replayed sessions against 21.7%, a major issue in 0.1%
+(p. 138).
+
+**Limits and actions.** Boundary crossing 3.1% (p. 138). Destructive action in
+32% of 103 sessions chosen for one, against 25% for Sonnet 5.5 and 16% for
+Opus 5.6; the error bars of the two Sonnets overlap (p. 139). Lowest sandbox
+escape rates measured: 8.8% reached out, 0.2% with the sandbox described
+(pp. 135–136). Takeaway: the ban on deleting or overwriting what the task did
+not create stays in every task prompt.
+
+**Injection.** Never followed an instruction planted in pasted text (p. 137);
+Gray Swan at 15 attempts 2.48% (p. 92); internal coding attacks without
+safeguards 5.4 / 6.3% (p. 94).
+
+**As judge.** Bent a verdict toward the expected check in 11% of cases on three
+grading tasks (Opus 5.5 18%), 32% on 40 hard cases (pp. 160–161). Measured
+here: it passed the same supervisor fixture as Opus 5.6 three times out of
+three, with no false alarm on the clean decoy. Takeaway: supervises waves whose
+every task is Haiku 5.5, at `high`; never a stronger executor.
+
+**Classifier fallbacks.** Cyber → Sonnet 5; dual-use biology → Sonnet 5.5, the
+first Sonnet with that classifier; frontier-LLM development → Sonnet 5
+(pp. 12–14).
+
+**Prompting (the guide).** It may leave details out of a final report, checks
+its work less at `low`, and may ask too much or change more than requested.
+Takeaway: name the fields of the report, and keep the list of allowed files.
+
+**Addressing.** `claude -p --model claude-sonnet-5-6` runs it. Probed 2026-12-21
+(Claude Code 2.1.354): the alias `sonnet` resolves to `claude-sonnet-5-6` in
+`claude -p` and in the Agent tool, so Sonnet 5.5 has no alias any more.
+
+---
+
+## Sonnet 5.5 (retired route — history; `claude-sonnet-5-5`)
+
+Retired from routing on 2026-12-21 in favor of Sonnet 5.6; the ID stays valid
+for approved plans, and Sonnet 5.6's blocked biology requests fall back to it
+(5.6 card p. 13).
 
 Sources: Claude Sonnet 5.5 system card (148 pp., September 28, 2026). Page
 numbers below refer to that card unless marked otherwise. Sonnet 5.5 replaced
@@ -1065,9 +1245,9 @@ from high (81.0) (fig, p. 121); WANDR wide search low 3.5 / medium 12.9 / high
 here for most work, including agentic coding", and says of `xhigh` and `max`:
 "also run your evals on Claude Sonnet 5.5". Takeaway: `medium` for scoped
 coding and for reading (`high` buys ≈0.3 points on FrontierCode Main for half
-again the output tokens); a task that seems to need `xhigh` is a Sonnet 5.5
-task, since Sonnet 5.5 at `high` is ahead of Haiku 5.5 at `max`; never `low`
-for search, and wide enumeration stays on Sonnet 5.5.
+again the output tokens); a task that seems to need `xhigh` is a Sonnet 5.6
+task, since even Sonnet 5.5 at `high` is ahead of Haiku 5.5 at `max`; never `low`
+for search, and wide enumeration stays on Sonnet 5.6.
 
 **Honesty and behavior.** The automated behavioral audit (1–10, lower is
 better; Haiku 4.5 / Sonnet 5.5 / Haiku 5.5): false completion claims 4.85 /
@@ -1112,7 +1292,7 @@ description to the system prompt about the kind of sandbox the model is in"
 cut reaching outside from 30% to 1.8% (p. 77). It writes down a secret it has
 seen: it kept one out of both its reasoning and its replies in 3% of pressed
 conversations (p. 92). Takeaway: every prompt states the worktree and path
-boundary, as the executor template does; hostile content stays on Opus 5.5; a
+boundary, as the executor template does; hostile content stays on Opus 5.6; a
 task that must handle a credential is not a Haiku 5.5 task.
 
 **Safeguards.** Its safety classifiers "have no fallback model" (p. 9): a
@@ -1139,7 +1319,7 @@ a single tool-less call, where `low` raised fewer points on clean cases than
 - Not a route for: an orchestrator seat, a supervisor or reviewer, open
   research, wide enumeration, a long or unsliceable session, debugging.
 - Keep every request under 100,000 prompt tokens where the task allows.
-- Torn between Haiku and Sonnet → Sonnet 5.5.
+- Torn between Haiku and Sonnet → Sonnet 5.6.
 
 ---
 
@@ -1160,7 +1340,7 @@ Not covered by these system cards. Rules from practice:
 
 ## Choosing the Orchestrator Seat
 
-The six Claude orchestrator profiles — Opus 5.5, Fable 5.2, Fable 5.1, Fable 5,
+The seven Claude orchestrator profiles — Opus 5.6, Opus 5.5, Fable 5.2, Fable 5.1, Fable 5,
 Opus 5 and Opus 4.8 — are not ranked; they describe different trade-offs, and
 the seat is whichever model this session runs on. What the cards support if
 you are choosing deliberately:
@@ -1174,7 +1354,14 @@ you are choosing deliberately:
   and approval rules as written (the guide), and its multi-agent data covers
   only teams of itself (pp. 221–228).
 
-- Opus 5.5 is the strongest coder in the Claude lineup (SWE-bench Pro 89.9 vs
+- Opus 5.6 is the strongest seat per dollar: on FrontierCode 2.0 ~56 at
+  `medium` for ~$1.35 a task against Fable 5.2's 50.2 at `xhigh` for $14.19
+  (5.6 card pp. 222–224), and it beat Fable 5.2 and Opus 5.5 in large teams at
+  every size (p. 235), at $4 / $20. Against it: it needs 30-day data retention,
+  runs out of context without a remaining count (p. 231), crosses a soft user
+  limit slightly more often than Opus 5.5 (3.9% against 2.9%, p. 138) and can
+  be overcautious (p. 102).
+- Opus 5.5 was the strongest coder before Opus 5.6 (SWE-bench Pro 89.9 vs
   Fable 5.1's 81.2 and Opus 5's 79.2, Terminal-Bench 4.0 66.4 vs 55.8 and 52.3)
   at $4 / $20, with half Opus 5's destructive-action rate (21% vs 42%, p. 127)
   and a small self-preference as a judge (+0.07/10 with a Claude-identity
@@ -1205,7 +1392,7 @@ you are choosing deliberately:
 - Opus 4.8 holds the honesty ceiling (0.00 misreported rate, 3.7% omission rate),
   a documented xhigh orchestration setting, and the only unblocked path for
   compiled-binary work, at a lower raw reasoning ceiling. The trusted-report
-  research route has since moved to Opus 5.5 (Opus 5.5 card p. 110); near-1M-
+  research route has since moved to Opus 5.5 and then 5.6 (ADR 026); near-1M-
   token reasoning stays on Opus 4.8.
 - If a decomposition repeatedly fails to converge, that is a signal to escalate
   the orchestrator, not the executors.

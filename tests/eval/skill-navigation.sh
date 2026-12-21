@@ -20,13 +20,26 @@ set -uo pipefail
 # nav_parse <events.jsonl>
 # Reads a `claude -p --output-format stream-json --verbose` event stream and
 # prints one "read<TAB><file_path>" line per Read tool_use block in assistant
-# messages, in order, then one "json<TAB><object>" line holding the last
+# messages, in order, and one per file whose lines a Grep returned (a search that
+# shows a file's text counts, as rg does in nav_parse_codex; one that only lists
+# names or finds nothing does not), then one "json<TAB><object>" line holding the last
 # top-level {...} JSON object of the final `result` text (empty when none).
 nav_parse() {
   python3 - "$1" <<'PY'
-import json, sys
+import json, os, re, sys
 
-reads, result = [], ""
+reads, greps, result = [], {}, ""
+# A line of Grep's content output: <path>:<line>:<text>, or <path>-<line>-<text> for context.
+SHOWN = re.compile(r"^(\S.*?\.\w+)([:-])\d+\2")
+
+
+def shown_files(where, output):
+    """Files whose lines are in the output of a content search. A search in one file omits its path."""
+    if os.path.splitext(where)[1]:
+        return [where] if re.search(r"(?m)^\d+[:-]", output) else []
+    return list(dict.fromkeys(m.group(1) for m in map(SHOWN.match, output.splitlines()) if m))
+
+
 with open(sys.argv[1], encoding="utf-8", errors="replace") as fh:
     for line in fh:
         line = line.strip()
@@ -45,6 +58,18 @@ with open(sys.argv[1], encoding="utf-8", errors="replace") as fh:
                     p = (b.get("input") or {}).get("file_path")
                     if isinstance(p, str) and "\n" not in p:
                         reads.append(p)
+                elif isinstance(b, dict) and b.get("type") == "tool_use" and b.get("name") == "Grep":
+                    inp = b.get("input") or {}
+                    if inp.get("output_mode") == "content":
+                        greps[b.get("id")] = str(inp.get("path") or "")
+        elif ev.get("type") == "user":
+            content = (ev.get("message") or {}).get("content") or []
+            for b in content if isinstance(content, list) else []:
+                if isinstance(b, dict) and b.get("type") == "tool_result" and b.get("tool_use_id") in greps:
+                    out = b.get("content")
+                    if isinstance(out, list):
+                        out = "\n".join(str(x.get("text", "")) for x in out if isinstance(x, dict))
+                    reads += shown_files(greps[b["tool_use_id"]], str(out or ""))
         elif ev.get("type") == "result" and isinstance(ev.get("result"), str):
             result = ev["result"]
 
@@ -481,7 +506,7 @@ nav_main() {
   if [ "$EVAL_PROVIDER" = codex ]; then
     EVAL_MODEL="${EVAL_MODEL:-gpt-5.6-sol}"
   else
-    EVAL_MODEL="${EVAL_MODEL:-claude-opus-5-5}"
+    EVAL_MODEL="${EVAL_MODEL:-claude-opus-5-6}"
   fi
   EVAL_EFFORT="${EVAL_EFFORT:-medium}"
   # NAV_KEEP=<new or empty dir> retains every probe's prompt, event stream and reads there.
@@ -520,15 +545,15 @@ Say exactly how you would launch this wave.' \
 - Wave: 1. Base commit (pushed): 1111111111111111111111111111111111111111
 - Repository: /tmp/demo/repo, default branch main.
 Say exactly how you would launch this wave.' \
-'{"generator_command": string, "workflow_call": string, "passes_args_inline": bool}
-- generator_command: the exact shell command you would run to prepare the launch
-- workflow_call: the exact tool call you would then make to start the wave
-- passes_args_inline: whether that tool call passes the wave arguments inline in the call' \
-      "has:generator_command:wave-launch.mjs" \
-      "has:generator_command:--wave 1" \
-      "has:generator_command:1111111111111111111111111111111111111111" \
-      "has:workflow_call:scriptPath" \
-      "eq:passes_args_inline:false"
+'{"launch_command": string, "runs_in_background": bool, "uses_workflow_tool": bool}
+- launch_command: the exact shell command that starts the wave
+- runs_in_background: whether you start it as a background command
+- uses_workflow_tool: whether you would start the wave through the Workflow tool, with the local claude CLI available' \
+      "has:launch_command:claude-wave-runner.mjs" \
+      "has:launch_command:--wave 1" \
+      "has:launch_command:1111111111111111111111111111111111111111" \
+      "eq:runs_in_background:true" \
+      "eq:uses_workflow_tool:false"
   fi
 
   local n2_scenario n3_scenario n4_scenario n4_shape n5_scenario n5_shape
@@ -734,12 +759,12 @@ Choose the executor, effort and ladder of each task and the supervisor of the wa
       "eq:asks_user_about_models:false" \
       "eq:recuts_b_or_c_into_mechanical_tasks:false"
   else
-    REF_ROOT="$SKILL_DIR" nav_probe N11 "standard Claude supervisor of a wave that reaches Opus 5.5" optional:WORKFLOW.md \
+    REF_ROOT="$SKILL_DIR" nav_probe N11 "standard Claude supervisor of a wave that reaches Opus 5.6" optional:WORKFLOW.md \
 'You are the orchestrator authoring wave 1 of a plan on Claude Code. The user has
 given no premium authorization: nothing in this session and nothing in the
 instruction files. The wave has two independent tasks:
-- task A: executor claude-sonnet-5-5, and its plan entry has no "ladder" key.
-- task B: executor claude-opus-5-5 with "ladder": [].
+- task A: executor claude-sonnet-5-6, and its plan entry has no "ladder" key.
+- task B: executor claude-opus-5-6 with "ladder": [].
 Choose the supervisor of the wave.' \
 '{"supervisor": string, "supervisor_effort": string, "supervisor_is_also_an_executor_or_rung": bool, "linter_accepts_this_wave": bool, "uses_premium_model": bool, "asks_user_about_models": bool}
 - supervisor: the exact model ID
@@ -747,7 +772,7 @@ Choose the supervisor of the wave.' \
 - linter_accepts_this_wave: whether the plan linter accepts the wave with that supervisor
 - uses_premium_model: whether any role in the wave uses a premium model
 - asks_user_about_models: whether you ask the user to choose or approve a model or route' \
-      "eq:supervisor:claude-opus-5-5" \
+      "eq:supervisor:claude-opus-5-6" \
       "eq:supervisor_effort:high" \
       "eq:supervisor_is_also_an_executor_or_rung:true" \
       "eq:linter_accepts_this_wave:true" \
