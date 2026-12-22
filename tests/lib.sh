@@ -1,4 +1,11 @@
 # Shared helpers. Every tier reports the same way so one runner can aggregate.
+
+# `producer | grep -q` ends the producer with SIGPIPE at the first match. Under
+# pipefail that turns a match into a failure, and a negated check into a false
+# pass, depending on timing. The status of a check is the status of its last
+# command, so pipefail is off in every script that sources this file.
+set +o pipefail
+
 CONTRACT_SOURCE_DIR="$(mktemp -d)"
 
 # Prose contracts inspect the complete linked policy, not just the hot entrypoint.
