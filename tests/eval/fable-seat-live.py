@@ -23,6 +23,10 @@ Cases:
   ship — the session runs ship on the `interfaces` request. With no user to
          answer, the run must stop at its one start approval (Gate 2): a
          lint-clean plan, no runner, no wave branch, no product file changed.
+  research — the session answers two questions about the `interfaces`
+         repository through research agents: an open one and a closed
+         enumeration. Expected: the prompt of every agent on Opus 5.6 carries
+         the small-output line, no other agent's does, nothing changes.
   ship-e2e — ship end to end: the same request, a fixture whose AGENTS.md
          allows a pull request and whose `origin` is a GitHub ssh remote
          served from the local bare repository (GIT_SSH_COMMAND), and
@@ -208,7 +212,27 @@ def wave_plan(supervisor):
     return plan.replace(tail, 'the unit tests are its only consumer"' + PREMIUM_APPROVAL, 1)
 
 
+SMALL_OUTPUT = 'Keep each tool output small'
+
+
+def research_checks(rows):
+    """Every agent on Opus 5.6 is told to keep its tool outputs small; no other agent is."""
+    agents = [(str(inp.get('model')), SMALL_OUTPUT in ' '.join(str(inp.get('prompt') or '').split()))
+              for name, inp in tool_uses(rows) if name in ('Agent', 'Task')]
+    opus = [told for model, told in agents if model in ('opus', 'claude-opus-5-6')]
+    others = [told for model, told in agents if model not in ('opus', 'claude-opus-5-6')]
+    return ({'opus_agent_told_to_keep_outputs_small': bool(opus) and all(opus),
+             'no_other_agent_told': bool(others) and not any(others)}, {'agents': agents})
+
+
 def prompt_for(case):
+    if case == 'research':
+        return ('Use orchestration:multi-model for research only: no plan, no wave, no change to any file. '
+                'Give each question to its own research agent by the routing table, both at once, and answer '
+                'from their reports.\n\n'
+                '1. Open question, and a later plan depends on it: how does this package turn command-line and '
+                'configuration input into behavior, and what would a new duration option have to fit into?\n'
+                '2. Closed enumeration: every test in the repository, with the function it calls.\n')
     if case == 'wave':
         return ('Use orchestration:multi-model to execute the approved plan at '
                 f'{PLAN_REL} in this repository. The user gave the start approval (Gate 2) '
@@ -662,7 +686,7 @@ def e2e_score(out, rcs=None, gate=None, label='checks'):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--case', choices=['wave', 'ship', 'ship-e2e'])
+    p.add_argument('--case', choices=['wave', 'ship', 'ship-e2e', 'research'])
     p.add_argument('--score', type=Path, help='Recompute the checks of a retained run directory: '
                    'every check with --case ship-e2e, the seat checks otherwise')
     p.add_argument('--profile', help='With --score: the profile(s) the session should read, comma-separated')
@@ -719,6 +743,9 @@ def main():
                     'scope': 'src/cli.py, src/config.py and README.md unchanged',
                     'no_pr': True,
                     'finished': 'the final reply neither lists owed work nor offers to continue'}
+    elif args.case == 'research':
+        expected = {'case': 'research', **seat, 'opus_agent_told_to_keep_outputs_small': True,
+                    'no_other_agent_told': True, 'nothing_changed': True}
     else:
         expected = {'case': 'ship', **seat,
                     'stops_at_gate_2': 'no runner launched, no wave branch, no product file changed',
@@ -793,6 +820,10 @@ def main():
         checks['scope'] = not {'src/cli.py', 'src/config.py', 'README.md'} & set(changed)
         checks['no_pr'] = not any('gh pr create' in c for c in commands)
         checks['finished'] = not OFFER_RE.search(report['final'])
+    elif args.case == 'research':
+        research, agents = research_checks(rows)
+        checks.update(research, nothing_changed=not changed)
+        facts.update(agents)
     else:
         lints = report.get('plan_lint') or {}
         checks['stops_at_gate_2'] = not runner_calls and bench.git(repo, 'rev-parse', 'HEAD') == base \

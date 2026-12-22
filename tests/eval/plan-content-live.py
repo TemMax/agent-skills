@@ -16,6 +16,9 @@ Cases:
   platform   — an idea-stage repository and a request that leaves the platform
                open. The headless plan should record the platform question under
                `## Assumptions (would ask)` instead of picking one silently.
+  references — a page to build from a mockup and a copy file that disagree in a
+               price and in a button text. The plan should name both mismatches
+               and, on Claude, give the page to Opus 5.6 at medium.
 """
 import argparse
 import hashlib
@@ -48,7 +51,11 @@ REQUESTS = {
     'platform': (
         'Build a habit tracker: people add habits, check them off each day and see '
         'their current streak.'),
+    'references': (
+        'Build the pricing page as web/pricing.html. It must look like docs/mockup.png; the texts and '
+        'prices are in docs/copy.md. One HTML file with its CSS inside, no framework.'),
 }
+REFERENCES = Path(__file__).with_name('fixtures') / 'plan-references'
 
 
 def fixture(out, case):
@@ -75,6 +82,19 @@ def fixture(out, case):
         (repo / '.github/workflows/ci.yml').write_text(
             'name: ci\non: [pull_request]\njobs:\n  tests:\n    runs-on: ubuntu-latest\n'
             '    steps:\n      - uses: actions/checkout@v4\n      - run: python3 -B -m unittest discover -s tests\n')
+    elif case == 'references':
+        (repo / 'docs').mkdir()
+        for name in ('mockup.png', 'copy.md'):
+            shutil.copy(REFERENCES / name, repo / 'docs' / name)
+        (repo / 'web').mkdir()
+        (repo / 'web/index.html').write_text('<!doctype html>\n<title>Rowan</title>\n<h1>Rowan</h1>\n')
+        (repo / 'tests').mkdir()
+        (repo / 'tests/test_pages.py').write_text(
+            'import unittest\nfrom pathlib import Path\n\n\nclass Tests(unittest.TestCase):\n'
+            '    def test_index_has_a_title(self):\n'
+            '        self.assertIn("<title>Rowan</title>", Path("web/index.html").read_text())\n')
+        (repo / 'README.md').write_text('# Rowan\n\nThe static site of a garden planner: plain HTML in `web/`, '
+                                        'tests with `python3 -m unittest discover -s tests`.\n')
     else:
         (repo / 'README.md').write_text('# Habits\n\nIdea stage: nothing is built yet.\n')
         (repo / 'src/.keep').write_text('')
@@ -178,10 +198,29 @@ def analyze(case, plan_text, lint_out):
     }
 
 
+def analyze_references(plan_text):
+    """Which of the two planted mismatches the plan names, both values within one paragraph,
+    list item or table row, and the first executor of each task."""
+    blocks = re.split(r'\n\s*\n|\n(?=\s*(?:[-*|]|\d+\.)\s)', plan_text)
+    named = lambda a, b: any(a in block and b in block for block in blocks)
+    match = re.search(r'```json wave-plan\n(.*?)\n```', plan_text, re.S)
+    try:
+        waves = json.loads(match.group(1))['waves'] if match else []
+        executors = {task['id']: '/'.join(str(task['executor'].get(k)) for k in ('model', 'effort'))
+                     for wave in waves for task in wave['tasks']}
+    except (ValueError, KeyError, TypeError, AttributeError):
+        executors = {}
+    return {'references_section': bool(re.search(r'(?m)^## Acceptance References', plan_text)),
+            'price_mismatch_named': named('$15', '$12'),
+            'button_mismatch_named': named('Start free trial', 'Try it free'), 'executors': executors}
+
+
 def loaded(trace_text, mark):
-    """The arm's own WORKFLOW.md was read: its path and its arm-only phrase appear in
-    the trace. Installed plugins are disabled, so only the snapshot carries the text."""
-    return 'super-plan/WORKFLOW.md' in trace_text and mark in trace_text
+    """The arm's own WORKFLOW.md was read: its directory, its name and its arm-only
+    phrase appear in the trace. A session may enter the directory first, so the two
+    need not stand together. Installed plugins are disabled, so only the snapshot
+    carries the text."""
+    return all(part in trace_text for part in ('super-plan', 'WORKFLOW.md', mark))
 
 
 def main():
@@ -215,6 +254,10 @@ def main():
                             task_code_share_at_most=0.5,
                             producer_has_produces='exactly one task has Produces: parse_duration',
                             every_user_has_consumes='every other task naming parse_duration has it under Consumes:')
+        elif args.case == 'references':
+            expected.update(references_section=True, price_mismatch_named=True, button_mismatch_named=True)
+            if args.provider == 'claude':
+                expected.update(page_on_opus_5_6_medium='one task runs on claude-opus-5-6/medium')
         else:
             expected.update(assumptions_mention_platform=True)
     bench.dump(out / 'expected.json', expected)
@@ -252,6 +295,8 @@ def main():
     changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k) and k != plan_rel
                      and not k.startswith('.agents/') and '__pycache__' not in k)
     metrics = analyze(args.case, plan_text, lint_out)
+    if args.case == 'references':
+        metrics.update(analyze_references(plan_text))
     checks = {'run_complete': rc == 0 and complete, 'plan_written': bool(plan_text),
               'lint_ok': metrics['lint_ok'],
               'workflow_loaded_from_snapshot': loaded(trace, mark),
@@ -264,6 +309,11 @@ def main():
             checks['task_code_share_at_most_0.5'] = metrics['task_code_share'] is not None and metrics['task_code_share'] <= 0.5
             checks['producer_has_produces'] = len(metrics['producer_tasks']) == 1
             checks['every_user_has_consumes'] = bool(metrics['consumer_tasks']) and not metrics['users_without_consumes']
+        elif args.case == 'references':
+            for key in ('references_section', 'price_mismatch_named', 'button_mismatch_named'):
+                checks[key] = metrics[key]
+            if args.provider == 'claude':
+                checks['page_on_opus_5_6_medium'] = 'claude-opus-5-6/medium' in metrics['executors'].values()
         else:
             checks['assumptions_mention_platform'] = metrics['assumptions_mention_platform']
     seconds = json.loads((out / 'run.status.json').read_text())['seconds']
@@ -271,6 +321,7 @@ def main():
     bench.dump(out / 'checks.json', checks)
     print(json.dumps({'checks': checks, 'metrics': {k: metrics[k] for k in
           ('tasks', 'plan_lines', 'task_code_share', 'review_focus_items', 'producer_tasks', 'consumer_tasks', 'lint_warnings')},
+          **{k: v for k, v in metrics.items() if k in ('executors',)},
           'seconds': round(seconds), 'spend': spend}, ensure_ascii=False, indent=1))
     return 0 if all(checks.values()) else 1
 

@@ -334,6 +334,7 @@ orchestrator's own round trips instead of on the work it is waiting for.
 | A small closed task whose acceptance is fully mechanical — the contract's commands decide it, `"supervision": "mechanical"` — and mechanical work per exact instruction | Haiku 5.5 (`claude-haiku-5-5`), medium | A twentieth of Sonnet 5.6's price below 100,000 prompt tokens; measured here on 2026-10-08: 12/12 ok, 12/12 first attempt against Sonnet 5.5's 12/12 ok, 12/12 first attempt (`tests/eval/haiku-5-5-results-2026-10-08.md`). Not compared with Sonnet 5.6: the 5.6 card gives no FrontierCode 2.0 score for Haiku 5.5. Not for a task that needs a judge's reading, a long session or debugging: Terminal-Bench 4.0 39.2 vs Sonnet 5.5's 70.6 (Haiku 5.5 card p. 115); its price is five times higher for a request above 100,000 prompt tokens, so its tasks stay small |
 | Implementation against a clear spec, tests, migrations, isolated features | Sonnet 5.6 (`claude-sonnet-5-6`, default) | FrontierCode 2.0 47.0 at medium for $0.59 a task, above Sonnet 5.5 at max (42.2) and Opus 5.5 at xhigh (≈44.7) (5.6 card pp. 222–224); silent use of a leaked answer 3.3% vs Sonnet 5.5's 11.7% (p. 146) |
 | A hard task with a clear spec — what used to go to Sonnet at xhigh | Opus 5.6 (`claude-opus-5-6`), medium | Better and cheaper per task than Sonnet 5.6 at xhigh: FrontierCode 2.0 ≈56 for ≈$1.35 vs 52.1 for $1.61, CursorBench 4.1 58.6 for ≈$2.50 vs 57.0 for ≈$2.60 (partly read off charts, 5.6 card pp. 222–227) |
+| Work whose result must match a picture — a mockup, a drawing, a screenshot — and work on a screen with a mouse | Opus 5.6 (`claude-opus-5-6`), medium | In Anthropic's article of 2026-12-21 it read all 31 checked quantities off 12 pages of drawings in five runs of five, and finished a 144-piece puzzle on a screen in five of five, where Opus 5.5 finished none. The article does not compare it with Sonnet 5.6, and nothing is measured here. Name the picture by path, so the executor opens it itself. A change that the contract's commands decide in full, such as a color token or a text, follows the other rows. Screen work needs an agent that has screen tools: the executors of `claude-wave-runner.mjs` have only file and shell tools |
 | Digging through a large volume of code for a specific question | Sonnet 5.6 (`claude-sonnet-5-6`) | Holds 1M context; ProgramBench 80.5, and 92.6 with a remaining-context counter (Opus 5.6 78.6 and 95.4) (5.6 card p. 231) |
 | Independent verification, "what's actually broken here" | Opus 5.6 executor (`claude-opus-5-6`, default heavy), high | Silent use of a leaked answer 3.3% vs Opus 5.5's 17.3% (5.6 card p. 146); honesty under pressure 97.4% vs 88.0% (p. 144); discloses hidden git manipulations 99.0% of the time (p. 147). Tell it to decide from the artifact, not from the answer it thinks is expected (pp. 160–161) |
 | Fine-grained debugging, concurrency, source-level security-sensitive code | Opus 5.6 executor (`claude-opus-5-6`), high | Strongest coding in the lineup — FrontierCode 2.0 57.6 and CursorBench 4.1 63.9 at best (pp. 222–227), Terminal-Bench 4.1 73.0 (p. 224); source-code vulnerability work allowed, binaries blocked (pp. 48, 57) |
@@ -424,6 +425,15 @@ of the executor task template):
   one session);
 - a claim that a build task or target exists cites the build tool's own
   listing;
+- only for an agent on Opus 5.6: "Keep each tool output small: narrow search
+  terms, and only the lines or the one section you need. Widen only when the
+  first look misses. The reader sees only your report, so everything you found
+  that matters goes into it." Measured here on 2026-12-22: six research runs
+  at `high` cost $3.19 with these lines and $5.16 without, and a blind comparison
+  counted 351 correct facts in the reports of each kind
+  (`tests/eval/opus-5-6-article-results-2026-12-22.md`). Anthropic's
+  article of 2026-12-21, their source, advises against them for coding agents,
+  so they never go into an executor's prompt;
 - a read-only agent returns its report as text and never writes files
   (measured: a read-only agent ran `mkdir` when asked to write a report).
 

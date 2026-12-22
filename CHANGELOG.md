@@ -4,6 +4,40 @@ Release notes for the orchestration, code-review and visuals plugins,
 newest first. Each release is one `## X.Y.Z` section named after the
 orchestration version; a code-review or visuals bump is stated inside it.
 
+## 4.30.0
+
+### Highlights
+
+**multi-model**
+- Work that must match a mockup or a drawing goes to Opus 5.6
+- Opus 5.6 research agents read less: 38% cheaper, as many facts
+
+**super-plan**
+- A plan on Claude reads the routing table before it picks models
+
+Orchestration 4.30.0 applies to Claude Code; code-review stays at 1.26.0 and
+visuals at 0.2.0. In Codex and Antigravity nothing changes but the version.
+
+**What changes.** Both rules come from Anthropic's article "Getting the most out
+of Opus 5.6" of 21 December 2026. A task whose result must match a picture, and
+work on a screen with a mouse, is routed to `claude-opus-5-6` at `medium`; until
+now a plan gave such a page to Sonnet 5.6. The planner now reads the routing
+table before it chooses executors; before, it could plan without seeing it. So
+small tasks that commands decide in full also go to Haiku 5.5 more often. A research agent on Opus 5.6 is told to keep
+its tool outputs small and to put everything that matters into its report.
+
+**What was tried and left out.** A limit on the checks an Opus 5.6 executor runs
+saved a third of its time but only 5% of its cost, and one accepted result of 18
+was wrong where none was without it. A rule to compare the references of a plan
+with each other changed nothing: the planner already does it.
+
+**Limits.** The article compares Opus 5.6 on pictures mostly with Opus 5.5 and not
+with Sonnet 5.6, and nothing here measures whether the page comes out better. The
+research saving is six runs on three questions about one repository.
+[Decision 027](docs/decisions/027-opus-5-6-article.md) and the
+[results record](tests/eval/opus-5-6-article-results-2026-12-22.md) have the
+details.
+
 ## 4.29.0
 
 ### Highlights

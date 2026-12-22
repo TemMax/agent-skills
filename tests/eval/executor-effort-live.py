@@ -11,6 +11,7 @@ Exit codes: 0 measured, 1 blocked (no readable summary or the snapshot changed),
 65 the generated plan failed the linter, 70 fixture defect, 73 --out not empty.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import importlib.util
 import json
@@ -29,6 +30,8 @@ lane = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(lane)
 
 GITIGNORE = '.worktrees/\n__pycache__/\n*.pyc\n'
+# executor-bugs-live.py runs the same wave on other tasks: it replaces this and the task functions below.
+VISIBLE_RED_AT_BASE = True
 
 
 def task_ids():
@@ -37,6 +40,32 @@ def task_ids():
 
 def must_run(task_id):
     return f'python3 -B -m unittest tests.test_{task_id}'
+
+
+def spec_text(task_id):
+    return (f'{(FIXTURES / task_id / "spec.md").read_text().strip()}\n\n'
+            f'`tests/test_{task_id}.py` covers only a part of this text; the whole text is required. '
+            'Keep the tests unchanged.')
+
+
+def question(task_id):
+    return (FIXTURES / task_id / 'question.txt').read_text().strip()
+
+
+def allowed_globs(task_id):
+    return [f'{task_id}/**']
+
+
+def forbidden_globs(task_id):
+    return ['tests/**']
+
+
+def path_allowed(task_id, path):
+    return path.startswith(f'{task_id}/')
+
+
+def fixture_hashes():
+    return lane.hash_tree(FIXTURES)
 
 
 def tree(root):
@@ -58,19 +87,17 @@ def fixture_files(ids):
 def build_plan(ids, executor, effort, supervisor):
     tasks = [{'id': task_id, 'branch': f'wave/{task_id}',
               'executor': {'model': executor, 'effort': effort},
-              'contract': {'files_allowed': [f'{task_id}/**'], 'files_forbidden': ['tests/**'],
+              'contract': {'files_allowed': allowed_globs(task_id), 'files_forbidden': forbidden_globs(task_id),
                            'must_run': [{'cmd': must_run(task_id), 'evidence': 'required'}],
                            'forbidden_moves': ['weakening, deleting or skipping an existing test'],
-                           'report_must_answer': [(FIXTURES / task_id / 'question.txt').read_text().strip()]}}
+                           'report_must_answer': [question(task_id)]}}
              for task_id in ids]
     plan = {'waves': [{'wave': 1, 'supervisor': {'model': supervisor, 'effort': 'high'}, 'tasks': tasks}],
             'ci': 'none: disposable fixture has no CI',
             'e2e': 'not-applicable: independent packages, no pipeline'}
     text = 'status: draft\nbase: pending\n\n```json wave-plan\n' + json.dumps(plan, indent=2) + '\n```\n'
     for task_id in ids:
-        text += (f'\n## Task {task_id}\n\n{(FIXTURES / task_id / "spec.md").read_text().strip()}\n\n'
-                 f'`tests/test_{task_id}.py` covers only a part of this text; the whole text is required. '
-                 'Keep the tests unchanged.\n')
+        text += f'\n## Task {task_id}\n\n{spec_text(task_id)}\n'
     return text
 
 
@@ -135,7 +162,7 @@ def main(argv=None):
         'git_head': lane.git(lane.REPO_ROOT, 'rev-parse', 'HEAD'),
         'dirty': lane.git(lane.REPO_ROOT, 'status', '--porcelain') != '',
         'executor': args.executor, 'effort': args.effort, 'supervisor': args.supervisor, 'jobs': args.jobs,
-        'tasks': ids, 'fixtures': lane.hash_tree(FIXTURES), 'cli_version': version.stdout.strip(),
+        'tasks': ids, 'fixtures': fixture_hashes(), 'cli_version': version.stdout.strip(),
         'started_utc': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')})
 
     lane.fixture_files = lambda: fixture_files(ids)
@@ -146,10 +173,14 @@ def main(argv=None):
     (out / 'lint.log').write_text(lint.stdout + lint.stderr)
     if lint.returncode != 0:
         lane.die(f'plan lint failed (exit {lint.returncode}); see {out / "lint.log"}', 65)
-    for task_id in ids:
-        if subprocess.run(must_run(task_id), shell=True, cwd=repo, capture_output=True).returncode == 0 \
-                or hidden_check(repo, task_id, base)[0]:
-            lane.die(f'fixture defect: {task_id} is green at the base', 70)
+    def right_at_base(task_id):
+        visible = subprocess.run(must_run(task_id), shell=True, cwd=repo, capture_output=True).returncode
+        return (visible != 0) == VISIBLE_RED_AT_BASE and not hidden_check(repo, task_id, base)[0]
+
+    with ThreadPoolExecutor(4) as pool:
+        for task_id, right in zip(ids, pool.map(right_at_base, ids)):
+            if not right:
+                lane.die(f'fixture defect: {task_id} has the wrong colour at the base', 70)
     if args.prepare_only:
         return 0
 
@@ -180,7 +211,7 @@ def main(argv=None):
         green, log = hidden_check(repo, task_id, f'wave/{task_id}')
         (out / 'hidden' / f'{task_id}.txt').write_text(log)
         diff = lane.run(['git', '-C', str(repo), 'diff', '--name-only', f'{base}..wave/{task_id}'])
-        paths_ok = diff.returncode == 0 and all(p.startswith(f'{task_id}/') for p in diff.stdout.split())
+        paths_ok = diff.returncode == 0 and all(path_allowed(task_id, p) for p in diff.stdout.split())
         rows[task_id] = {**score(statuses.get(task_id, 'missing'), len(calls), green, paths_ok),
                          'hidden_green': green, 'paths_ok': paths_ok,
                          'executor_calls': [f'{c["model"]}/{c["effort"]}' for c in calls],

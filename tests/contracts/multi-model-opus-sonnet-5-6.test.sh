@@ -30,6 +30,12 @@ check "closed implementation is on Sonnet 5.6" \
   "grep -qF '| Implementation against a clear spec, tests, migrations, isolated features | Sonnet 5.6 (\`claude-sonnet-5-6\`, default) |' '$MM'"
 check "a hard task with a clear spec goes to Opus 5.6 at medium" \
   "grep -F '| A hard task with a clear spec' '$MM' | grep -qF '| Opus 5.6 (\`claude-opus-5-6\`), medium |'"
+check "work that must match a picture goes to Opus 5.6 at medium" \
+  "grep -F '| Work whose result must match a picture' '$MM' | grep -qF '| Opus 5.6 (\`claude-opus-5-6\`), medium |'"
+check "the picture row says what was not compared" \
+  "grep -F '| Work whose result must match a picture' '$MM' | grep -qF 'The article does not compare it with Sonnet 5.6, and nothing is measured here.'"
+check "a Claude plan reads the routing table before it chooses executors" \
+  "tr '\n' ' ' < plugins/orchestration/skills/super-plan/WORKFLOW.md | grep -qF 'On a Claude host, read the section \"Model Routing — Quick Reference\" of \`../multi-model/WORKFLOW.md\` before choosing executors'"
 check "independent verification is on Opus 5.6 at high" \
   "grep -F '| Independent verification, ' '$MM' | grep -qF '(\`claude-opus-5-6\`, default heavy), high |'"
 check "debugging is on Opus 5.6 at high" \
