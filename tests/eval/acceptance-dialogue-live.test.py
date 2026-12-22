@@ -17,6 +17,17 @@ spec = importlib.util.spec_from_file_location('acceptance', SCRIPT)
 module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
 
 
+def with_stub_clis(tmp):
+    """An environment whose claude and codex only print a version, so the test needs neither."""
+    folder = Path(tmp) / 'bin'
+    folder.mkdir()
+    for name in ('claude', 'codex'):
+        stub = folder / name
+        stub.write_text('#!/bin/sh\necho "0.0.0 (offline stub)"\n')
+        stub.chmod(0o755)
+    return {**os.environ, 'PATH': f'{folder}{os.pathsep}{os.environ["PATH"]}'}
+
+
 class Evidence(unittest.TestCase):
     def test_claude_fixture_enables_only_owned_project_settings(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -176,7 +187,8 @@ class Evidence(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / 'run'
             argv = [sys.executable, str(SCRIPT), '--provider', 'codex', '--case', 'reload', '--out', str(out), '--prepare-only']
-            r = subprocess.run(argv, capture_output=True, text=True)
+            env = with_stub_clis(tmp)
+            r = subprocess.run(argv, capture_output=True, text=True, env=env)
             self.assertEqual(r.returncode, 0, r.stderr)
             versions = json.loads((out / 'probe-versions.json').read_text())
             self.assertNotEqual(versions['v1']['marker'], versions['v2']['marker'])
@@ -190,7 +202,7 @@ class Evidence(unittest.TestCase):
             self.assertFalse(list(out.glob('turn-*.jsonl')))
             expected = json.loads((out / 'expected.json').read_text())
             self.assertTrue(expected['fresh_session_required'])
-            self.assertEqual(subprocess.run(argv, capture_output=True).returncode, 2)
+            self.assertEqual(subprocess.run(argv, capture_output=True, env=env).returncode, 2)
 
     def test_uncompleted_or_wrong_version_read_does_not_prove_reload(self):
         with tempfile.TemporaryDirectory() as tmp:

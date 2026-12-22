@@ -17,6 +17,11 @@ Run the offline release suite before changing a plugin:
 bash tests/eval/gpt-5-6-matrix.sh --self-test
 ```
 
+GitHub runs the first of them on every pull request and on `main`
+([workflow](../.github/workflows/tests.yml)). It needs Node.js 24, Python 3.12 or
+later, ripgrep and Ruby, and calls no model. The tests that copy a build through
+file system clones run on macOS only.
+
 Changes to plugin behavior also require live validation of the affected
 scenarios in real Claude Code and Codex sessions before being called verified
 or release-ready. Start with a bounded, relevant fixture set; offline tests do

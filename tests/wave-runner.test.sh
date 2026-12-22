@@ -12,7 +12,7 @@ W=plugins/orchestration/skills/multi-model/references/wave-runner.workflow.mjs
 section "Workflow-boundary rules (violations are launch rejections)"
 check "the runner ships"                    "[ -f $W ]"
 expect "exactly one export" "1" "$(grep -c '^export ' "$W")"
-check "meta is a pure literal"              "! sed -n '/^export const meta/,/^}/p' $W | grep -qE '\\\$\\{|\\\`| \\+ '"
+check "meta is a pure literal"              "! sed -n '/^export const meta/,/^}/p' $W | grep -qE '\\\$\\{|[\`]| \\+ '"
 check "no Date or random (breaks resume)"   "! grep -qE 'Date\\.|new Date|Math\\.random' $W"
 check "every full model id is one of the eleven accepted IDs" "! grep -o 'claude-[a-z0-9.-]*' $W | grep -vxE 'claude-(haiku-5-5|haiku-4-5-20251001|sonnet-5|sonnet-5-5|sonnet-5-6|opus-5-6|opus-5-5|opus-5|opus-4-8|fable-5-2|fable-5-1)' | grep -q ."
 check "the MODELS array holds no alias" "sed -n '/^const MODELS = \\[/,/^\\]/p' $W | grep -qF \"'claude-sonnet-5'\" && ! sed -n '/^const MODELS = \\[/,/^\\]/p' $W | grep -qE \"'(haiku|sonnet|opus|fable)'\""
