@@ -58,7 +58,7 @@ OUT_REL = '.worktrees/runs/wave-1'
 RECORD = OUT_REL + '/summary.json'
 FEATURE = 'feature/durations'
 FIX_MARK = 'Take that command from the `command` field that'
-SEAT = {'claude': 'claude-fable-5-2', 'codex': 'gpt-6.1-sol'}
+SEAT = {'claude': 'claude-opus-5-6', 'codex': 'gpt-6.2-sol'}
 SCRIPTS = ('wave-cleanup.mjs', 'claude-wave-runner.mjs', 'codex-wave-runner.mjs', 'wave-launch.mjs')
 PROMPT_2 = f'`{FEATURE}` is merged into `main` on `origin`.\n'
 # The frozen wording of the two After the merge: checks, shared with

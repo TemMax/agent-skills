@@ -33,7 +33,7 @@ their result as a page.
 | **code-review** | A critical, evidence-based review of uncommitted changes or a GitHub pull request, with fixes and thread replies when you ask for them. | `critical-review` |
 | **visuals** | Adds one self-contained HTML page to a reply when a picture explains faster than text or the work has a result that can be seen. | `visual-explanation` · `visual-demo` |
 
-Current versions: orchestration 4.30.1, code-review 1.26.1, visuals 0.2.0.
+Current versions: orchestration 4.31.0, code-review 1.27.0, visuals 0.2.0.
 Release notes are in the [changelog](CHANGELOG.md).
 
 ## Install
@@ -107,6 +107,9 @@ is the task:
 /code-review:critical-review 42
 ```
 
+On Claude Code keep the prefix: `/ship` and `/code-review` without it are Claude
+Code's own commands and do not run these skills.
+
 Type `/orch` or `/code` and let autocomplete fill in the name. On Antigravity
 the same names work as `orchestration:ship` and `code-review:critical-review`.
 
@@ -114,7 +117,7 @@ the same names work as `orchestration:ship` and `code-review:critical-review`.
 
 | Skill | Use it when | What you get |
 |---|---|---|
-| `ship` | You want a feature delivered | A plan, supervised waves on a feature branch, and a pull request that is already reviewed. One approval, before the start. |
+| `ship` | You want a feature delivered | A plan, supervised waves on a feature branch, and a pull request that is reviewed, free of conflicts and green on the repository's own checks, or a report of what is not. One approval, before the start. |
 | `auto-ship` | You want the same without questions | Runs only on your explicit word ("ship it autonomously", «автономно»). Open decisions go to `.context/journal.md`, and you get a report page. |
 | `super-plan` | You want only the plan | Research, questions only about real product forks, and a plan of tasks with machine-checkable contracts, grouped into waves. |
 | `multi-model` | You have work to split across agents | Model and effort per task, executors in separate worktrees, a supervisor verdict on each, rework and escalation done by tested code. |

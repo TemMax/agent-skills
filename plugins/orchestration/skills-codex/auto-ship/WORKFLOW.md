@@ -80,9 +80,11 @@ from ship's recovery allowance of fix waves; both limits hold.
   fixes, not after a resume, a new branch or a replacement pull request.
 - Findings still open after cycle 3 go to the journal. The pull request is
   ready when at least one independent review ran, the feature works and the
-  checks are green. It is not ready, and the report says why, when an open
-  finding breaks the feature, or when no independent review could run: then
-  the reply carries ship's line `independent review not performed`.
+  checks are green, the hosted ones of ship's Stage 3 step 7 included. A fix
+  for a hosted check or a conflict opens no new cycle. It is not ready, and the
+  report says why, when an open finding breaks the feature, or when no
+  independent review could run: then the reply carries ship's line
+  `independent review not performed`.
 
 Record the count as it grows, in the plan file under `## Review cycles`:
 cycle number, reviewed commit, findings, resulting commit. A resumed run

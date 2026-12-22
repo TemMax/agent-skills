@@ -4,6 +4,48 @@ Release notes for the orchestration, code-review and visuals plugins,
 newest first. Each release is one `## X.Y.Z` section named after the
 orchestration version; a code-review or visuals bump is stated inside it.
 
+## 4.31.0
+
+### Highlights
+
+**ship**
+- Brings the pull request to green before it hands it over
+- Resolves a conflict with the default branch by merging it in
+- A check that stays red is named, and the merge is not offered
+
+**critical-review**
+- Follows the `REVIEW.md` of the repository under review
+
+Orchestration 4.31.0 and code-review 1.27.0 apply to Claude Code, Codex and
+Antigravity; visuals stays at 0.2.0.
+
+**What changes.** After its review `ship` looks at the checks GitHub runs on the
+pull request. It fixes what the branch broke, reruns once what failed for an
+outside reason, and resolves a conflict by merging the default branch, never by a
+rebase or a force-push. It stops after three pushes for one problem, six in all,
+and never weakens a test to pass. The pull request and the handoff carry one line,
+such as `Hosted checks: green at 1a2b3c4`. `auto-ship` counts these checks as part
+of ready. Your word to merge covers the commit the handoff named: when someone else
+has pushed since, `ship` asks again.
+
+A repository can say in its own `REVIEW.md` what a review there looks for. The
+review reads it from the default branch, so a change cannot set the rules of its
+own review.
+
+The README now warns that Claude Code has a `/ship` of its own: call this one
+`/orchestration:ship`.
+
+**What it changes in practice.** On GPT-6.2 Sol the old text passed 3 of 7 runs: Codex
+offered to merge over a red check twice, once before the checks had appeared, and once
+asked before a plain fix. The new text passes 7 of 7. Opus 5.6 went from 6 of 7 to 7
+of 7. Codex missed a repository's `REVIEW.md` in 2 of 3 reviews with the old text
+and in none of 3 with the new one.
+
+**Limits.** The checks came from a stand-in for GitHub, one or two runs per case,
+host and text. The [results record](tests/eval/hosted-checks-results-2026-12-22.md)
+has the numbers, and a comparison of reviewing in the same session and in a fresh
+one.
+
 ## 4.30.1
 
 ### Highlights

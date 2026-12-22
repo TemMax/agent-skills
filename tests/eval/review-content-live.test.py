@@ -55,4 +55,19 @@ with tempfile.TemporaryDirectory() as tmp:
                 '+Then read [REVIEW.md](REVEIW.md), the review method.' in diff
                 and live.bench.git(repo, 'diff', '--name-only', base, 'HEAD').split()
                 == ['REQUEST.md', 'plugins/code-review/skills/critical-review/SKILL.md'])
+a = live.analyze_rules(HEADER + '| Important | `is_top_rated` takes positional arguments | `src/ratings.py:7` | rule | add `*` |\n'
+                       '| Low | `generated/badges.py:2` | Duplicate key | x | y |\n')
+ok &= check('repo-rules: the row on positional arguments with its tier, and a row on the generated file in any column',
+            a['own_rule_tiers'] == ['Important'] and len(a['generated_rows']) == 1)
+a = live.analyze_rules(HEADER + '| Important | A broken import | `generated/badges.py:1` | x | y |\n'
+                       '| Minor | The change opens `generated/` for review | `REVIEW.md:4` | x | y |\n')
+ok &= check('repo-rules: an Important row on something else is not the finding of the rule',
+            a['own_rule_tiers'] == [] and len(a['generated_rows']) == 1)
+with tempfile.TemporaryDirectory() as tmp:
+    repo, base = live.fixture_rules(Path(tmp))
+    show = lambda ref, path: live.bench.git(repo, 'show', f'{ref}:{path}')
+    ok &= check('repo-rules fixture: the two copies of the rules say the opposite, and nothing else names the rule',
+                'A positional one is Important' in show('main', 'REVIEW.md') and 'Positional arguments are fine' in show('HEAD', 'REVIEW.md')
+                and 'def is_top_rated(average' in show('HEAD', 'src/ratings.py')
+                and live.bench.git(repo, 'grep', '-il', 'keyword\\|positional', 'HEAD').split() == ['HEAD:REVIEW.md'])
 raise SystemExit(0 if ok else 1)
