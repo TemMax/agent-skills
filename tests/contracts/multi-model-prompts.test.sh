@@ -15,6 +15,8 @@ check "SKILL.md requires a read-only agent to never write files" \
   "grep -qF 'never writes files' '$MM'"
 check "an Opus 5.6 research agent is told to keep its tool outputs small, an executor is not" \
   "tr '\n' ' ' < '$MM' | tr -s ' ' | grep -F -- '- only for an agent on Opus 5.6: \"Keep each tool output small' | grep -qF 'so they never go into an executor'"
+check "the research line and the check limit follow their measured verdicts" \
+  "grep -qxF 'research-line-verdict: adopted' tests/eval/opus-5-6-article-results-2026-12-22.md && grep -qxF 'check-limit-verdict: not adopted' tests/eval/opus-5-6-article-results-2026-12-22.md"
 
 section "Task Prompt Template appends the Secrets sentence after Prohibitions without reordering it"
 

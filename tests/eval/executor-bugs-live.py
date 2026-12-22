@@ -61,7 +61,8 @@ TASKS = {
         "effectivePlan: inherited e2e naming one of the child\\'s own task ids keeps full checking",
         'effectivePlan: a child that sets its own e2e is never rewritten, even when it names an id outside its waves'],
         'A recovery plan that `inherits` a parent plan and leaves `e2e` out is refused: the inherited `e2e` is '
-        '`{"task": "<id>"}` and names a task of the parent that the recovery plan does not have. `effectivePlan` '
+        '`{"task": "<id>"}` and names a task that the recovery plan does not have; whether the parent has it does '
+        'not matter. `effectivePlan` '
         'should then return the string `not-applicable: inherited e2e task <id> is not part of this recovery plan` '
         'as `e2e`. When the recovery plan has a task of that id, or sets `e2e` itself, nothing is rewritten.',
         'When is an `e2e` value rewritten and when is it kept?'),

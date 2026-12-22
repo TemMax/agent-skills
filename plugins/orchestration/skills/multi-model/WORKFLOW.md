@@ -428,9 +428,10 @@ of the executor task template):
 - only for an agent on Opus 5.6: "Keep each tool output small: narrow search
   terms, and only the lines or the one section you need. Widen only when the
   first look misses. The reader sees only your report, so everything you found
-  that matters goes into it." It reads more sources and longer outputs than the
-  question needs, and these lines cut the cost of Anthropic's own research runs
-  (article of 2026-12-21). The article advises against them for coding agents,
+  that matters goes into it." Measured here on 2026-12-22: six research runs
+  cost $3.19 with these lines and $5.16 without, and stated the same 52 of 52
+  key facts (`tests/eval/opus-5-6-article-results-2026-12-22.md`). Anthropic's
+  article of 2026-12-21, their source, advises against them for coding agents,
   so they never go into an executor's prompt;
 - a read-only agent returns its report as text and never writes files
   (measured: a read-only agent ran `mkdir` when asked to write a report).

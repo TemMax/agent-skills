@@ -359,9 +359,14 @@ days of unattended work. Takeaway: tasks that must match a picture go to Opus
 5.6 at `medium`; Fable 5.2 stays on the user's word.
 
 **Reading too much, checking too much (the same article).** It reads more
-sources and longer outputs than a research question needs; asking for narrow
-searches cut the cost, which the article does not advise for coding agents. It
-also runs more checks of its own than Opus 5.5.
+sources and longer outputs than a research question needs; the article does not
+advise the cure, narrow searches, for coding agents. Measured here on
+2026-12-22: the line that asks for it cut the cost of six research runs from
+$5.16 to $3.19 with the same 52 of 52 key facts. The article also says that it
+checks its work more than Opus 5.5 did. A limit on that in the executor prompt
+was measured and not adopted: over 18 tasks the executors took a third less
+time for 5% less money, with 17 right against 18 without the limit
+(`tests/eval/opus-5-6-article-results-2026-12-22.md`).
 
 **Addressing.** `claude -p --model claude-opus-5-6` runs it. Probed 2026-12-21
 (Claude Code 2.1.354): the alias `opus` resolves to `claude-opus-5-6` in
