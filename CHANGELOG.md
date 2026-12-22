@@ -18,8 +18,8 @@ visuals at 0.2.0. In Codex and Antigravity nothing changes but the version.
 **What changes.** Both rules come from Anthropic's article "Getting the most out
 of Opus 5.6" of 21 December 2026. A task whose result must match a picture, and
 work on a screen with a mouse, is routed to `claude-opus-5-6` at `medium`; until
-now a plan gave such a page to Sonnet 5.6. A change that the contract's commands
-decide in full stays on Sonnet 5.6. A research agent on Opus 5.6 is told to keep
+now a plan gave such a page to Sonnet 5.6. The planner now reads the routing
+table before it chooses executors; before, it could plan without seeing it. A research agent on Opus 5.6 is told to keep
 its tool outputs small and to put everything that matters into its report.
 
 **What was tried and left out.** A limit on the checks an Opus 5.6 executor runs

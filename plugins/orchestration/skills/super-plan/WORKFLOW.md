@@ -76,6 +76,12 @@ other ID selects generic.
 
 While authoring or amending a plan, the active profile chooses executor, supervisor, ladder, and effort. Never substitute unnamed host defaults. The profile also selects the plan host: each resulting wave is entirely Claude or entirely Codex across its supervisor, executors, and ladders. Antigravity is the third case: such a wave is entirely Antigravity (`gemini-4-*` models) across the same roles.
 
+On a Claude host, read the section "Model Routing — Quick Reference" of
+`../multi-model/WORKFLOW.md` before choosing executors, on every plan: a task
+takes the executor and the effort of the row that fits it, and the active
+profile amends that table. Without the table a plan falls back to the default
+executor for work that has its own row.
+
 For Codex, load the shared [route selection](../multi-model/references/codex-routing.md)
 before choosing children. It governs routing across profiles: use available
 explicit executors and the supervisor chosen at Gate 1 (premium Astra with

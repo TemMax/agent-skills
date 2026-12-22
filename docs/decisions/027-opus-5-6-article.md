@@ -22,6 +22,11 @@ research runs small; ask for the contradictions between several sources.
 4. **No rule about contradictions between references.** On both hosts the planner
    already named them with the released text.
 
+The article also names Opus 5.6 at `medium` for common features and bug fixes.
+Closed implementation stays on Sonnet 5.6 all the same: on our ten closed tasks
+Opus 5.6 at `medium` was correct on 9 for $5.00 and Sonnet 5.6 at `high` on 10
+for $3.87 (decision 026).
+
 The article still prefers Fable 5.2 for leading a large team of agents. Nothing
 changes there: Fable 5.2 stays a premium route on the user's word (decision 020).
 

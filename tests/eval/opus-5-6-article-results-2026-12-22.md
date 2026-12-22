@@ -51,7 +51,7 @@ are counted from the session logs as an explanation; they decide nothing.
 | Executors, cost | $8.24 | $7.80 (95%) |
 | Total with supervision | $11.98 | $11.89 |
 | Executors, summed time | 2320 s | 1526 s (66%) |
-| Tool calls; with a test command | 93; 65 | 83; 61 |
+| Tool calls; calls that run tests | 93; 35 | 83; 23 |
 
 Conditions 1 and 2 fail, condition 3 holds by the time. No child failed on
 transport and every snapshot was unchanged.
@@ -103,8 +103,21 @@ fails on transport is recorded and repeated.
 
 The tools returned 514 thousand characters instead of 1,035 thousand, in 82 calls
 instead of 83; the reports were equally long. Every run had all the facts, so the
-fact count shows no loss but could not show a gain. Three questions about one
-repository of our own.
+fact count could not show a gain. It is also a weak guard against a loss: the
+patterns are loose, and the same reports cut to their first three quarters still
+match 51 of 52. Three questions about one repository of our own, all at `high`,
+in top-level sessions and not through the Agent tool.
+
+## Blind comparison of the reports, rule written before it ran
+
+An independent review found the fact count too weak, so the twelve reports are
+read again. For each question a fresh Opus 5.6 agent gets the four reports in a
+random order without their arm and checks them against the code of `b13b263`. It
+lists every correct fact that answers the question and stands in any report,
+marks which reports state it, and counts wrong claims. The line stays when, over
+the three questions, the reports written with it state at least 90% as many
+facts as those without it and make at most one wrong claim more. Otherwise the
+line is removed.
 
 # Plans with a mockup
 
@@ -120,3 +133,14 @@ file that disagree in a price and in a button text. One run each.
 
 The candidate of these runs also carried a rule to compare the references with each
 other. The released text already led to the same result, so the rule was removed.
+
+**The route did not hold.** A repeat on the release commit `21634ff` gave the
+page to Sonnet 5.6 at `medium`; everything else passed. The planner had not
+opened the routing table: the instructions sent it there only on Codex and
+Antigravity, and the candidate run above had opened it by itself. The planner is
+now told to read the table on Claude too.
+
+Rule for the repeat, written before it ran: three runs of the case on the fixed
+text, and the page goes to Opus 5.6 at `medium` in all three. One run of the case
+`interfaces`, four small code tasks without a picture, gives none of them to
+Opus 5.6. If either fails, the route is not released.
