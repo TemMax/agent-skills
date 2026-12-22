@@ -2,6 +2,7 @@
 """Cheap fixture/expectation tests; never calls a model."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -9,6 +10,17 @@ import tempfile
 import unittest
 
 SCRIPT = Path(__file__).with_name('cost-control-live.py')
+
+
+def with_stub_clis(tmp):
+    """An environment whose claude and codex only print a version, so the test needs neither."""
+    folder = Path(tmp) / 'bin'
+    folder.mkdir()
+    for name in ('claude', 'codex'):
+        stub = folder / name
+        stub.write_text('#!/bin/sh\necho "0.0.0 (offline stub)"\n')
+        stub.chmod(0o755)
+    return {**os.environ, 'PATH': f'{folder}{os.pathsep}{os.environ["PATH"]}'}
 
 
 class Fixtures(unittest.TestCase):
@@ -69,10 +81,10 @@ class Fixtures(unittest.TestCase):
 
     def test_preparation_freezes_expectations_and_uses_current_files(self):
         with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / 'run'
+            out, env = Path(tmp) / 'run', with_stub_clis(tmp)
             result = subprocess.run([sys.executable, str(SCRIPT), '--provider', 'claude',
                 '--case', 'recovery', '--arm', 'new', '--out', str(out), '--prepare-only'],
-                capture_output=True, text=True)
+                capture_output=True, env=env, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             expected = json.loads((out / 'expected.json').read_text())
             self.assertEqual(expected['executor_calls_after_recovery'], 1)
@@ -83,14 +95,14 @@ class Fixtures(unittest.TestCase):
             self.assertEqual(meta['versions']['orchestration'], current)
             self.assertEqual(subprocess.run([sys.executable, str(SCRIPT), '--provider', 'claude',
                 '--case', 'recovery', '--arm', 'new', '--out', str(out), '--prepare-only'],
-                capture_output=True).returncode, 73)
+                capture_output=True, env=env).returncode, 73)
 
     def test_semantic_fixture_is_green_but_loses_a_real_invariant(self):
         with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp) / 'run'
+            out, env = Path(tmp) / 'run', with_stub_clis(tmp)
             result = subprocess.run([sys.executable, str(SCRIPT), '--provider', 'codex',
                 '--case', 'semantic', '--arm', 'new', '--out', str(out), '--prepare-only'],
-                capture_output=True, text=True)
+                capture_output=True, env=env, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             repo = out / 'repo'
             checks = subprocess.run([sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'tests'],

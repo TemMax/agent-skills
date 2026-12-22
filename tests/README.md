@@ -184,7 +184,8 @@ creation and reads are separate additive buckets; Codex cached input is already
 included in input. The offline suite covers both the fixture and this accounting.
 
 ```
-./tests/run.sh          structure + contracts + behaviour   — offline, seconds
+./tests/run.sh          structure + contracts + behaviour   — offline, minutes;
+                        GitHub runs it on every pull request
 ./tests/run.sh --live   the above plus the evaluation tiers — ~a dozen model
                         calls (supervisor, drift, wave boundary, planner —
                         the last on Sonnet), several minutes
