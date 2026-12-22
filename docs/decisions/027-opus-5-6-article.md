@@ -14,9 +14,12 @@ research runs small; ask for the contradictions between several sources.
 
 1. **Work that must match a picture goes to Opus 5.6 at `medium`.** This rests on
    the article. With the released text a plan gave a page with a mockup to Sonnet
-   5.6; with the new row it gives it to Opus 5.6.
+   5.6. The new row alone did not hold: a planner on Claude was never told to open
+   the routing table. Now it is, and three plans of three gave the page to Opus
+   5.6.
 2. **An Opus 5.6 research agent is told to keep its tool outputs small.** Measured
-   by a rule written first: 62% of the cost with the same key facts.
+   by a rule written first: 62% of the cost, and as many correct facts by a blind
+   comparison.
 3. **No limit on an executor's checks.** Measured by a rule written first: it
    failed two of the three conditions.
 4. **No rule about contradictions between references.** On both hosts the planner
@@ -32,6 +35,8 @@ changes there: Fable 5.2 stays a premium route on the user's word (decision 020)
 
 ## Consequences
 
+- A Claude plan now follows the whole routing table, not only the new row. Small
+  tasks that commands decide in full go to Haiku 5.5 more often than before.
 - Picture tasks cost more: Opus 5.6 has twice Sonnet 5.6's price per token. Whether
   the result is better than Sonnet 5.6's is not measured.
 - The research line belongs to Opus 5.6 only. Other models were not measured, and

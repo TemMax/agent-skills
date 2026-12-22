@@ -40,6 +40,13 @@ class ReferencesTest(unittest.TestCase):
         self.assertIn('Try it free', copy)
         self.assertNotIn('mismatch', plan_live.REQUESTS['references'])
 
+    def test_the_workflow_counts_as_read_by_its_text_whatever_way_it_was_named(self):
+        mark = plan_live.NEW_MARK
+        self.assertTrue(plan_live.loaded(f'cat pkg/super-plan/WORKFLOW.md {mark}', mark))
+        self.assertTrue(plan_live.loaded(f'cd pkg/super-plan && cat WORKFLOW.md {mark}', mark))
+        self.assertFalse(plan_live.loaded('cd pkg/super-plan && cat WORKFLOW.md', mark))
+        self.assertFalse(plan_live.loaded(mark, mark))
+
 
 class ResearchTest(unittest.TestCase):
     def rows(self, *agents):

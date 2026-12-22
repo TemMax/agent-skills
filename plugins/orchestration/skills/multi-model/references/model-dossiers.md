@@ -363,7 +363,8 @@ days of unattended work. Takeaway: tasks that must match a picture go to Opus
 sources and longer outputs than a research question needs; the article does not
 advise the cure, narrow searches, for coding agents. Measured here on
 2026-12-22: the line that asks for it cut the cost of six research runs from
-$5.16 to $3.19 (at `high`, in top-level sessions). The article also says that it
+$5.16 to $3.19 (at `high`, in top-level sessions), with as many correct facts in
+the reports by a blind comparison. The article also says that it
 checks its work more than Opus 5.5 did. A limit on that in the executor prompt
 was measured and not adopted: over 18 tasks the executors took a third less
 time for 5% less money, with 17 right against 18 without the limit

@@ -119,6 +119,17 @@ the three questions, the reports written with it state at least 90% as many
 facts as those without it and make at most one wrong claim more. Otherwise the
 line is removed.
 
+| Question | Without: facts, two reports | With: facts, two reports | Wrong claims, without; with |
+|---|---|---|---|
+| how a rework continues a session | 47, 47 | 45, 50 | 0; 0 |
+| what follows a failed command | 57, 54 | 50, 53 | 0; 0 |
+| what the cleanup deletes | 75, 71 | 79, 74 | 1; 2 |
+| together | 351 | 351 | 1; 2 |
+
+The line stays: as many facts, one minor wrong claim more, which the rule allows.
+The reports still differ from run to run by up to seven facts, more than the arms
+do. One reader per question.
+
 # Plans with a mockup
 
 `plan-content-live.py --case references`: a page to build from a mockup and a copy
@@ -144,3 +155,16 @@ Rule for the repeat, written before it ran: three runs of the case on the fixed
 text, and the page goes to Opus 5.6 at `medium` in all three. One run of the case
 `interfaces`, four small code tasks without a picture, gives none of them to
 Opus 5.6. If either fails, the route is not released.
+
+Result on `a1539ce`: the page went to Opus 5.6 at `medium` in three runs of three,
+and every planner had read the table. In `interfaces` no task went to Opus 5.6.
+The route is released.
+
+- One check was red: `workflow_loaded_from_snapshot` in the first run. The trace
+  shows the snapshot's file read in full. The session had entered the directory
+  and named the file without its path, which the check did not accept. The check
+  is corrected and has a test; the run was not repeated.
+- Reading the table changes other plans too. In `interfaces` three of the four
+  tasks went to Haiku 5.5 and one to Sonnet 5.6; on `21634ff` it was one and
+  three. That is what the table says about small tasks that commands decide in
+  full. One run each, and the plans were not executed.

@@ -216,9 +216,11 @@ def analyze_references(plan_text):
 
 
 def loaded(trace_text, mark):
-    """The arm's own WORKFLOW.md was read: its path and its arm-only phrase appear in
-    the trace. Installed plugins are disabled, so only the snapshot carries the text."""
-    return 'super-plan/WORKFLOW.md' in trace_text and mark in trace_text
+    """The arm's own WORKFLOW.md was read: its directory, its name and its arm-only
+    phrase appear in the trace. A session may enter the directory first, so the two
+    need not stand together. Installed plugins are disabled, so only the snapshot
+    carries the text."""
+    return all(part in trace_text for part in ('super-plan', 'WORKFLOW.md', mark))
 
 
 def main():

@@ -429,8 +429,9 @@ of the executor task template):
   terms, and only the lines or the one section you need. Widen only when the
   first look misses. The reader sees only your report, so everything you found
   that matters goes into it." Measured here on 2026-12-22: six research runs
-  at `high` cost $3.19 with these lines and $5.16 without; what that says about
-  the reports is in `tests/eval/opus-5-6-article-results-2026-12-22.md`. Anthropic's
+  at `high` cost $3.19 with these lines and $5.16 without, and a blind comparison
+  counted 351 correct facts in the reports of each kind
+  (`tests/eval/opus-5-6-article-results-2026-12-22.md`). Anthropic's
   article of 2026-12-21, their source, advises against them for coding agents,
   so they never go into an executor's prompt;
 - a read-only agent returns its report as text and never writes files

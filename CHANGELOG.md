@@ -10,7 +10,10 @@ orchestration version; a code-review or visuals bump is stated inside it.
 
 **multi-model**
 - Work that must match a mockup or a drawing goes to Opus 5.6
-- Opus 5.6 research agents read less: 38% cheaper, same facts found
+- Opus 5.6 research agents read less: 38% cheaper, as many facts
+
+**super-plan**
+- A plan on Claude reads the routing table before it picks models
 
 Orchestration 4.30.0 applies to Claude Code; code-review stays at 1.26.0 and
 visuals at 0.2.0. In Codex and Antigravity nothing changes but the version.
@@ -19,7 +22,8 @@ visuals at 0.2.0. In Codex and Antigravity nothing changes but the version.
 of Opus 5.6" of 21 December 2026. A task whose result must match a picture, and
 work on a screen with a mouse, is routed to `claude-opus-5-6` at `medium`; until
 now a plan gave such a page to Sonnet 5.6. The planner now reads the routing
-table before it chooses executors; before, it could plan without seeing it. A research agent on Opus 5.6 is told to keep
+table before it chooses executors; before, it could plan without seeing it. So
+small tasks that commands decide in full also go to Haiku 5.5 more often. A research agent on Opus 5.6 is told to keep
 its tool outputs small and to put everything that matters into its report.
 
 **What was tried and left out.** A limit on the checks an Opus 5.6 executor runs
