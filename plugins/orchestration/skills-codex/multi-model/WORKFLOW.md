@@ -317,7 +317,7 @@ base: 7c05ff5
       { "id": "http-retry",
         "branch": "wave/http-retry",
         "executor": { "model": "gpt-6-luna", "effort": "medium" },
-        "ladder": [],
+        "ladder": ["gpt-6.2-sol"],
         "contract": {
           "files_allowed": ["src/http/**"],
           "files_forbidden": [],
@@ -401,7 +401,8 @@ Every executor prompt contains all six blocks:
    ```
 
    `evidence: required` replaces trust. A report claiming a command passed
-   without that command's actual output is a violation in its own right.
+   without that command's actual output is a violation in its own right, unless
+   the verifier ran the command itself and it was green.
 
    `report_must_answer` asks about behaviour and decisions: what the code does
    now, what was left out and why. Never ask the executor to reproduce what git
@@ -427,8 +428,10 @@ match.
 ### Mechanical verification before the judge
 
 The runner runs a cheap fact-collecting verifier before the judge: a branch
-with no commits, a path outside `files_allowed`, a red `must_run` or missing
-pasted evidence bounces straight back as rework without a judge. The verifier
+with no commits, a path outside `files_allowed` or a red `must_run` is recorded
+as a violation. The judge still reads the work, and the violation stays in its
+verdict whatever it says. Missing pasted evidence is a violation only when the
+command was red, not when the verifier's own run was green. The verifier
 does not decide semantic obligations. An explicitly mechanical task with green
 independent facts receives the runner's deterministic verdict; other tasks retain
 the model judge. A clean verdict never overrides a blocking mechanical fact.
@@ -581,7 +584,8 @@ the wave ends so it goes quiet. Details:
 - State the prohibitions to the executor loudly and explicitly.
 - Do NOT disclose the supervisor's specific checks to the executor.
 - Fresh separate supervision, never a weaker tier than the executor; the same model is allowed.
-- A claim without command output is a violation.
+- A claim without command output is a violation, unless the verifier ran that
+  command itself and it was green.
 - Attach verdicts; never paraphrase an executor report in their place.
 - Stopping early with open plan items is a violation.
 - Claims of monitoring or watching get their own check.

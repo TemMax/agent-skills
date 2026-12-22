@@ -77,6 +77,26 @@ some tooling is not authoritative for these manifests because it rejects the
 approved `hooks` field when PyYAML is unavailable; repository contracts and a
 real disposable Codex install rehearsal are the release checks.
 
+## Skill discovery in Codex
+
+Since 0.176.0 Codex lists skills by name and location only, without their
+descriptions, so a request that does not resemble a skill's name may miss it.
+Measured on 22 December 2026 (Codex 0.179.0, `gpt-6.2-sol` at `medium`, 13 plain
+requests three times each, three of the 13 needing no skill): 33 of 39 runs
+opened what they should with the default list, 39 of 39 with descriptions. The
+visuals skills missed most.
+To show descriptions, add this to `~/.codex/config.toml` and restart Codex:
+
+```toml
+[features]
+omit_skill_descriptions = false
+```
+
+It applies to every installed skill, not only to these, and costs context in
+every session: about 6,000 tokens on the machine of the measurement. Naming the
+skill (`$ship`, `$super-plan`) works either way.
+[Runs](../tests/eval/skill-rules-results-2026-12-22.md)
+
 ## Codex waves
 
 Codex waves default to `codex-wave-runner.mjs`, a deterministic, model-free

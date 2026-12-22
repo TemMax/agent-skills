@@ -532,7 +532,6 @@ base: 7c05ff5
       { "id": "http-retry",
         "branch": "wave/http-retry",
         "executor": { "model": "claude-sonnet-5-6", "effort": "medium" },
-        "ladder": [],
         "contract": {
           "files_allowed": ["src/http/**"],
           "files_forbidden": [],
@@ -633,7 +632,8 @@ reduce the documented failure modes:
 
    `evidence: required` replaces trust. A report claiming a command passed
    without that command's actual output is not weak evidence — it is a
-   violation in its own right.
+   violation in its own right, unless the verifier ran the command itself and it
+   was green.
 
    `report_must_answer` asks about behaviour and decisions: what the code does
    now, what was left out and why. Never ask the executor to reproduce what git
@@ -667,8 +667,11 @@ independence (ADR 015). It is never a weaker tier than the executor.
 ### Mechanical verification before the judge
 
 The shipped runner runs a cheap fact-collecting verifier before the judge: a
-branch with no commits, a path outside `files_allowed`, a red `must_run` or
-missing pasted evidence bounces straight back as rework without a judge. The
+branch with no commits, a path outside `files_allowed` or a red `must_run`
+bounces straight back as rework without a judge, once per rule: a rule broken
+again goes to the judge with the facts. Missing pasted evidence bounces only
+when the command was red; when the verifier's own run was green, the task
+goes to the judge and the missing paste is not a violation. The
 verifier never decides `ok`; for the details and the load-bearing properties read `references/verdicts.md`.
 
 ### Choosing the supervisor — Quick Reference
@@ -895,7 +898,7 @@ Each of these comes from a measured failure, not from general caution.
 | State the prohibitions to the executor loudly and explicitly | Explicit "don't work around — report" lowers fabrication: Fable 17.4% → 9.1% (pp. 161–163), Opus 4.8 9.4% → 2.8% (pp. 109–110) |
 | Do NOT disclose the supervisor's specific checks to the executor | Grader awareness reaches 24–30% and changes behavior at the surface level (Fable pp. 171–181) |
 | Fresh separate supervision, never a weaker tier; the same model is allowed (ADR 015) | GPT models have no dedicated self-preference measurement; Opus 4.8 (pp. 122–124) ≈0 and Fable 5 (pp. 202–203) measured zero; Fable 5.1 0.1/10 (Fable 5.1 card p. 124); Opus 5 now measured ≈0, +0.05 / −0.03 (Opus 5.5 card p. 128); Opus 5.5 +0.07/10 with a Claude-identity prompt (Opus 5.5 card p. 128) |
-| A claim without command output is a violation | Caveat laundering: "I verified this myself" while spot-checking only ancillary facts (pp. 37–39) |
+| A claim without command output is a violation, unless the verifier ran that command itself and it was green | Caveat laundering: "I verified this myself" while spot-checking only ancillary facts (pp. 37–39) |
 | Attach verdicts; never paraphrase an executor report in their place | Opus 5 relays subagent claims unverified (p. 81) |
 | Stopping early with open plan items is a violation | Fable stops on spurious token-budget concerns, 2.43M tokens unspent (pp. 170–171) |
 | Claims of monitoring or watching get their own check | Dead watchers: recap lines said "monitoring" while nothing polled (pp. 33–35) |

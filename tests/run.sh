@@ -67,6 +67,7 @@ run "behaviour — executor-bugs fixtures (offline)" python3 tests/eval/executor
 run "behaviour — plan references and research cases (offline)" python3 tests/eval/plan-content-live.test.py
 run "behaviour — review-content answer analysis (offline)" python3 tests/eval/review-content-live.test.py
 run "behaviour — custom-out cleanup scoring (offline)" python3 tests/eval/custom-out-cleanup-live.test.py
+run "behaviour — skill trigger driver (offline)" python3 tests/eval/skill-trigger-live.test.py
 run "behaviour — merge on request and cleanup live driver (offline)" python3 tests/eval/merge-cleanup-live.test.py
 run "behaviour — seam-audit scorer" bash tests/eval/seam-audit.test.sh
 run "behaviour — seam-audit fixture runner" bash tests/eval/seam-audit-fixtures.test.sh

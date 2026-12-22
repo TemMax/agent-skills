@@ -457,7 +457,7 @@ One file in `docs/superpowers/plans/YYYY-MM-DD-<feature>.md`, three layers:
          { "id": "http-retry",
            "branch": "wave/http-retry",
            "executor": { "model": "gpt-6-luna", "effort": "medium" },
-           "ladder": [],
+           "ladder": ["gpt-6.2-sol"],
            "contract": {
              "files_allowed": ["src/http/**"],
              "files_forbidden": [],
