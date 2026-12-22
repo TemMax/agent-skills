@@ -48,7 +48,7 @@ for s in skills/ship skills-codex/ship; do
   check "$s entry no longer forbids every merge" "! grep -qF 'Never merge a pull request into the default branch' $S"
   check "$s intro: the default branch changes only through the merge the user asks for" "one_line $W | grep -qF 'the default branch changes only through that pull request'\"'\"'s merge, and only when the user asks for it; then ship merges and cleans up at once'"
   check "$s intro no longer promises an untouched default branch" "! one_line $W | grep -qF 'never a touched default branch'"
-  check "$s handoff recommends the merge when nothing is open" "one_line $W | grep -qF \"When nothing is left open — a missing independent review counts as open — that action is the merge, and a yes is the user's word to merge\""
+  check "$s handoff recommends the merge when nothing is open" "one_line $W | grep -qF \"When nothing is left open — a missing independent review and a hosted check that is not green count as open — that action is the merge, and a yes is the user's word to merge\""
   check "$s pipeline never merges on its own" "one_line $W | grep -qF 'the one decision this pipeline never makes on its own'"
   check "$s mistakes table: merging before the user asks" "grep -qF '| Merging the PR before the user asks |' $W"
   check "$s mistakes table: asking about leftovers" "grep -qF '| Asking about leftovers after the merge |' $W"

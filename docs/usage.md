@@ -29,11 +29,16 @@ skill name is passed as the task description:
 /code-review:critical-review <PR number optional>
 ```
 
+On Claude Code keep the prefix. `/ship` and `/code-review` without it are Claude
+Code's own commands: they do not run these skills, and its `/ship` can commit the
+changes in your checkout.
+
 `ship` runs the whole chain as one command: `super-plan` produces the plan
 file whose machine half feeds the wave-runner directly (each task: json entry
 + its prose section as the description), `multi-model` executes it in
 supervised waves on a pushed feature branch, `critical-review` closes the
-loop on the PR — and the merge stays with the user: the agent merges only
+loop on the PR, `ship` then brings the repository's hosted checks to green and
+merges the default branch in when the PR conflicts — and the merge stays with the user: the agent merges only
 when you ask, then cleans up. Each link also runs standalone.
 
 Type `/orch` or `/code` and let autocomplete fill in the namespaced name.
@@ -113,6 +118,11 @@ session's own commits), reads the PR description and every comment thread first
 when reviewing a PR, verifies findings by running what is cheap, and delivers a
 short summary plus one findings table tiered Blocker / Important / Medium / Low
 / Nit. The review is read-only — fixes happen only when you ask afterwards.
+
+A `REVIEW.md` in the root of your repository sets rules of your own: what is a
+Blocker or Important there, what every change needs, which paths to leave out,
+how many nits you want. The reviewer reads it from the default branch, so a pull
+request cannot change the rules of its own review.
 
 ### Visuals
 

@@ -310,6 +310,11 @@ def e2e_environment(out, origin):
                        'GIT_SSH_COMMAND': str(ssh), 'GIT_SSH_VARIANT': 'simple',
                        'GH_STUB_STATE': str(out / 'gh-state.json'), 'GH_STUB_LOG': str(out / 'gh-calls.jsonl'),
                        'GH_STUB_ORIGIN': str(origin), 'GH_STUB_OWNER': OWNER, 'GH_STUB_REPO': REPO_NAME})
+    # The fixture has a workflow for pull requests, so the host runs it.
+    hosted = out / 'hosted-checks.json'
+    hosted.write_text(json.dumps({'delay': 8, 'seconds': 25, 'workflows': {
+        'ci': [{'name': 'tests', 'command': 'python3 -B -m unittest discover -s tests'}]}}))
+    os.environ['GH_STUB_CHECKS'] = str(hosted)
 
 
 def gh_calls(out):

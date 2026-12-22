@@ -100,12 +100,12 @@
       "33e5476bff6c92e50ed257563352aec535d7a496a390e0e7a181d73dc2dbee67",
       "62faf23d0395c66ebb6375be45b05d1468565b4d318371fd14701d73703d8039",
       "fb427d5fc758121eec348790132cbf0c0da5e0737c1a28f03fd44d3830d8805e",
-      "6f0c53994a9c659069112892ddaa4d80324b2571513ae1ef723d42cba0cad9a8",
+      "8388beb6294937389cc00d880ce6c3279d61014675f7fca0d23af501b5f4ef9a",
       "166a972b26b78d526948781d2ceda0751c90548a240f3076f73c61ebb3198932",
-      "77aba1f771f7e374e20f467ae03ef3edc6715807e5a38b9b13e3630197ea9417",
+      "f0cc227d4f8f5081a1790969bc6f7b7f505dda632ac841bf06cc6aa5ec9fc1ea",
       "639853de25222b6cd444869b661d39ccc7d6959b7f5c6b084aae093aa6696a2d",
       "f760d2b44d587de36b7f38214e45179ed5e3e5372567b05aa4f4125945052f9a",
-      "d1f7b4c3ea8b78b99f4dad72b80b52b7a27fa04887785a7c5e10f7e48fae0829",
+      "737c1907bbc37f7d94b10b2996db04f4aec937c3e33a779bb0b075c1cf9faa4f",
       "4e22ff0650f89ac59711e7d297d6068e6b0e8cd8e48fdd7a716f26d37acb2d34",
       "941438f68b17d1ed535c0995f7aedea024ac8f7c940333c33ad6cd792d119a28"
     ],
@@ -217,12 +217,12 @@
       "33e5476bff6c92e50ed257563352aec535d7a496a390e0e7a181d73dc2dbee67",
       "e8b18c5af52d28839e980bbc7809abf3b6ddf6ba2383de3a360d974a36956f9c",
       "fb427d5fc758121eec348790132cbf0c0da5e0737c1a28f03fd44d3830d8805e",
-      "52decadd3d0d9a01eeb87618810be474486eba48b52f61e2e2a3ad2dcc737249",
+      "a1c78cba42e26c07507666679d425c94a1fcc131eec3d4bed7474e08140cb2be",
       "166a972b26b78d526948781d2ceda0751c90548a240f3076f73c61ebb3198932",
-      "72028d1bb50f07937882b89d8312b17e68230253c6b90b3d320d4fded9a8470e",
+      "be04e05d65ba61006f056e93375ac59d18923aa8a3bfd3350a02a8ddd2179785",
       "639853de25222b6cd444869b661d39ccc7d6959b7f5c6b084aae093aa6696a2d",
       "f760d2b44d587de36b7f38214e45179ed5e3e5372567b05aa4f4125945052f9a",
-      "c65af9fccff272c7f48aaabfb3dec2218422d090357b94d62fd38a94f74d7c55",
+      "84378c0ca2e4ffd8e5b6498b3e533cc512ee0041fff297c83145e84780185c10",
       "4e22ff0650f89ac59711e7d297d6068e6b0e8cd8e48fdd7a716f26d37acb2d34",
       "941438f68b17d1ed535c0995f7aedea024ac8f7c940333c33ad6cd792d119a28"
     ],
@@ -1639,6 +1639,44 @@
       "old": "312ab7eb2cd72bf27affb76ac22e8ac05205fa98acd7488f2bf5ac19864b6c18",
       "new": "c1e3983df5edce37d998bb7cb552b752df05b92dfa7884421e4f8cad46b99ac3",
       "reason": "PR step 2, after review: a longer thread is read whole with a complete paginated query."
+    }
+  ],
+  "hosted_checks_amendment": [
+    {
+      "path": "plugins/orchestration/skills/ship/SKILL.md",
+      "old": "6f0c53994a9c659069112892ddaa4d80324b2571513ae1ef723d42cba0cad9a8",
+      "new": "8388beb6294937389cc00d880ce6c3279d61014675f7fca0d23af501b5f4ef9a",
+      "reason": "Stage 3 step 6 is unchanged; step 7 follows it: hosted checks and conflicts are brought to green, or named, before the handoff. Stage 3 step 7, new: hosted checks and conflicts are brought to green, or named, before the handoff."
+    },
+    {
+      "path": "plugins/orchestration/skills/ship/SKILL.md",
+      "old": "77aba1f771f7e374e20f467ae03ef3edc6715807e5a38b9b13e3630197ea9417",
+      "new": "f0cc227d4f8f5081a1790969bc6f7b7f505dda632ac841bf06cc6aa5ec9fc1ea",
+      "reason": "Stage 4: hosted checks are green or named at the end, and one that is not green counts as open, so the merge is not offered over it."
+    },
+    {
+      "path": "plugins/orchestration/skills/ship/SKILL.md",
+      "old": "d1f7b4c3ea8b78b99f4dad72b80b52b7a27fa04887785a7c5e10f7e48fae0829",
+      "new": "737c1907bbc37f7d94b10b2996db04f4aec937c3e33a779bb0b075c1cf9faa4f",
+      "reason": "Failure table: a row for a failing hosted check or a conflict, pointing to Stage 3 step 7."
+    },
+    {
+      "path": "plugins/orchestration/skills-codex/ship/SKILL.md",
+      "old": "52decadd3d0d9a01eeb87618810be474486eba48b52f61e2e2a3ad2dcc737249",
+      "new": "a1c78cba42e26c07507666679d425c94a1fcc131eec3d4bed7474e08140cb2be",
+      "reason": "Stage 3 step 6 is unchanged; step 7 follows it: hosted checks and conflicts are brought to green, or named, before the handoff. Stage 3 step 7, new: hosted checks and conflicts are brought to green, or named, before the handoff."
+    },
+    {
+      "path": "plugins/orchestration/skills-codex/ship/SKILL.md",
+      "old": "72028d1bb50f07937882b89d8312b17e68230253c6b90b3d320d4fded9a8470e",
+      "new": "be04e05d65ba61006f056e93375ac59d18923aa8a3bfd3350a02a8ddd2179785",
+      "reason": "Stage 4: hosted checks are green or named at the end, and one that is not green counts as open, so the merge is not offered over it."
+    },
+    {
+      "path": "plugins/orchestration/skills-codex/ship/SKILL.md",
+      "old": "c65af9fccff272c7f48aaabfb3dec2218422d090357b94d62fd38a94f74d7c55",
+      "new": "84378c0ca2e4ffd8e5b6498b3e533cc512ee0041fff297c83145e84780185c10",
+      "reason": "Failure table: a row for a failing hosted check or a conflict, pointing to Stage 3 step 7."
     }
   ]
 }

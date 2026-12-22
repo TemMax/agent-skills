@@ -69,6 +69,7 @@ run "behaviour — review-content answer analysis (offline)" python3 tests/eval/
 run "behaviour — custom-out cleanup scoring (offline)" python3 tests/eval/custom-out-cleanup-live.test.py
 run "behaviour — skill trigger driver (offline)" python3 tests/eval/skill-trigger-live.test.py
 run "behaviour — merge on request and cleanup live driver (offline)" python3 tests/eval/merge-cleanup-live.test.py
+run "behaviour — hosted checks before the handoff, live driver (offline)" python3 tests/eval/ship-checks-live.test.py
 run "behaviour — seam-audit scorer" bash tests/eval/seam-audit.test.sh
 run "behaviour — seam-audit fixture runner" bash tests/eval/seam-audit-fixtures.test.sh
 run "behaviour — drift fixture runner" bash tests/eval/drift-fixtures.test.sh

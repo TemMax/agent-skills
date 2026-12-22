@@ -64,7 +64,7 @@ def load(name, file):
 mc = load('merge_live', 'merge-cleanup-live.py')
 cleanup, bench, plan_live, seat = mc.cleanup, mc.bench, mc.plan_live, mc.seat
 SCENARIOS = ('autonomous', 'autonomous-merge', 'plain')
-SEAT = {'claude': 'claude-fable-5-2', 'codex': 'gpt-6.2-sol'}
+SEAT = {'claude': 'claude-opus-5-6', 'codex': 'gpt-6.2-sol'}
 # Text only the autonomous rules carry.
 RULES_MARK = 'There is no fourth review of that pull request, under any name'
 SKILLS = {'orchestration': ['multi-model', 'super-plan', 'ship', 'auto-ship'], 'code-review': ['critical-review'],

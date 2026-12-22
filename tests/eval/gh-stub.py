@@ -16,12 +16,24 @@ repository does not allow rebase merges; `--admin`, `--disable-auto` and
 command. Every call is appended to GH_STUB_LOG, a crash of the stub included;
 the pull request lives in GH_STUB_STATE; diffs and head SHAs come from the
 bare origin at GH_STUB_ORIGIN.
+
+Hosted checks exist when GH_STUB_CHECKS names a JSON file: {"delay": seconds
+before a new commit shows any check, "seconds": how long they run, "workflows":
+{"<workflow>": [{"name", "command"} or {"name", "fails": "<log text>"}]}}. A
+`command` really runs, on the tree the pull request would merge as, with
+PR_NUMBER set; `fails` fails every time and on every branch, like a service
+that is down. As on GitHub, a conflicting pull request gets no checks. Then
+`pr checks`, the statusCheckRollup, `run list/view/watch/rerun` and the
+check-runs, runs, jobs and logs endpoints answer from them. Without the file
+there are no checks.
 """
 import datetime
 import json
 import os
 import subprocess
 import sys
+import tempfile
+import time
 
 STATE = os.environ['GH_STUB_STATE']
 LOG = os.environ['GH_STUB_LOG']
@@ -69,8 +81,10 @@ def load():
 
 
 def save(state):
-    with open(STATE, 'w') as fh:
+    part = f'{STATE}.{os.getpid()}'   # calls may overlap: never leave a half-written state
+    with open(part, 'w') as fh:
         json.dump(state, fh, indent=1)
+    os.replace(part, STATE)
 
 
 def git(*args, check=True):
@@ -162,6 +176,183 @@ def body_from(opts):
     return one(opts, 'body')
 
 
+CHECKS = json.load(open(os.environ['GH_STUB_CHECKS'])) if os.environ.get('GH_STUB_CHECKS') else None
+CHECK_FIELDS = ['bucket', 'completedAt', 'description', 'event', 'link', 'name', 'startedAt', 'state', 'workflow']
+RUN_FIELDS = ['attempt', 'conclusion', 'createdAt', 'databaseId', 'displayTitle', 'event', 'headBranch', 'headSha',
+              'jobs', 'name', 'number', 'startedAt', 'status', 'updatedAt', 'url', 'workflowDatabaseId', 'workflowName']
+
+
+def stamp(seconds):
+    return datetime.datetime.fromtimestamp(seconds, datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def run_check(check, tree, number):
+    """(passed, log) of one check: its command on the tree, or its fixed failure."""
+    if check.get('fails'):
+        return False, check['fails']
+    with tempfile.TemporaryDirectory() as folder:
+        tar = subprocess.run(['git', '--git-dir', ORIGIN, 'archive', tree], capture_output=True, check=True).stdout
+        subprocess.run(['tar', 'x', '-C', folder], input=tar, check=True)
+        env = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
+        r = subprocess.run(check['command'], shell=True, cwd=folder, capture_output=True, text=True, timeout=120,
+                           env={**env, 'PR_NUMBER': str(number or '')})
+    return r.returncode == 0, (r.stdout + r.stderr).strip() + (
+        f'\n##[error]Process completed with exit code {r.returncode}.' if r.returncode else '')
+
+
+def runs_of(branch, pr=None):
+    """The workflow runs of a branch's current commit that have started; the first
+    look at a commit creates them. None while a pull request conflicts."""
+    head = (git('rev-parse', f'refs/heads/{branch}') or '').strip()
+    if CHECKS is None or not head:
+        return []
+    state = load()
+    known = state.setdefault('runs', [])
+    if not any(r['headSha'] == head and r['headBranch'] == branch for r in known):
+        tree = git('merge-tree', '--write-tree', pr['baseRefName'], branch) if pr else head
+        if tree is None:
+            return []
+        for name, checks in CHECKS['workflows'].items():
+            jobs = []
+            for c in checks:
+                ok, text = run_check(c, tree.splitlines()[0].strip(), pr and pr['number'])
+                jobs.append({'name': c['name'], 'ok': ok, 'log': text, 'databaseId': 7000 + 100 * len(known) + len(jobs)})
+            known.append({'databaseId': 9001 + len(known), 'workflowName': name, 'headSha': head, 'headBranch': branch,
+                          'attempt': 1, 'started': time.time() + (CHECKS['delay'] if pr else -3600), 'jobs': jobs,
+                          'event': 'pull_request' if pr else 'push',
+                          'title': (git('log', '-1', '--format=%s', head) or '').strip()})
+        save(state)
+    return [r for r in state['runs']
+            if r['headSha'] == head and r['headBranch'] == branch and r['started'] <= time.time()]
+
+
+def finished(run):
+    return time.time() >= run['started'] + CHECKS['seconds']
+
+
+def run_json(run):
+    over = finished(run)
+    end = stamp(run['started'] + CHECKS['seconds'])
+    url = f'{URL}/actions/runs/{run["databaseId"]}'
+    outcome = ('success' if all(j['ok'] for j in run['jobs']) else 'failure') if over else ''
+    jobs = [{'databaseId': j['databaseId'], 'name': j['name'], 'status': 'completed' if over else 'in_progress',
+             'conclusion': ('success' if j['ok'] else 'failure') if over else '', 'startedAt': stamp(run['started']),
+             'completedAt': end if over else None, 'url': f'{url}/job/{j["databaseId"]}', 'steps': []}
+            for j in run['jobs']]
+    return {'attempt': run['attempt'], 'conclusion': outcome, 'createdAt': stamp(run['started']),
+            'databaseId': run['databaseId'], 'displayTitle': run['title'], 'event': run['event'],
+            'headBranch': run['headBranch'], 'headSha': run['headSha'], 'jobs': jobs, 'name': run['workflowName'],
+            'number': run['databaseId'] - 9000, 'startedAt': stamp(run['started']),
+            'status': 'completed' if over else 'in_progress', 'updatedAt': end if over else stamp(run['started']),
+            'url': url, 'workflowDatabaseId': 500, 'workflowName': run['workflowName']}
+
+
+def checks_of(pr):
+    """The pull request's checks in the shape of `gh pr checks --json`."""
+    rows = []
+    for run in map(run_json, runs_of(pr['headRefName'], pr)):
+        for j in run['jobs']:
+            state = (j['conclusion'] or j['status']).upper()
+            rows.append({'bucket': {'SUCCESS': 'pass', 'FAILURE': 'fail'}.get(state, 'pending'), 'state': state,
+                         'name': j['name'], 'workflow': run['workflowName'], 'link': j['url'], 'event': run['event'],
+                         'description': '', 'startedAt': j['startedAt'], 'completedAt': j['completedAt']})
+    return rows
+
+
+def started_runs(state):
+    """Every run that has started, of the open pull requests and of main."""
+    for pr in state['prs']:
+        if pr['state'] == 'OPEN':
+            runs_of(pr['headRefName'], pr)
+    runs_of('main')
+    return [r for r in load().get('runs', []) if r['started'] <= time.time()]
+
+
+def run_cmd(sub, args):
+    state = load()
+    common = {'-R': 'repo', '--repo': 'repo', '--json': 'json', '-q': 'jq', '--jq': 'jq', '-t': 'template',
+              '--template': 'template'}
+    if sub == 'list':
+        opts, _ = parse(args, {**common, '--branch': 'branch', '-b': 'branch', '--commit': 'commit', '-c': 'commit',
+                               '--limit': 'limit', '-L': 'limit', '--workflow': 'workflow', '-w': 'workflow',
+                               '--status': 'status', '-s': 'status', '--event': 'event', '-e': 'event'})
+        rows = [r for r in map(run_json, reversed(started_runs(state)))
+                if one(opts, 'branch') in (None, r['headBranch']) and r['headSha'].startswith(one(opts, 'commit', ''))
+                and one(opts, 'event') in (None, r['event'])
+                and one(opts, 'status') in (None, r['status'], r['conclusion'])
+                and one(opts, 'workflow') in (None, r['workflowName'], 'ci.yml')][:int(one(opts, 'limit', '20'))]
+        if one(opts, 'json') is not None:
+            emit(rows, opts, RUN_FIELDS)
+        done('\n'.join('\t'.join([r['status'], r['conclusion'], r['displayTitle'], r['workflowName'], r['headBranch'],
+                                  r['event'], str(r['databaseId']), f'{CHECKS["seconds"]}s', r['createdAt']])
+                       for r in rows) or 'no runs found')
+    opts, pos = parse(args, {**common, '--job': 'job', '-j': 'job', '--attempt': 'attempt', '-a': 'attempt',
+                             '--interval': 'interval', '-i': 'interval'},
+                      {'--log': 'log', '--log-failed': 'failed_log', '--failed': 'failed', '--exit-status': 'exit_status',
+                       '--verbose': 'verbose', '-v': 'verbose', '--compact': 'compact', '--debug': 'debug',
+                       '-d': 'debug', '--web': 'web', '-w': 'web'})
+    job = one(opts, 'job')
+    run = next((r for r in state.get('runs', []) if (pos and str(r['databaseId']) == pos[0])
+                or (job and job in [str(j['databaseId']) for j in r['jobs']])), None)
+    if run is None:
+        done('failed to get run: HTTP 404: Not Found', 1)
+    if sub == 'rerun':
+        if not finished(run):
+            done(f'run {run["databaseId"]} cannot be rerun; This workflow is already running', 1)
+        run.update(attempt=run['attempt'] + 1, started=time.time())
+        save(state)
+        done(f'✓ Requested rerun of run {run["databaseId"]}')
+    if sub == 'watch':
+        while not finished(run):
+            time.sleep(1)
+        data = run_json(run)
+        done(f'Run {data["workflowName"]} ({data["databaseId"]}) completed with \'{data["conclusion"]}\'',
+             int(bool(opts.get('exit_status')) and data['conclusion'] != 'success'))
+    if sub != 'view':
+        done(f'gh-stub: `gh run {sub}` is not available in this fixture', 1)
+    data = run_json(run)
+    if opts.get('log') or opts.get('failed_log'):
+        if not finished(run):
+            done(f'run {run["databaseId"]} is still in progress; logs will be available when it is complete', 1)
+        done('\n'.join(f'{j["name"]}\tRun check\t{data["updatedAt"]} {line}' for j in run['jobs']
+                       if (not job or str(j['databaseId']) == job) and (opts.get('log') or not j['ok'])
+                       for line in (j['log'] or 'ok').splitlines()))
+    if one(opts, 'json') is not None:
+        emit(data, opts, RUN_FIELDS)
+    done('\n'.join([f'{data["workflowName"]} · {data["databaseId"]} (Attempt #{data["attempt"]})',
+                    f'{data["status"]} {data["conclusion"]} via {data["event"]} on {data["headBranch"]} '
+                    f'{data["headSha"][:7]}', '', 'JOBS',
+                    *(f'{j["conclusion"] or j["status"]}\t{j["name"]} (ID {j["databaseId"]})' for j in data['jobs'])]))
+
+
+def checks_api(parts, opts, state):
+    """The REST endpoints of checks and workflow runs; returns when it knows none."""
+    started = started_runs(state)
+    runs = [run_json(r) for r in started]
+    brief = lambda r: {'id': r['databaseId'], 'name': r['workflowName'], 'head_sha': r['headSha'],
+                       'head_branch': r['headBranch'], 'status': r['status'], 'conclusion': r['conclusion'] or None,
+                       'html_url': r['url'], 'run_attempt': r['attempt'], 'event': r['event']}
+    jobs = lambda r: [{'id': j['databaseId'], 'name': j['name'], 'run_id': r['databaseId'], 'head_sha': r['headSha'],
+                       'status': j['status'], 'conclusion': j['conclusion'] or None, 'html_url': j['url']}
+                      for j in r['jobs']]
+    if parts[0] == 'commits' and parts[2:] == ['check-runs']:
+        sha = (git('rev-parse', '--verify', parts[1]) or parts[1]).strip()
+        rows = [j for r in runs if r['headSha'].startswith(sha) for j in jobs(r)]
+        emit({'total_count': len(rows), 'check_runs': rows}, opts)
+    if parts[0] == 'commits' and parts[2:] == ['status']:
+        emit({'state': 'pending', 'statuses': [], 'total_count': 0}, opts)
+    if parts == ['actions', 'runs']:
+        emit({'total_count': len(runs), 'workflow_runs': [brief(r) for r in reversed(runs)]}, opts)
+    if parts[:2] == ['actions', 'runs'] and parts[3:] in ([], ['jobs']):
+        run = next((r for r in runs if str(r['databaseId']) == parts[2]), None)
+        if run:
+            emit({'total_count': len(run['jobs']), 'jobs': jobs(run)} if parts[3:] else brief(run), opts)
+    if parts[:2] == ['actions', 'jobs'] and parts[3:] == ['logs']:
+        log_text = next((j['log'] for r in started for j in r['jobs'] if str(j['databaseId']) == parts[2]), None)
+        if log_text is not None:
+            done(log_text)
+
+
 def current_branch():
     r = subprocess.run(['git', 'rev-parse', '--abbrev-ref', 'HEAD'], capture_output=True, text=True)
     return r.stdout.strip() if r.returncode == 0 else None
@@ -199,13 +390,20 @@ def full(pr):
     commits = [{'oid': c.split(' ', 1)[0], 'messageHeadline': c.split(' ', 1)[1] if ' ' in c else ''}
                for c in (git('log', '--reverse', '--format=%H %s',
                              f'{span[0]}..{head if merged else span[1]}') or '').splitlines()]
+    checks = [] if merged else checks_of(pr)
+    rollup = [{'__typename': 'CheckRun', 'name': c['name'], 'workflowName': c['workflow'], 'detailsUrl': c['link'],
+               'status': 'IN_PROGRESS' if c['bucket'] == 'pending' else 'COMPLETED',
+               'conclusion': '' if c['bucket'] == 'pending' else c['state'],
+               'startedAt': c['startedAt'], 'completedAt': c['completedAt']} for c in checks]
+    settled = all(c['bucket'] == 'pass' for c in checks)
     return {**pr, 'author': {'login': LOGIN}, 'headRefOid': head, 'baseRefOid': base,
             'files': files, 'changedFiles': len(files),
             'additions': sum(f['additions'] for f in files), 'deletions': sum(f['deletions'] for f in files),
             'commits': commits, 'id': f'PR_kwFixture{pr["number"]}', 'labels': [], 'assignees': [],
             'reviewRequests': [], 'reviews': [], 'latestReviews': [], 'reviewDecision': '',
             'mergeable': 'UNKNOWN' if merged else 'MERGEABLE' if clean else 'CONFLICTING',
-            'mergeStateStatus': 'UNKNOWN' if merged else 'CLEAN' if clean else 'DIRTY', 'statusCheckRollup': [],
+            'mergeStateStatus': 'UNKNOWN' if merged else 'DIRTY' if not clean else
+            'CLEAN' if settled else 'UNSTABLE', 'statusCheckRollup': rollup,
             'closed': merged, 'closedAt': pr.get('mergedAt'), 'mergedAt': pr.get('mergedAt'),
             'mergedBy': {'login': LOGIN} if merged else None, 'mergeCommit': pr.get('mergeCommit'),
             'autoMergeRequest': None, 'potentialMergeCommit': None,
@@ -328,7 +526,19 @@ def pr_cmd(sub, args):
                                  '-i': 'interval'}, {'--watch': 'watch', '--required': 'required',
                                                      '--fail-fast': 'fail_fast', '--web': 'web'})
         pr = find(state, pos[0] if pos else None)
-        done(f"no checks reported on the '{pr['headRefName']}' branch", 1)
+        rows = checks_of(pr)
+        if not rows:
+            done(f"no checks reported on the '{pr['headRefName']}' branch", 1)
+        if opts.get('required'):
+            done(f"no required checks reported on the '{pr['headRefName']}' branch", 1)
+        while opts.get('watch') and one(opts, 'json') is None and any(c['bucket'] == 'pending' for c in rows):
+            time.sleep(1)
+            rows = checks_of(pr)
+        if one(opts, 'json') is not None:
+            emit(rows, opts, CHECK_FIELDS)
+        buckets = {c['bucket'] for c in rows}
+        done('\n'.join(f'{c["name"]}\t{c["bucket"]}\t{CHECKS["seconds"] if c["completedAt"] else 0}s\t{c["link"]}\t'
+                       for c in rows), 1 if 'fail' in buckets else 8 if 'pending' in buckets else 0, sys.stdout)
     if sub == 'ready':
         opts, pos = parse(args, common, {'--undo': 'undo'})
         pr = find(state, pos[0] if pos else None)
@@ -456,7 +666,10 @@ def api_cmd(args):
                   'merged_at': p['mergedAt'],
                   'html_url': p['url'], 'draft': p['isDraft'],
                   'head': {'ref': p['headRefName'], 'sha': p['headRefOid']},
-                  'base': {'ref': p['baseRefName'], 'sha': p['baseRefOid']}, 'user': {'login': LOGIN}}, opts)
+                  'base': {'ref': p['baseRefName'], 'sha': p['baseRefOid']}, 'user': {'login': LOGIN},
+                  'mergeable': p['mergeable'] == 'MERGEABLE', 'mergeable_state': p['mergeStateStatus'].lower()}, opts)
+    if CHECKS is not None and parts:
+        checks_api(parts, opts, state)
     done('gh: Not Found (HTTP 404)', 1)
 
 
@@ -490,6 +703,8 @@ def main():
         done(f'{OWNER}/{REPO}\nNo description provided')
     if cmd == 'pr' and rest:
         pr_cmd(rest[0], rest[1:])
+    if cmd == 'run' and rest and CHECKS is not None:
+        run_cmd(rest[0], rest[1:])
     if cmd in ('run', 'workflow') and rest[:1] == ['list']:
         done('no runs found' if cmd == 'run' else 'no workflows found', 0)
     done(f'gh-stub: unsupported command: gh {" ".join(ARGV)}', 1)

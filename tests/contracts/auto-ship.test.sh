@@ -54,7 +54,7 @@ has "the count is separate from the recovery allowance" $R "This count is separa
 has "no fourth review under any name" $R "There is no fourth review of that pull request, under any name"
 has "a resume or a new pull request does not reset it" $R "not after a resume, a new branch or a replacement pull request"
 has "leftover findings go to the journal" $R "Findings still open after cycle 3 go to the journal."
-has "ready needs a review, a working feature and green checks" $R "The pull request is ready when at least one independent review ran, the feature works and the checks are green."
+has "ready needs a review, a working feature and green checks" $R "The pull request is ready when at least one independent review ran, the feature works and the checks are green, the hosted ones of ship's Stage 3 step 7 included."
 has "a missing review is said and is not ready" $R 'the reply carries ship'"'"'s line \`independent review not performed\`'
 has "fixes are reviewed again until cycle 3" $R "After a cycle's fixes, review again, unless that was cycle 3."
 has "the count lives in the plan file" $R 'in the plan file under \`## Review cycles\`'
