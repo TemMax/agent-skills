@@ -348,6 +348,21 @@ about LLM research and accelerator kernels (p. 13).
 **Prompting (the guide).** Start at `medium`; it writes tersely, so ask for the
 detail a report needs; remind it that a slow command is not a hung one.
 
+**Seeing and working on a screen (Anthropic's article "Getting the most out of
+Opus 5.6", 2026-12-21: demos of a few runs, mostly against Opus 5.5).** From 12
+pages of building drawings all 31 checked quantities, windows and doors were
+right in five runs of five. A 144-piece puzzle on a screen: five of five, Opus
+5.5 none. A circuit board changed after a marked-up drawing, at `max`: all 70
+checks in three of five runs, Opus 5.5 in none. No number against Sonnet 5.6.
+The article still prefers Fable 5.2 for leading a large team of agents and for
+days of unattended work. Takeaway: tasks that must match a picture go to Opus
+5.6 at `medium`; Fable 5.2 stays on the user's word.
+
+**Reading too much, checking too much (the same article).** It reads more
+sources and longer outputs than a research question needs; asking for narrow
+searches cut the cost, which the article does not advise for coding agents. It
+also runs more checks of its own than Opus 5.5.
+
 **Addressing.** `claude -p --model claude-opus-5-6` runs it. Probed 2026-12-21
 (Claude Code 2.1.354): the alias `opus` resolves to `claude-opus-5-6` in
 `claude -p` and in the Agent tool, so Opus 5.5 has no alias any more.

@@ -40,8 +40,8 @@ prices ($4 / $20 per million input/output tokens). On FrontierCode 2.0 it scores
 about 56 at `medium` for about $1.35 a task, where Opus 5.5 reached 47.3 at
 `max` for $12.87 (5.6 card, pp. 222–224). Quality on scoped coding is almost
 flat across effort levels, so the effort follows the cost of a miss: `medium`
-for hard but clear work, `high` for debugging, verification and judging,
-`xhigh` for one long session. It requires 30-day data retention; some
+for hard but clear work and for work that must match a picture, `high` for
+debugging, verification and judging, `xhigh` for one long session. It requires 30-day data retention; some
 zero-retention agreements are exempt.
 
 Sonnet 5.6 (`claude-sonnet-5-6`) is the **default executor**, at Sonnet 5.5's
