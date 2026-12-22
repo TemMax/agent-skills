@@ -1140,6 +1140,22 @@ test('E11 the authorization line closes the Prohibitions section of the executor
   }
 })
 
+test('E12 only an Opus 5.6 executor gets the check limit, on every attempt and on the rung it is escalated to', async () => {
+  const heading = '## How much to check'
+  const run = async (model, ladder, verdicts) => {
+    const args = waveArgs({ tasks: [task({ executor: { model, effort: 'high' }, ladder })] })
+    const { calls } = await runWorkflow(SCRIPT, { args, agentStub: stub({ 't-one': verdicts }) })
+    return execCalls(calls, 't-one').map((c) => [c.opts.model, c.prompt.includes(heading)])
+  }
+  assert.deepEqual(await run('claude-opus-5-6', [], [V.files(), V.ok()]),
+    [['claude-opus-5-6', true], ['claude-opus-5-6', true]])
+  assert.deepEqual(await run('claude-sonnet-5-6', ['claude-opus-5-6'],
+    [V.files(), V.files(), V.ok()]),
+  [['claude-sonnet-5-6', false], ['claude-sonnet-5-6', false], ['claude-opus-5-6', true]])
+  assert.deepEqual(await run('claude-opus-5-5', [], [V.ok()]),
+    [['claude-opus-5-5', false]])
+})
+
 test('E10 the verifier prompt\'s environment-signature list names the git-object-write and ' +
   'commit-signing strings, matching worktree-env.mjs ENVIRONMENT_SIGNATURES', async () => {
   const { calls } = await runWorkflow(SCRIPT, {

@@ -308,10 +308,23 @@ function renderContract(c) {
   return lines.join('\n')
 }
 
+// Opus 5.6 runs more checks of its own than a contract asks for, and waits for
+// them; no other executor gets this section.
+const CHECK_LIMIT_MODELS = ['claude-opus-5-6']
+const CHECK_LIMIT = [
+  '## How much to check',
+  'Run the tests for what you changed, once, and every must_run command once',
+  'on the final code. After a failure, fix it and run what failed again.',
+  'Do not benchmark, compare old and new behavior, or re-run a check that',
+  'passed, unless the task asks for it. If the defect is hard to reproduce or',
+  'the change is risky, such as a data migration, check as much as you need.',
+  '',
+]
+
 // With commit: 'runner' the runner has already created the worktree, the
 // executor starts inside it with a read-only .git, and the runner commits the
 // executor's changes after its report.
-function executorPrompt(t) {
+function executorPrompt(t, model) {
   const worktree = wave.repoPath + '/.worktrees/wave-' + t.id
   const runnerCommits = provider.commit === 'runner'
   return [
@@ -358,6 +371,7 @@ function executorPrompt(t) {
       ? 'You must not touch: ' + yamlInline(t.contract.files_forbidden) : null,
     'Do not refactor adjacent code. Do not add unrequested features or files.',
     '',
+    ...(CHECK_LIMIT_MODELS.includes(model) ? CHECK_LIMIT : []),
     '## Dead-end protocol',
     'If data or access is missing, a tool is broken, or the path is impossible —',
     'stop and report what is blocking you. Do not invent values, do not work',
@@ -534,8 +548,8 @@ function continuationSection(t, continuation) {
   ].join('\n')
 }
 
-function reworkPrompt(t, verdict) {
-  return executorPrompt(t) + '\n\n' + reworkSection(t, verdict)
+function reworkPrompt(t, verdict, model) {
+  return executorPrompt(t, model) + '\n\n' + reworkSection(t, verdict)
 }
 
 // Sent instead of the full rework prompt when the transport resumes the
@@ -724,7 +738,7 @@ async function runTask(t) {
       // an error and the continuation is not counted.
       if (modelCalls >= callCap) return finish('budget-exhausted')
       modelCalls++
-      report = await agent(executorPrompt(t) + '\n\n' + continuationSection(t, saved.continuation),
+      report = await agent(executorPrompt(t, attempted.model) + '\n\n' + continuationSection(t, saved.continuation),
         { model: attempted.model, effort: attempted.effort, label: 'exec:' + t.id, phase: 'Wave' })
       if (!report) {
         attempts.push({ ...attempted, kind: 'agent-error', verdict: null, escalation: null })
@@ -765,7 +779,7 @@ async function runTask(t) {
       if (verdictCount >= attemptCap) return finish(wave.limits?.max_attempts ? 'budget-exhausted' : 'failed')
       verdictCount++
 
-      const prompt = prevVerdict ? reworkPrompt(t, prevVerdict) : executorPrompt(t)
+      const prompt = prevVerdict ? reworkPrompt(t, prevVerdict, model) : executorPrompt(t, model)
       log(t.id + ': ' + (prevVerdict ? 'rework' : 'executor') + ' ' + model + '/' + effort
         + ' — rung ' + (rung + 1) + '/' + rungs.length
         + ', attempt ' + verdictCount + '/' + MAX_ATTEMPTS_PER_TASK)
