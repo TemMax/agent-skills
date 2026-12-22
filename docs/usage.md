@@ -6,9 +6,10 @@
 
 There are two ways to invoke the skills.
 
-**Automatic (primary).** The skills trigger on their own: each skill's
-description is always in Claude's context, and a matching request loads the
-skill automatically — just ask in plain text:
+**Automatic (primary).** The skills trigger on their own: on Claude Code each
+skill's description is always in the agent's context, and a matching request
+loads the skill — just ask in plain text. Codex goes by the names of skills
+unless you [turn their descriptions on](hosts.md#skill-discovery-in-codex).
 
 ```
 Decompose this into agents and run in parallel: <task>

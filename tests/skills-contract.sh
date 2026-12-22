@@ -518,7 +518,7 @@ done <<'ROWS'
 State the prohibitions to the executor loudly and explicitly
 Do NOT disclose the supervisor's specific checks to the executor
 Fresh separate supervision, never a weaker tier; the same model is allowed (ADR 015)
-A claim without command output is a violation
+A claim without command output is a violation, unless the verifier ran that command itself and it was green
 Attach verdicts; never paraphrase an executor report in their place
 Stopping early with open plan items is a violation
 Claims of monitoring or watching get their own check

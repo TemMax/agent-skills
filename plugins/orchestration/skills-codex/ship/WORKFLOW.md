@@ -178,12 +178,18 @@ from a pre-approved plan. After approval, consume the approved plan’s provider
    suite once when the wave's invocations have settled; push. After the final
    wave, also run the plan's `ci.commands` before that push. The next wave's
    base is the new pushed tip.
-5. Failures follow multi-model's rules unchanged: `failed`/`error` → stop and
-   hand the user the verdicts and branch names; `contract-unsatisfiable` →
-   the amendment flow. ship never quietly retries anything.
+5. Failures follow multi-model's rules unchanged: a task stopped as `failed`
+   first gets its one continuation on the same code, and the user is told so;
+   a second rejection, a continuation the runner refuses (a cap is reached), or
+   `error` → stop and hand the user the verdicts and branch names;
+   `contract-unsatisfiable` → the amendment flow. ship adds no retry of its own.
    `environment-blocked` → rules 4 and 5: diagnose, fix the machine (the
-   plan's `worktree` key, symlinks, sandbox roots), `--reset`, re-run the
-   wave. Never an amendment, never a reason to bypass supervised execution.
+   plan's `worktree` key, symlinks, sandbox roots), then relaunch the wave:
+   with `--resume-from` when every task left a clean committed candidate, after
+   `--reset` only when none did. When only some tasks left one, neither fits:
+   `--resume-from` needs a clean commit from every task, and `--reset` deletes
+   the branches. Keep everything and stop with what each branch holds. Never an
+   amendment, never a reason to bypass supervised execution.
 6. multi-model owns the plan's status transitions (`active` at launch,
    `done` at completion), as always.
 7. **Bypass scope.** The user's direct instruction wins (multi-model, step
@@ -370,7 +376,7 @@ and branch names — never a bare list of options with no recommendation.
 | A wave returns `failed` / `error` | A task stopped as `failed` first gets one continuation on the same code (multi-model's rule); otherwise stop with verdicts and branch names |
 | The suite is red after a merge | Show the output, then fix without asking, by multi-model's step 8: directly when its conditions hold; otherwise push the red tip to the feature branch only, say so, and run a one-task supervised fix wave from that pushed tip. Never push it to the default branch. |
 | A plan `ci.commands` command is red after the final wave | Hold the push and show the output. The fix follows the row above, without asking: a direct fix, or a one-task supervised fix wave from the red tip pushed to the feature branch only. Never to the default branch. |
-| A `must_run` command is `environment-blocked` | Stop, name the blocked command and its error line, diagnose per rule 4, fix the machine, then re-run the wave after `--reset`; never an amendment, never a reason to bypass supervised execution |
+| A `must_run` command is `environment-blocked` | Stop, name the blocked command and its error line, diagnose per rule 4, fix the machine, then relaunch the wave per rule 5: `--resume-from` when every task left a clean committed candidate, `--reset` only when none did, a stop when only some did; never an amendment, never a reason to bypass supervised execution |
 | `gh` loses write capability mid-flow | critical-review degrades per its own protocol; prepared texts go to the user |
 | The review capability is missing | Do not stop and do not ask: open the PR with the line `independent review not performed` in the body and in the handoff report, and leave the review and the merge to the user. Never present ship's own check as an independent review |
 | The user declines critical-review's gate | Cancel per that skill; the PR stays open |

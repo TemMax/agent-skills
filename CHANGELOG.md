@@ -4,6 +4,46 @@ Release notes for the orchestration, code-review and visuals plugins,
 newest first. Each release is one `## X.Y.Z` section named after the
 orchestration version; a code-review or visuals bump is stated inside it.
 
+## 4.30.1
+
+### Highlights
+
+**ship**
+- One rule for a failed wave: one continuation, then it stops
+- After a machine failure, work already committed is never reset
+
+**multi-model**
+- A missing paste of output counts only if the command was red
+
+**critical-review**
+- Long pull request conversations are read to the end
+
+Orchestration 4.30.1 and code-review 1.26.1 apply to Claude Code, Codex and
+Antigravity; visuals stays at 0.2.0.
+
+**What changes.** Some rules said one thing in one place and another in the next,
+or differed from what the wave runners do. They now agree, and a test keeps them
+so. The plan example for Codex shows the ladder a plan there should have. The
+commands that read a pull request fetch every review, and every reply of a
+thread longer than 101 comments. When only some tasks of a wave have committed
+before the machine broke, ship stops and keeps everything.
+
+**Skill discovery in Codex.** Codex lists skills without their descriptions since
+0.176.0, so a request that names no skill can miss the right one: 6 of 39 runs did
+in our check, and none with descriptions on. [docs/hosts.md](docs/hosts.md#skill-discovery-in-codex)
+has the setting and its cost.
+
+**What it changes in practice.** Asked about a wave where only one of two tasks
+had committed, models on both hosts chose to reset it, or a command the runner
+refuses, in 6 of 6 answers with the old text; all 6 are right with the new one. On
+the other corrected rules and on long conversations they were right with the old
+text too: there the release only removes contradictions.
+
+**Limits.** The rules were checked with questions, three or four sessions per
+host, not in waves that broke that way. Planning and recovery were checked with
+the new text only. The
+[results record](tests/eval/skill-rules-results-2026-12-22.md) has the numbers.
+
 ## 4.30.0
 
 ### Highlights
