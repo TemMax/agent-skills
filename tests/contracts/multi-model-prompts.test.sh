@@ -13,6 +13,8 @@ check "SKILL.md warns unquoted globs fail with no matches found on zsh" \
   "grep -qF 'no matches found' '$MM'"
 check "SKILL.md requires a read-only agent to never write files" \
   "grep -qF 'never writes files' '$MM'"
+check "an Opus 5.6 research agent is told to keep its tool outputs small, an executor is not" \
+  "tr '\n' ' ' < '$MM' | tr -s ' ' | grep -F -- '- only for an agent on Opus 5.6: \"Keep each tool output small' | grep -qF 'so they never go into an executor'"
 
 section "Task Prompt Template appends the Secrets sentence after Prohibitions without reordering it"
 

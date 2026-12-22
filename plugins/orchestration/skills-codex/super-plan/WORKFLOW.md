@@ -642,13 +642,6 @@ misplaced flows) that were all visible in references the plan never
 recorded. No references given → no section: there is nothing to check
 against.
 
-With two or more references, compare them with each other and with the
-request, and list every mismatch in the same section: a size, a text, a
-state or a step that differs, with the place in each source. For each one
-say which source the plan follows and why. A mismatch that changes what the
-user gets is a question for the user, not a choice of the plan. When they
-agree, say so in one line.
-
 Visual assets imported from design (icons, rasters) get an owner checkpoint
 before their wave merges: a contact sheet shown to the user at the wave's
 end, not first seen in the PR diff. Measured: icons exported with

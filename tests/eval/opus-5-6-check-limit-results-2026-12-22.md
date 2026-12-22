@@ -32,3 +32,22 @@ Otherwise it does not ship: a rule that saves nothing is only more text. No run
 is repeated to change the outcome. A run in which a child failed on transport is
 blocked: it is recorded and repeated. Tool calls and test commands per executor
 are counted from the session logs as an explanation; they decide nothing.
+
+# Small tool outputs for Opus 5.6 research agents
+
+The same article says that Opus 5.6 reads more sources and longer outputs than a
+research question needs, and gives lines that cut the cost of such runs.
+
+## Rule, written before the runs
+
+`research-output-live.py`: three open questions about this repository at commit
+`b13b263`, `claude-opus-5-6` at `high`, two runs per question and arm, with the
+mandatory research lines, with and without the small-output line. The line ships
+when both hold over the six runs of each arm together:
+
+1. the cost is at most 90% of the cost without it;
+2. the reports state at least as many of the key facts, less one at most (the
+   facts are matched by pattern, so one miss can be a wording).
+
+Otherwise it does not ship. No run is repeated to change the outcome; a run that
+fails on transport is recorded and repeated.
