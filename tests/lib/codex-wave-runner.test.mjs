@@ -2284,7 +2284,10 @@ function repoWithBuildDir() {
   return f
 }
 
-test('(b1) by default every checkout starts from a clone of the repository build, none from the executor', () => {
+// A build is copied only where the file system clones it, as APFS does.
+const NEEDS_CLONES = { skip: process.platform !== 'darwin' && 'the file system may have no clones' }
+
+test('(b1) by default every checkout starts from a clone of the repository build, none from the executor', NEEDS_CLONES, () => {
   const { root, repo, base } = repoWithBuildDir()
   const planPath = writePlan(root, ['task-a'])
   const logPath = join(root, 'codex.log')
@@ -2299,7 +2302,7 @@ test('(b1) by default every checkout starts from a clone of the repository build
   assert.deepEqual(supervisor.symlinks, [], 'the review checkout does not link to the executor build')
 })
 
-test('(b3) share_builds "executor" links the executor build into the review checkout', () => {
+test('(b3) share_builds "executor" links the executor build into the review checkout', NEEDS_CLONES, () => {
   const { root, repo, base } = repoWithBuildDir()
   const planPath = writePlan(root, ['task-a'])
   writeFileSync(planPath, readFileSync(planPath, 'utf8').replace('"ci":', '"worktree": { "share_builds": "executor" },\n  "ci":'))
